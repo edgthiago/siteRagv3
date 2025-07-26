@@ -24,39 +24,120 @@
         </div>
     </header>
     <main>
-        <section class="doacoes-section glass" style="background: linear-gradient(120deg, #2a0845 60%, #1a1a40 100%); box-shadow: 0 8px 32px #ff4ff799; margin-top: 48px;">
-            <h1 style="color: #ff4ff7; font-size: 2.4em; margin-bottom: 12px;">Apoie o RagnaVerse e Faça a Diferença!</h1>
-            <p style="color: #eaf0fa; font-size: 1.2em; margin-bottom: 24px;">Sua doação mantém o servidor online, financia eventos e garante novidades para toda a comunidade.<br><strong>Receba benefícios VIP instantaneamente!</strong></p>
-            <div class="doacoes-cards" style="display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; margin-bottom: 24px;">
-                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #00fff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #00fff744;">
-                    <img src="assets/pix.png" alt="PIX" style="width:48px; margin-bottom:10px;">
-                    <h3 style="color:#00fff7; margin-bottom:8px;">PIX Instantâneo</h3>
-                    <p style="color:#eaf0fa; font-size:1em;">Chave: <span id="pix-chave" style="font-weight:bold;">ragna.verse@pix.com</span></p>
-                    <button onclick="navigator.clipboard.writeText('ragna.verse@pix.com');alert('Chave PIX copiada!')" class="btn hero-btn" style="margin-top:10px;">Copiar PIX</button>
+        <!-- Hero Section -->
+        <section class="form-hero">
+            <div class="form-hero-content">
+                <h1>💎 Apoie o RagnaVerse</h1>
+                <p>Sua doação mantém o servidor online, financia eventos exclusivos e garante novidades para toda a comunidade</p>
+                <div class="hero-highlight">
+                    <span>⚡ Benefícios VIP Instantâneos</span>
                 </div>
-                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #ff4ff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #ff4ff744;">
-                    <img src="assets/pagseguro.png" alt="PagSeguro" style="width:48px; margin-bottom:10px;">
-                    <h3 style="color:#ff4ff7; margin-bottom:8px;">PagSeguro</h3>
-                    <a href="#" class="btn btn-outline" style="margin-top:10px;">Doar com PagSeguro</a>
-                </div>
-                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #00fff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #00fff744;">
-                    <img src="assets/paypal.png" alt="PayPal" style="width:48px; margin-bottom:10px;">
-                    <h3 style="color:#00fff7; margin-bottom:8px;">PayPal</h3>
-                    <a href="#" class="btn btn-outline" style="margin-top:10px;">Doar com PayPal</a>
-                </div>
-            </div>
-            <div class="doacoes-beneficios" style="margin-bottom: 18px;">
-                <h2 style="color:#ff4ff7; margin-bottom:8px;">Benefícios Exclusivos para Doadores</h2>
-                <ul style="color:#eaf0fa; font-size:1.1em; margin-bottom:0;">
-                    <li>VIP imediato: +30% EXP, +10% Drop, acesso a áreas exclusivas</li>
-                    <li>Tag de Apoiador no Discord e no jogo</li>
-                    <li>Participação em sorteios mensais de ROPs e itens raros</li>
-                </ul>
-            </div>
-            <div class="doacoes-cta" style="margin-top: 18px;">
-                <p style="color:#fffbe7; font-size:1.1em;">Dúvidas? Fale com a staff no <a href="#" class="discord-link" style="color:#00fff7;">Discord</a> ou envie o comprovante para <b>suporte@ragnaverse.com</b>.</p>
             </div>
         </section>
+
+        <div class="container">
+            <!-- Cards de Doação -->
+            <section class="form-container" style="margin-top: 2rem;">
+                <h2 class="section-title">💳 Métodos de Doação</h2>
+                <div class="payment-methods">
+                    <div class="payment-card glass">
+                        <div class="payment-icon">
+                            <img src="assets/pix.png" alt="PIX" width="48" height="48" loading="lazy">
+                        </div>
+                        <h3>PIX Instantâneo</h3>
+                        <p class="payment-key">ragna.verse@pix.com</p>
+                        <button onclick="RagnaVerse.copyToClipboard('ragna.verse@pix.com', 'Chave PIX copiada!')" class="btn btn-primary">
+                            📋 Copiar Chave PIX
+                        </button>
+                        <small class="payment-note">Envie o comprovante no Discord para receber os benefícios</small>
+                    </div>
+
+                    <div class="payment-card glass">
+                        <div class="payment-icon">
+                            <img src="assets/pagseguro.png" alt="PagSeguro" width="48" height="48" loading="lazy">
+                        </div>
+                        <h3>PagSeguro</h3>
+                        <p class="payment-desc">Pague com cartão, boleto ou PIX</p>
+                        <a href="#" class="btn btn-outline">
+                            💳 Doar via PagSeguro
+                        </a>
+                        <small class="payment-note">Redirecionamento seguro</small>
+                    </div>
+
+                    <div class="payment-card glass">
+                        <div class="payment-icon">
+                            <img src="assets/paypal.png" alt="PayPal" width="48" height="48" loading="lazy">
+                        </div>
+                        <h3>PayPal Internacional</h3>
+                        <p class="payment-desc">Para jogadores do exterior</p>
+                        <a href="#" class="btn btn-outline">
+                            🌍 Doar via PayPal
+                        </a>
+                        <small class="payment-note">Suporte global</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Benefícios VIP -->
+            <section class="vip-benefits">
+                <h2 class="section-title">🏆 Benefícios Exclusivos VIP</h2>
+                <div class="benefits-grid">
+                    <div class="benefit-card glass">
+                        <div class="benefit-icon">⚡</div>
+                        <h4>EXP Boost +30%</h4>
+                        <p>Evolua mais rápido com bônus permanente de experiência</p>
+                    </div>
+                    <div class="benefit-card glass">
+                        <div class="benefit-icon">💎</div>
+                        <h4>Drop Rate +10%</h4>
+                        <p>Maior chance de conseguir itens raros e valiosos</p>
+                    </div>
+                    <div class="benefit-card glass">
+                        <div class="benefit-icon">🗝️</div>
+                        <h4>Áreas Exclusivas</h4>
+                        <p>Acesso a mapas e dungeons reservados para VIPs</p>
+                    </div>
+                    <div class="benefit-card glass">
+                        <div class="benefit-icon">👑</div>
+                        <h4>Tag Especial</h4>
+                        <p>Destaque-se com tag de apoiador no jogo e Discord</p>
+                    </div>
+                    <div class="benefit-card glass">
+                        <div class="benefit-icon">🎁</div>
+                        <h4>Sorteios Mensais</h4>
+                        <p>Participe de sorteios exclusivos de ROPs e itens</p>
+                    </div>
+                    <div class="benefit-card glass">
+                        <div class="benefit-icon">🛡️</div>
+                        <h4>Suporte Prioritário</h4>
+                        <p>Atendimento diferenciado e canal VIP no Discord</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ Doações -->
+            <section class="donation-faq">
+                <h2 class="section-title">❓ Perguntas Frequentes</h2>
+                <div class="faq-grid">
+                    <div class="faq-item glass">
+                        <h4>Como recebo os benefícios?</h4>
+                        <p>Após a doação, envie o comprovante no Discord com seu nome de usuário. Os benefícios são ativados em até 24h.</p>
+                    </div>
+                    <div class="faq-item glass">
+                        <h4>Os benefícios são permanentes?</h4>
+                        <p>Sim! Uma vez doador, sempre VIP. Seus benefícios nunca expiram enquanto o servidor estiver ativo.</p>
+                    </div>
+                    <div class="faq-item glass">
+                        <h4>Posso doar qualquer valor?</h4>
+                        <p>Claro! Qualquer valor é bem-vindo. Valores maiores recebem benefícios proporcionais adicionais.</p>
+                    </div>
+                    <div class="faq-item glass">
+                        <h4>Como entro em contato?</h4>
+                        <p>Use nosso Discord oficial ou envie email para <strong>suporte@ragnaverse.com</strong> com dúvidas.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
     <a href="#" class="discord-float" title="Entre no nosso Discord!">
         <img src="assets/discord.png" alt="Discord">
@@ -92,12 +173,5 @@
         </div>
     </footer>
     <script src="js/main.js"></script>
-    <script>
-        function copiarPix() {
-            var chave = document.getElementById('pix-chave').textContent;
-            navigator.clipboard.writeText(chave);
-            alert('Chave PIX copiada!');
-        }
-    </script>
 </body>
 </html>

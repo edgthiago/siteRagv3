@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notícias - Ragnarok Online</title>
+    <title>Notícias - RagnaVerse</title>
     <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
 </head>
 <body>
     <header class="navbar">
@@ -18,31 +19,139 @@
                     <li><a href="download.html">Download</a></li>
                     <li><a href="noticias.html" class="active">Notícias</a></li>
                     <li><a href="doacoes.html">Doações</a></li>
+                    <li><a href="ranking.html">Ranking</a></li>
+                    <li><a href="suporte.html">Suporte</a></li>
                 </ul>
             </nav>
         </div>
     </header>
     <main>
-        <section class="news-modern">
-            <h2>Últimas Notícias</h2>
-            <div class="news-list-modern">
-                <article class="news-card glass">
-                    <h3>Evento de XP em dobro!</h3>
-                    <p>Participe do evento especial e evolua seu personagem mais rápido!</p>
-                    <span class="news-date">17/07/2025</span>
-                </article>
-                <article class="news-card glass">
-                    <h3>Nova atualização de classes</h3>
-                    <p>Confira as novidades e balanceamentos das classes.</p>
-                    <span class="news-date">15/07/2025</span>
-                </article>
-                <article class="news-card glass">
-                    <h3>Servidor 100% Estável</h3>
-                    <p>Infraestrutura dedicada para máxima performance e segurança.</p>
-                    <span class="news-date">10/07/2025</span>
-                </article>
+        <!-- Hero Section -->
+        <section class="form-hero">
+            <div class="form-hero-content">
+                <h1>📰 Notícias do RagnaVerse</h1>
+                <p>Fique por dentro de todas as novidades, eventos e atualizações do servidor</p>
+                <div class="hero-highlight">
+                    <span>🚀 Sempre em evolução</span>
+                </div>
             </div>
         </section>
+
+        <div class="container">
+            <!-- Notícias Principais -->
+            <section class="form-container" style="margin-top: 2rem;">
+                <h2 class="section-title">🔥 Últimas Notícias</h2>
+                
+                <div class="news-featured glass">
+                    <div class="news-tag">⭐ DESTAQUE</div>
+                    <h3>🎉 Grande Update: Nova Era do RagnaVerse!</h3>
+                    <p class="news-excerpt">Prepare-se para a maior atualização já lançada! Novas classes, mapas exclusivos, sistema de guildas reformulado e muito mais. A aventura nunca foi tão épica!</p>
+                    <div class="news-meta">
+                        <span class="news-date">📅 26/07/2025</span>
+                        <span class="news-author">👤 Equipe RagnaVerse</span>
+                    </div>
+                    <a href="#" class="btn btn-primary">Ler Mais</a>
+                </div>
+
+                <div class="news-grid">
+                    <article class="news-card glass">
+                        <div class="news-image">
+                            <div class="news-category">Evento</div>
+                        </div>
+                        <div class="news-content">
+                            <h3>⚡ Evento EXP em Dobro - Weekend Especial!</h3>
+                            <p>Fim de semana com EXP duplicada! Aproveite para evoluir seus personagens mais rapidamente e alcançar novos patamares.</p>
+                            <div class="news-footer">
+                                <span class="news-date">📅 24/07/2025</span>
+                                <a href="#" class="news-link">Leia mais →</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="news-card glass">
+                        <div class="news-image">
+                            <div class="news-category">Update</div>
+                        </div>
+                        <div class="news-content">
+                            <h3>🔄 Balanceamento de Classes - Patch 2.5.1</h3>
+                            <p>Ajustes importantes nas classes para melhor equilíbrio no PvP e PvM. Confira todas as mudanças e prepare suas estratégias!</p>
+                            <div class="news-footer">
+                                <span class="news-date">📅 22/07/2025</span>
+                                <a href="#" class="news-link">Leia mais →</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="news-card glass">
+                        <div class="news-image">
+                            <div class="news-category">Servidor</div>
+                        </div>
+                        <div class="news-content">
+                            <h3>🛡️ Nova Infraestrutura - 100% Estável</h3>
+                            <p>Investimos em servidores de última geração para garantir máxima performance, estabilidade e segurança para todos os jogadores.</p>
+                            <div class="news-footer">
+                                <span class="news-date">📅 20/07/2025</span>
+                                <a href="#" class="news-link">Leia mais →</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="news-card glass">
+                        <div class="news-image">
+                            <div class="news-category">Comunidade</div>
+                        </div>
+                        <div class="news-content">
+                            <h3>🏆 Torneio de Guildas - Inscrições Abertas!</h3>
+                            <p>O maior torneio PvP do servidor está chegando! Reúna sua guilda, treinem suas estratégias e disputem prêmios épicos.</p>
+                            <div class="news-footer">
+                                <span class="news-date">📅 18/07/2025</span>
+                                <a href="#" class="news-link">Leia mais →</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="news-card glass">
+                        <div class="news-image">
+                            <div class="news-category">Novidade</div>
+                        </div>
+                        <div class="news-content">
+                            <h3>🎁 Sistema de Recompensas Diárias</h3>
+                            <p>Agora você ganha recompensas especiais apenas por logar todos os dias! Itens exclusivos, zeny bônus e muito mais!</p>
+                            <div class="news-footer">
+                                <span class="news-date">📅 16/07/2025</span>
+                                <a href="#" class="news-link">Leia mais →</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="news-card glass">
+                        <div class="news-image">
+                            <div class="news-category">Manutenção</div>
+                        </div>
+                        <div class="news-content">
+                            <h3>⚙️ Manutenção Programada - Melhorias</h3>
+                            <p>Manutenção realizada com sucesso! Otimizações de performance, correções de bugs e implementação de novos recursos.</p>
+                            <div class="news-footer">
+                                <span class="news-date">📅 14/07/2025</span>
+                                <a href="#" class="news-link">Leia mais →</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Newsletter -->
+            <section class="newsletter-section">
+                <div class="newsletter-card glass">
+                    <h3>📧 Não perca nenhuma novidade!</h3>
+                    <p>Cadastre-se em nossa newsletter e receba todas as atualizações diretamente no seu email.</p>
+                    <div class="newsletter-form">
+                        <input type="email" placeholder="Digite seu email" class="newsletter-input">
+                        <button class="btn btn-primary">Inscrever-se</button>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
     <!-- Botão flutuante Discord -->
     <a href="#" class="discord-float" title="Entre no nosso Discord!">

@@ -2436,3 +2436,632 @@ footer {
         padding: 10px;
     }
 }
+
+/* ===== ESTILOS PARA PÁGINAS ESPECÍFICAS ===== */
+
+/* Página de Doações */
+.payment-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.payment-card {
+    text-align: center;
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.payment-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(255, 79, 247, 0.3);
+}
+
+.payment-icon {
+    margin-bottom: 1rem;
+}
+
+.payment-key {
+    font-family: 'Courier New', monospace;
+    background: rgba(0, 255, 247, 0.1);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+    font-weight: bold;
+    color: var(--accent-cyan);
+}
+
+.payment-desc {
+    color: var(--text-light);
+    margin: 1rem 0;
+    font-size: 0.9rem;
+}
+
+.payment-note {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.vip-benefits {
+    margin: 3rem 0;
+}
+
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.benefit-card {
+    text-align: center;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.benefit-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255, 79, 247, 0.2);
+}
+
+.benefit-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.benefit-card h4 {
+    color: var(--accent-cyan);
+    margin-bottom: 0.5rem;
+}
+
+.donation-faq {
+    margin: 3rem 0;
+}
+
+.faq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.faq-item {
+    padding: 1.5rem;
+}
+
+.faq-item h4 {
+    color: var(--accent-purple);
+    margin-bottom: 1rem;
+}
+
+/* Página de Notícias */
+.news-featured {
+    background: linear-gradient(135deg, rgba(255, 79, 247, 0.1), rgba(42, 8, 69, 0.8));
+    border: 2px solid var(--accent-purple);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.news-tag {
+    background: var(--accent-purple);
+    color: white;
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.news-excerpt {
+    color: var(--text-light);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: 1rem 0 1.5rem;
+}
+
+.news-meta {
+    display: flex;
+    gap: 2rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.news-card {
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 255, 247, 0.2);
+}
+
+.news-image {
+    height: 120px;
+    background: linear-gradient(45deg, var(--accent-purple), var(--accent-cyan));
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.news-category {
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--primary-dark);
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.news-content {
+    padding: 1.5rem;
+}
+
+.news-content h3 {
+    color: var(--accent-cyan);
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.news-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.news-date {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.news-link {
+    color: var(--accent-purple);
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+.news-link:hover {
+    color: var(--accent-cyan);
+}
+
+.newsletter-section {
+    margin: 3rem 0;
+}
+
+.newsletter-card {
+    text-align: center;
+    padding: 2rem;
+}
+
+.newsletter-form {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.newsletter-input {
+    flex: 1;
+    padding: 0.8rem;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    color: white;
+}
+
+/* Página de Ranking */
+.ranking-filters {
+    margin: 2rem 0;
+}
+
+.filter-tabs {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid transparent;
+    color: var(--text-light);
+    padding: 0.8rem 1.5rem;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.filter-tab.active,
+.filter-tab:hover {
+    background: rgba(255, 79, 247, 0.2);
+    border-color: var(--accent-purple);
+    color: white;
+}
+
+.top-three {
+    margin: 3rem 0;
+}
+
+.podium {
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.podium-place {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.podium-place:hover {
+    transform: translateY(-10px);
+}
+
+.podium-place.first {
+    order: 2;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 79, 247, 0.2));
+    border: 3px solid #FFD700;
+    transform: scale(1.1);
+}
+
+.podium-place.second {
+    order: 1;
+    background: linear-gradient(135deg, rgba(192, 192, 192, 0.2), rgba(0, 255, 247, 0.2));
+    border: 3px solid #C0C0C0;
+}
+
+.podium-place.third {
+    order: 3;
+    background: linear-gradient(135deg, rgba(205, 127, 50, 0.2), rgba(255, 79, 247, 0.2));
+    border: 3px solid #CD7F32;
+}
+
+.place-number {
+    background: var(--accent-purple);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin: 0 auto 1rem;
+}
+
+.place-number.crown {
+    background: #FFD700;
+    color: #000;
+}
+
+.player-avatar {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.player-class {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.player-level {
+    background: var(--accent-cyan);
+    color: var(--primary-dark);
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.first-crown {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 2rem;
+}
+
+.ranking-table-container {
+    padding: 2rem;
+    overflow-x: auto;
+    margin-bottom: 2rem;
+}
+
+.ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ranking-table th {
+    background: rgba(255, 79, 247, 0.2);
+    color: var(--accent-cyan);
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 2px solid var(--accent-purple);
+}
+
+.ranking-table td {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background 0.3s ease;
+}
+
+.ranking-table tr:hover td {
+    background: rgba(255, 79, 247, 0.1);
+}
+
+.rank-gold {
+    background: linear-gradient(90deg, rgba(255, 215, 0, 0.1), transparent);
+}
+
+.rank-silver {
+    background: linear-gradient(90deg, rgba(192, 192, 192, 0.1), transparent);
+}
+
+.rank-bronze {
+    background: linear-gradient(90deg, rgba(205, 127, 50, 0.1), transparent);
+}
+
+.rank-medal {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+}
+
+.class-tag {
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.class-tag.knight { background: #FFB6C1; color: #000; }
+.class-tag.wizard { background: #87CEEB; color: #000; }
+.class-tag.hunter { background: #98FB98; color: #000; }
+.class-tag.priest { background: #F0E68C; color: #000; }
+.class-tag.assassin { background: #DDA0DD; color: #000; }
+.class-tag.monk { background: #F4A460; color: #000; }
+.class-tag.bard { background: #FFE4B5; color: #000; }
+.class-tag.crusader { background: #FFA07A; color: #000; }
+.class-tag.dancer { background: #FFB6C1; color: #000; }
+
+.level-badge {
+    background: var(--accent-cyan);
+    color: var(--primary-dark);
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-weight: bold;
+}
+
+.status.online {
+    color: #00FF00;
+}
+
+.status.offline {
+    color: #FF6B6B;
+}
+
+.ranking-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 1.5rem;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--accent-purple);
+    margin-top: 0.5rem;
+}
+
+/* Página de Suporte */
+.support-channels {
+    margin: 2rem 0 3rem;
+}
+
+.channels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.channel-card {
+    text-align: center;
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.channel-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(255, 79, 247, 0.3);
+}
+
+.channel-card.priority {
+    border: 2px solid #FF4444;
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.1), rgba(42, 8, 69, 0.8));
+}
+
+.channel-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.channel-card h3 {
+    color: var(--accent-cyan);
+    margin-bottom: 1rem;
+}
+
+.channel-card small {
+    display: block;
+    margin-top: 1rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.faq-section {
+    margin: 3rem 0;
+}
+
+.faq-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.faq-item {
+    margin-bottom: 1rem;
+}
+
+.faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 1.5rem;
+    background: rgba(255, 79, 247, 0.1);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.faq-question:hover {
+    background: rgba(255, 79, 247, 0.2);
+}
+
+.faq-question h4 {
+    margin: 0;
+    color: var(--accent-cyan);
+}
+
+.faq-toggle {
+    font-size: 1.5rem;
+    color: var(--accent-purple);
+    font-weight: bold;
+}
+
+.faq-answer {
+    padding: 0 1.5rem 1.5rem;
+    color: var(--text-light);
+    line-height: 1.6;
+}
+
+.support-form {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.support-status {
+    margin: 3rem 0;
+    text-align: center;
+}
+
+.status-card {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.status-info {
+    margin-top: 1.5rem;
+}
+
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.status-label {
+    color: var(--text-muted);
+}
+
+.status-value {
+    font-weight: bold;
+    color: var(--accent-cyan);
+}
+
+.status-value.online {
+    color: #00FF00;
+}
+
+/* ===== RESPONSIVIDADE PARA PÁGINAS ESPECÍFICAS ===== */
+@media (max-width: 768px) {
+    .payment-methods {
+        grid-template-columns: 1fr;
+    }
+    
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .news-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .podium {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .podium-place.first {
+        order: 1;
+        transform: none;
+        margin-bottom: 2rem;
+    }
+    
+    .channels-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .filter-tabs {
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 1rem;
+    }
+    
+    .newsletter-form {
+        flex-direction: column;
+    }
+}

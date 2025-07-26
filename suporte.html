@@ -3,45 +3,245 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suporte - Ragnarok Online</title>
+    <title>Suporte - RagnaVerse</title>
     <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
 </head>
 <body>
-    <header>
-        <div class="container">
-            <img src="assets/logo.png" alt="Ragnarok Logo" class="logo">
+    <header class="navbar">
+        <div class="container nav-flex">
+            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo">
             <nav>
                 <ul>
                     <li><a href="index.html">Início</a></li>
                     <li><a href="cadastro.html">Cadastro</a></li>
                     <li><a href="login.html">Login</a></li>
-                    <li><a href="ranking.html">Ranking</a></li>
                     <li><a href="download.html">Download</a></li>
                     <li><a href="noticias.html">Notícias</a></li>
-                    <li><a href="suporte.html">Suporte</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
+                    <li><a href="ranking.html">Ranking</a></li>
+                    <li><a href="suporte.html" class="active">Suporte</a></li>
                 </ul>
             </nav>
         </div>
     </header>
+    
     <main>
-        <section class="support-section">
-            <h1>Suporte</h1>
-            <p>Precisa de ajuda? Entre em contato conosco pelo formulário abaixo:</p>
-            <form class="form" method="post" action="#">
-                <label for="name">Nome</label>
-                <input type="text" id="name" name="name" required>
-                <label for="email">E-mail</label>
-                <input type="email" id="email" name="email" required>
-                <label for="message">Mensagem</label>
-                <textarea id="message" name="message" rows="5" required></textarea>
-                <button type="submit" class="btn">Enviar</button>
-            </form>
+        <!-- Hero Section -->
+        <section class="form-hero">
+            <div class="form-hero-content">
+                <h1>🛠️ Central de Suporte</h1>
+                <p>Estamos aqui para ajudar! Nossa equipe está sempre pronta para resolver suas dúvidas</p>
+                <div class="hero-highlight">
+                    <span>⚡ Resposta Rápida</span>
+                </div>
+            </div>
         </section>
-    </main>
-    <footer>
+
         <div class="container">
-            <p>&copy; 2025 Ragnarok Online. Todos os direitos reservados.</p>
+            <!-- Canais de Suporte -->
+            <section class="support-channels">
+                <h2 class="section-title">📞 Como Podemos Ajudar?</h2>
+                <div class="channels-grid">
+                    <div class="channel-card glass priority">
+                        <div class="channel-icon">🔴</div>
+                        <h3>Discord - Suporte Urgente</h3>
+                        <p>Para problemas críticos, bugs ou questões que precisam de atenção imediata</p>
+                        <a href="#" class="btn btn-primary">Entrar no Discord</a>
+                        <small>Resposta média: 15 minutos</small>
+                    </div>
+                    
+                    <div class="channel-card glass">
+                        <div class="channel-icon">📧</div>
+                        <h3>E-mail - Suporte Geral</h3>
+                        <p>Para dúvidas gerais, sugestões ou questões que não são urgentes</p>
+                        <a href="mailto:suporte@ragnaverse.com" class="btn btn-outline">Enviar E-mail</a>
+                        <small>Resposta média: 2-4 horas</small>
+                    </div>
+                    
+                    <div class="channel-card glass">
+                        <div class="channel-icon">📋</div>
+                        <h3>Formulário - Relatar Bug</h3>
+                        <p>Use o formulário abaixo para relatar bugs detalhadamente com informações do sistema</p>
+                        <a href="#form" class="btn btn-outline">Preencher Formulário</a>
+                        <small>Resposta média: 1-2 dias</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ -->
+            <section class="faq-section">
+                <h2 class="section-title">❓ Perguntas Frequentes</h2>
+                <div class="faq-container">
+                    <div class="faq-item glass">
+                        <div class="faq-question">
+                            <h4>🔧 Como faço para resetar minha senha?</h4>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Acesse a página de login e clique em "Esqueci minha senha". Digite seu email cadastrado e você receberá um link para criar uma nova senha.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item glass">
+                        <div class="faq-question">
+                            <h4>💰 Como funciona o sistema de doações?</h4>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Você pode doar via PIX, PagSeguro ou PayPal. Após a doação, envie o comprovante no Discord e receberá os benefícios VIP em até 24h.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item glass">
+                        <div class="faq-question">
+                            <h4>🎮 O cliente não está conectando ao servidor</h4>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Verifique se o firewall/antivírus não está bloqueando. Tente executar como administrador e confirme se está usando a versão mais recente do cliente.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item glass">
+                        <div class="faq-question">
+                            <h4>📊 Como visualizar meu personagem no ranking?</h4>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>O ranking é atualizado a cada hora automaticamente. Se seu personagem não aparece, verifique se você fez login nas últimas 24 horas.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item glass">
+                        <div class="faq-question">
+                            <h4>🏰 Como criar/entrar em uma guilda?</h4>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Para criar uma guilda, você precisa estar no nível 50+ e ter 10.000 zeny. Use o comando @guild no jogo ou fale com o NPC Kafra nas cidades principais.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Formulário de Contato -->
+            <section class="form-container" id="form">
+                <h2 class="section-title">📝 Formulário de Suporte</h2>
+                
+                <form class="support-form glass" method="post" action="#">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="name">👤 Nome Completo</label>
+                            <input type="text" id="name" name="name" required 
+                                   placeholder="Digite seu nome completo">
+                        </div>
+                        <div class="input-group">
+                            <label for="email">📧 E-mail</label>
+                            <input type="email" id="email" name="email" required 
+                                   placeholder="seu@email.com">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="username">🎮 Nome do Personagem</label>
+                            <input type="text" id="username" name="username" 
+                                   placeholder="Nome do seu personagem (opcional)">
+                        </div>
+                        <div class="input-group">
+                            <label for="category">📂 Categoria</label>
+                            <select id="category" name="category" required>
+                                <option value="">Selecione uma categoria</option>
+                                <option value="bug">🐛 Relatar Bug</option>
+                                <option value="account">👤 Problemas de Conta</option>
+                                <option value="payment">💰 Doações/Pagamentos</option>
+                                <option value="gameplay">🎮 Dúvidas de Gameplay</option>
+                                <option value="suggestion">💡 Sugestão</option>
+                                <option value="other">❓ Outros</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="subject">📋 Assunto</label>
+                        <input type="text" id="subject" name="subject" required 
+                               placeholder="Resumo do seu problema ou dúvida">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="message">📝 Descrição Detalhada</label>
+                        <textarea id="message" name="message" rows="6" required 
+                                  placeholder="Descreva seu problema ou dúvida com o máximo de detalhes possível. Se for um bug, inclua passos para reproduzir."></textarea>
+                        <small class="input-hint">Seja específico para que possamos ajudar melhor</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">📨 Enviar Solicitação</button>
+                        <button type="reset" class="btn btn-outline">🔄 Limpar Formulário</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Status do Suporte -->
+            <section class="support-status">
+                <div class="status-card glass">
+                    <h3>📊 Status do Suporte</h3>
+                    <div class="status-info">
+                        <div class="status-item">
+                            <span class="status-label">Tickets Pendentes:</span>
+                            <span class="status-value">12</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Tempo Médio de Resposta:</span>
+                            <span class="status-value">2h 15m</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Equipe Online:</span>
+                            <span class="status-value online">🟢 Disponível</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- Botão flutuante Discord -->
+    <a href="#" class="discord-float" title="Entre no nosso Discord!">
+        <img src="assets/discord.png" alt="Discord">
+    </a>
+
+    <footer class="footer-expandido novo-footer">
+        <div class="footer-main container">
+            <div class="footer-col">
+                <img src="assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
+                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
+                <div class="footer-status">
+                    <span class="status-dot online"></span> Servidor Online
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Links Rápidos</h4>
+                <ul>
+                    <li><a href="cadastro.html">Cadastro</a></li>
+                    <li><a href="download.html">Download</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
+                    <li><a href="suporte.html">Suporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Redes Sociais</h4>
+                <ul class="footer-social">
+                    <li><a href="#"><img src="assets/discord.png" alt="Discord"></a></li>
+                    <li><a href="#"><img src="assets/instagram.png" alt="Instagram"></a></li>
+                    <li><a href="#"><img src="assets/facebook.png" alt="Facebook"></a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-copy">
+            <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
         </div>
     </footer>
+    <script src="js/main.js"></script>
 </body>
 </html>

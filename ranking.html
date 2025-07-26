@@ -3,50 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ranking - Ragnarok Online</title>
+    <title>Ranking - RagnaVerse</title>
     <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
 </head>
 <body>
-    <header>
-        <div class="container">
-            <img src="assets/logo.png" alt="Ragnarok Logo" class="logo">
+    <header class="navbar">
+        <div class="container nav-flex">
+            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo">
             <nav>
                 <ul>
                     <li><a href="index.html">Início</a></li>
                     <li><a href="cadastro.html">Cadastro</a></li>
                     <li><a href="login.html">Login</a></li>
-                    <li><a href="ranking.html">Ranking</a></li>
                     <li><a href="download.html">Download</a></li>
                     <li><a href="noticias.html">Notícias</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
+                    <li><a href="ranking.html" class="active">Ranking</a></li>
                     <li><a href="suporte.html">Suporte</a></li>
                 </ul>
             </nav>
         </div>
     </header>
+    
     <main>
-        <section class="ranking-section">
-            <h1>Ranking dos Jogadores</h1>
-            <table class="ranking-table">
-                <thead>
-                    <tr>
-                        <th>Posição</th>
-                        <th>Nome</th>
-                        <th>Classe</th>
-                        <th>Nível</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>1</td><td>LordKnight</td><td>Knight</td><td>99</td></tr>
-                    <tr><td>2</td><td>HighPriest</td><td>Priest</td><td>98</td></tr>
-                    <tr><td>3</td><td>SniperBR</td><td>Hunter</td><td>97</td></tr>
-                </tbody>
-            </table>
+        <!-- Hero Section -->
+        <section class="form-hero">
+            <div class="form-hero-content">
+                <h1>🏆 Ranking dos Melhores</h1>
+                <p>Conheça os jogadores mais poderosos e dedicados do RagnaVerse</p>
+                <div class="hero-highlight">
+                    <span>⚔️ Competição Épica</span>
+                </div>
+            </div>
         </section>
-    </main>
-    <footer>
+
         <div class="container">
-            <p>&copy; 2025 Ragnarok Online. Todos os direitos reservados.</p>
+            <!-- Filtros do Ranking -->
+            <section class="ranking-filters">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="level">📊 Por Nível</button>
+                    <button class="filter-tab" data-filter="zeny">💰 Por Zeny</button>
+                    <button class="filter-tab" data-filter="guild">🏰 Guildas</button>
+                    <button class="filter-tab" data-filter="pvp">⚔️ PvP</button>
+                </div>
+            </section>
+
+            <!-- Top 3 Destacado -->
+            <section class="top-three">
+                <div class="podium">
+                    <div class="podium-place second glass">
+                        <div class="place-number">2º</div>
+                        <div class="player-avatar">🧙‍♂️</div>
+                        <h4>ArchMage</h4>
+                        <p class="player-class">High Wizard</p>
+                        <span class="player-level">Nv. 98</span>
+                    </div>
+                    
+                    <div class="podium-place first glass">
+                        <div class="place-number crown">1º</div>
+                        <div class="player-avatar">⚔️</div>
+                        <h4>LordKnight</h4>
+                        <p class="player-class">Lord Knight</p>
+                        <span class="player-level">Nv. 99</span>
+                        <div class="first-crown">👑</div>
+                    </div>
+                    
+                    <div class="podium-place third glass">
+                        <div class="place-number">3º</div>
+                        <div class="player-avatar">🏹</div>
+                        <h4>SniperElite</h4>
+                        <p class="player-class">Sniper</p>
+                        <span class="player-level">Nv. 97</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tabela Completa -->
+            <section class="form-container">
+                <h2 class="section-title">📋 Ranking Completo</h2>
+                
+                <div class="ranking-table-container glass">
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>🏅 Pos.</th>
+                                <th>👤 Jogador</th>
+                                <th>⚔️ Classe</th>
+                                <th>📈 Nível</th>
+                                <th>🏰 Guilda</th>
+                                <th>📊 Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="rank-gold">
+                                <td><span class="rank-medal">🥇</span> 1º</td>
+                                <td><strong>LordKnight</strong></td>
+                                <td><span class="class-tag knight">Lord Knight</span></td>
+                                <td><span class="level-badge">99</span></td>
+                                <td>DragonSlayers</td>
+                                <td><span class="status online">🟢 Online</span></td>
+                            </tr>
+                            <tr class="rank-silver">
+                                <td><span class="rank-medal">🥈</span> 2º</td>
+                                <td><strong>ArchMage</strong></td>
+                                <td><span class="class-tag wizard">High Wizard</span></td>
+                                <td><span class="level-badge">98</span></td>
+                                <td>MysticOrder</td>
+                                <td><span class="status offline">🔴 Offline</span></td>
+                            </tr>
+                            <tr class="rank-bronze">
+                                <td><span class="rank-medal">🥉</span> 3º</td>
+                                <td><strong>SniperElite</strong></td>
+                                <td><span class="class-tag hunter">Sniper</span></td>
+                                <td><span class="level-badge">97</span></td>
+                                <td>WindArchers</td>
+                                <td><span class="status online">🟢 Online</span></td>
+                            </tr>
+                            <tr>
+                                <td>4º</td>
+                                <td>HolyPriest</td>
+                                <td><span class="class-tag priest">High Priest</span></td>
+                                <td><span class="level-badge">96</span></td>
+                                <td>LightGuardians</td>
+                                <td><span class="status online">🟢 Online</span></td>
+                            </tr>
+                            <tr>
+                                <td>5º</td>
+                                <td>ShadowAssassin</td>
+                                <td><span class="class-tag assassin">Assassin Cross</span></td>
+                                <td><span class="level-badge">95</span></td>
+                                <td>ShadowClan</td>
+                                <td><span class="status offline">🔴 Offline</span></td>
+                            </tr>
+                            <tr>
+                                <td>6º</td>
+                                <td>RuneMaster</td>
+                                <td><span class="class-tag knight">Rune Knight</span></td>
+                                <td><span class="level-badge">94</span></td>
+                                <td>DragonSlayers</td>
+                                <td><span class="status online">🟢 Online</span></td>
+                            </tr>
+                            <tr>
+                                <td>7º</td>
+                                <td>ChampionFist</td>
+                                <td><span class="class-tag monk">Champion</span></td>
+                                <td><span class="level-badge">93</span></td>
+                                <td>IronFists</td>
+                                <td><span class="status online">🟢 Online</span></td>
+                            </tr>
+                            <tr>
+                                <td>8º</td>
+                                <td>MinstrellSong</td>
+                                <td><span class="class-tag bard">Minstrel</span></td>
+                                <td><span class="level-badge">92</span></td>
+                                <td>MelodyMakers</td>
+                                <td><span class="status offline">🔴 Offline</span></td>
+                            </tr>
+                            <tr>
+                                <td>9º</td>
+                                <td>GuardianShield</td>
+                                <td><span class="class-tag crusader">Paladin</span></td>
+                                <td><span class="level-badge">91</span></td>
+                                <td>LightGuardians</td>
+                                <td><span class="status online">🟢 Online</span></td>
+                            </tr>
+                            <tr>
+                                <td>10º</td>
+                                <td>StormGypsy</td>
+                                <td><span class="class-tag dancer">Gypsy</span></td>
+                                <td><span class="level-badge">90</span></td>
+                                <td>MelodyMakers</td>
+                                <td><span class="status online">🟢 Online</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="ranking-stats">
+                    <div class="stat-card glass">
+                        <h4>📊 Total de Jogadores</h4>
+                        <span class="stat-number">2,847</span>
+                    </div>
+                    <div class="stat-card glass">
+                        <h4>🟢 Online Agora</h4>
+                        <span class="stat-number">432</span>
+                    </div>
+                    <div class="stat-card glass">
+                        <h4>🏰 Guildas Ativas</h4>
+                        <span class="stat-number">156</span>
+                    </div>
+                    <div class="stat-card glass">
+                        <h4>👑 Jogadores Lv.99</h4>
+                        <span class="stat-number">73</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- Botão flutuante Discord -->
+    <a href="#" class="discord-float" title="Entre no nosso Discord!">
+        <img src="assets/discord.png" alt="Discord">
+    </a>
+
+    <footer class="footer-expandido novo-footer">
+        <div class="footer-main container">
+            <div class="footer-col">
+                <img src="assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
+                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
+                <div class="footer-status">
+                    <span class="status-dot online"></span> Servidor Online
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Links Rápidos</h4>
+                <ul>
+                    <li><a href="cadastro.html">Cadastro</a></li>
+                    <li><a href="download.html">Download</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
+                    <li><a href="ranking.html">Ranking</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Redes Sociais</h4>
+                <ul class="footer-social">
+                    <li><a href="#"><img src="assets/discord.png" alt="Discord"></a></li>
+                    <li><a href="#"><img src="assets/instagram.png" alt="Instagram"></a></li>
+                    <li><a href="#"><img src="assets/facebook.png" alt="Facebook"></a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-copy">
+            <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
         </div>
     </footer>
+    <script src="js/main.js"></script>
 </body>
 </html>
