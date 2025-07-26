@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doações - RagnaVerse</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-flex">
+            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo">
+            <nav>
+                <ul>
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="cadastro.html">Cadastro</a></li>
+                    <li><a href="login.html">Login</a></li>
+                    <li><a href="download.html">Download</a></li>
+                    <li><a href="noticias.html">Notícias</a></li>
+                    <li><a href="doacoes.html" class="active">Doações</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <main>
+        <section class="doacoes-section glass" style="background: linear-gradient(120deg, #2a0845 60%, #1a1a40 100%); box-shadow: 0 8px 32px #ff4ff799; margin-top: 48px;">
+            <h1 style="color: #ff4ff7; font-size: 2.4em; margin-bottom: 12px;">Apoie o RagnaVerse e Faça a Diferença!</h1>
+            <p style="color: #eaf0fa; font-size: 1.2em; margin-bottom: 24px;">Sua doação mantém o servidor online, financia eventos e garante novidades para toda a comunidade.<br><strong>Receba benefícios VIP instantaneamente!</strong></p>
+            <div class="doacoes-cards" style="display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; margin-bottom: 24px;">
+                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #00fff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #00fff744;">
+                    <img src="assets/pix.png" alt="PIX" style="width:48px; margin-bottom:10px;">
+                    <h3 style="color:#00fff7; margin-bottom:8px;">PIX Instantâneo</h3>
+                    <p style="color:#eaf0fa; font-size:1em;">Chave: <span id="pix-chave" style="font-weight:bold;">ragna.verse@pix.com</span></p>
+                    <button onclick="navigator.clipboard.writeText('ragna.verse@pix.com');alert('Chave PIX copiada!')" class="btn hero-btn" style="margin-top:10px;">Copiar PIX</button>
+                </div>
+                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #ff4ff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #ff4ff744;">
+                    <img src="assets/pagseguro.png" alt="PagSeguro" style="width:48px; margin-bottom:10px;">
+                    <h3 style="color:#ff4ff7; margin-bottom:8px;">PagSeguro</h3>
+                    <a href="#" class="btn btn-outline" style="margin-top:10px;">Doar com PagSeguro</a>
+                </div>
+                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #00fff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #00fff744;">
+                    <img src="assets/paypal.png" alt="PayPal" style="width:48px; margin-bottom:10px;">
+                    <h3 style="color:#00fff7; margin-bottom:8px;">PayPal</h3>
+                    <a href="#" class="btn btn-outline" style="margin-top:10px;">Doar com PayPal</a>
+                </div>
+            </div>
+            <div class="doacoes-beneficios" style="margin-bottom: 18px;">
+                <h2 style="color:#ff4ff7; margin-bottom:8px;">Benefícios Exclusivos para Doadores</h2>
+                <ul style="color:#eaf0fa; font-size:1.1em; margin-bottom:0;">
+                    <li>VIP imediato: +30% EXP, +10% Drop, acesso a áreas exclusivas</li>
+                    <li>Tag de Apoiador no Discord e no jogo</li>
+                    <li>Participação em sorteios mensais de ROPs e itens raros</li>
+                </ul>
+            </div>
+            <div class="doacoes-cta" style="margin-top: 18px;">
+                <p style="color:#fffbe7; font-size:1.1em;">Dúvidas? Fale com a staff no <a href="#" class="discord-link" style="color:#00fff7;">Discord</a> ou envie o comprovante para <b>suporte@ragnaverse.com</b>.</p>
+            </div>
+        </section>
+    </main>
+    <a href="#" class="discord-float" title="Entre no nosso Discord!">
+        <img src="assets/discord.png" alt="Discord">
+    </a>
+    <footer class="footer-expandido novo-footer">
+        <div class="footer-main container">
+            <div class="footer-col">
+                <img src="assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
+                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
+                <div class="footer-status">
+                    <span class="status-dot online"></span> Servidor Online
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Links Rápidos</h4>
+                <ul>
+                    <li><a href="cadastro.html">Cadastro</a></li>
+                    <li><a href="download.html">Download</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Redes Sociais</h4>
+                <ul class="footer-social">
+                    <li><a href="#"><img src="assets/discord.png" alt="Discord"></a></li>
+                    <li><a href="#"><img src="assets/instagram.png" alt="Instagram"></a></li>
+                    <li><a href="#"><img src="assets/facebook.png" alt="Facebook"></a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-copy">
+            <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+    <script src="js/main.js"></script>
+    <script>
+        function copiarPix() {
+            var chave = document.getElementById('pix-chave').textContent;
+            navigator.clipboard.writeText(chave);
+            alert('Chave PIX copiada!');
+        }
+    </script>
+</body>
+</html>

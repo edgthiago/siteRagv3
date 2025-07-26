@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-br" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    
+    <!-- SEO otimizado -->
+    <title>RagnaVerse - Servidor Premium de Ragnarok Online Brasil</title>
+    <meta name="description" content="RagnaVerse - O servidor de Ragnarok mais inovador do Brasil. Eventos diários, comunidade ativa, benefícios VIP, segurança total e integração FluxCP. Cadastre-se grátis!">
+    <meta name="keywords" content="Ragnarok Online, servidor privado, MMORPG, eventos, comunidade, VIP, FluxCP, Brasil, RagnaVerse, WoE, PvP">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="RagnaVerse Team">
+    <link rel="canonical" href="https://ragnaverse.com">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="RagnaVerse - Servidor Premium de Ragnarok Online">
+    <meta property="og:description" content="Jogue no servidor mais inovador do Brasil. Eventos diários, prêmios, comunidade ativa e benefícios VIP exclusivos.">
+    <meta property="og:image" content="https://ragnaverse.com/assets/banner1.jpg">
+    <meta property="og:url" content="https://ragnaverse.com">
+    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:locale" content="pt_BR">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="RagnaVerse - Servidor Premium de Ragnarok">
+    <meta name="twitter:description" content="O servidor de Ragnarok mais inovador do Brasil. Cadastre-se grátis!">
+    <meta name="twitter:image" content="https://ragnaverse.com/assets/banner1.jpg">
+    
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#181828">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RagnaVerse">
+    
+    <!-- Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icon-16.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    
+    <!-- Preconnect para performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "RagnaVerse",
+      "url": "https://ragnaverse.com",
+      "@type": "Organization",
+      "description": "Servidor de Ragnarok Online inovador, eventos diários, comunidade ativa, benefícios VIP.",
+      "inLanguage": "pt-BR",
+      "sameAs": [
+        "https://discord.gg/ragnaverse",
+        "https://www.facebook.com/ragnaverse",
+        "https://www.instagram.com/ragnaverse"
+      ],
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://ragnaverse.com/busca?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+    
+    <!-- Preload recursos críticos -->
+    <link rel="preload" href="assets/logo.png" as="image" type="image/png">
+    <link rel="preload" href="css/style.css" as="style">
+    <link rel="preload" href="js/main.js" as="script">
+    
+    <!-- Prefetch para páginas secundárias -->
+    <link rel="prefetch" href="cadastro.html">
+    <link rel="prefetch" href="login.html">
+    <link rel="prefetch" href="doacoes.html">
+</head>
+<body aria-label="Página inicial do RagnaVerse" style="background:#181828;">
+    <!-- Skip Navigation para acessibilidade -->
+    <a href="#main-content" class="skip-nav" aria-label="Pular para conteúdo principal">Pular para conteúdo</a>
+    
+    <header class="navbar" role="banner">
+        <div class="container nav-flex">
+            <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+                <img src="assets/logo.png" alt="Logo do RagnaVerse, Ragnarok Online, 300x90px, PNG transparente" class="logo nav-logo" width="300" height="90" loading="eager">
+                <span class="status-header" aria-live="polite">Servidor Online</span>
+            </div>
+            <nav role="navigation" aria-label="Menu principal">
+                <ul>
+                    <li><a href="index.html" class="active" aria-current="page">Início</a></li>
+                    <li><a href="cadastro.html">Cadastro</a></li>
+                    <li><a href="login.html">Login</a></li>
+                    <li><a href="download.html">Download</a></li>
+                    <li><a href="noticias.html">Notícias</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <!-- HERO PRINCIPAL -->
+    <section class="hero-modern hero-home fade-in" role="banner" aria-labelledby="hero-title">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 id="hero-title">O Novo RagnaVerse</h1>
+            <p>O servidor de Ragnarok mais inovador do Brasil.<br>Eventos diários, comunidade ativa e benefícios exclusivos para quem apoia!</p>
+            <div class="hero-buttons" role="group" aria-label="Ações principais">
+                <a href="cadastro.html" class="btn hero-btn cta-banner" aria-describedby="hero-desc">Cadastre-se e Ganhe Bônus</a>
+                <a href="doacoes.html" class="btn btn-outline">Apoie e Receba VIP</a>
+            </div>
+            <span id="hero-desc" class="sr-only">Cadastre-se gratuitamente e receba bônus de boas-vindas</span>
+        </div>
+    </section>
+
+    <!-- SLIDER/BANNER ROTATIVO -->
+    <section class="slider-section fade-in">
+        <div class="slider-container">
+            <div class="slider-slide active">
+                <img src="assets/banner1.jpg" alt="Promoção de Lançamento | 1100x260px JPG">
+                <div class="slider-caption glass">
+                    <h2>Promoção de Lançamento</h2>
+                    <p>Ganhe itens exclusivos ao criar sua conta!</p>
+                </div>
+            </div>
+            <div class="slider-slide">
+                <img src="assets/banner2.jpg" alt="Evento PvP Semanal | 1100x260px JPG">
+                <div class="slider-caption glass">
+                    <h2>Evento PvP Semanal</h2>
+                    <p>Participe e concorra a prêmios incríveis.</p>
+                    <div class="evento-timer">
+                        <span>Próximo evento em:</span>
+                        <span id="countdown-timer">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="slider-slide">
+                <img src="assets/banner3.jpg" alt="Ranking e Prêmios | 1100x260px JPG">
+                <div class="slider-caption glass">
+                    <h2>Ranking e Prêmios</h2>
+                    <p>Os melhores jogadores ganham recompensas todo mês!</p>
+                </div>
+            </div>
+            <button class="slider-btn prev">&#10094;</button>
+            <button class="slider-btn next">&#10095;</button>
+        </div>
+    </section>
+
+    <!-- STATUS & COMUNIDADE UNIFICADO -->
+    <section class="comunidade-status fade-in" style="margin:40px 0 0 0;">
+      <div style="max-width:1200px;margin:0 auto;padding:32px 16px 24px 16px;background:linear-gradient(120deg,#23234a 60%,#1a1a40 100%);border-radius:28px;box-shadow:0 8px 32px #00fff733,0 2px 16px #ff4ff733;">
+        <h2 style="text-align:center;color:#ffd700;font-size:2.1em;margin-bottom:32px;letter-spacing:1px;text-shadow:0 2px 8px #000a;">Comunidade & Status</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;justify-items:center;align-items:stretch;">
+          <!-- Status Cards -->
+          <div style="display:flex;flex-direction:column;gap:18px;justify-content:space-between;">
+            <div class="status-card glass" style="background:rgba(20,30,60,0.85);border:2px solid #00fff7;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 16px #00fff744;min-width:220px;max-width:340px;">
+              <h3 style="color:#00fff7;margin-bottom:8px;font-size:1.1em;">Status do Servidor</h3>
+              <div id="server-status" style="font-size:1.2em;font-weight:bold;color:#fff;">Online</div>
+              <div id="players-online" style="font-size:0.95em;color:#eaf0fa;margin-top:6px;">Jogadores online: <span>--</span></div>
+            </div>
+            <div class="status-card glass" style="background:rgba(20,30,60,0.85);border:2px solid #5865F2;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 16px #5865F244;min-width:220px;max-width:340px;">
+              <h3 style="color:#5865F2;margin-bottom:8px;font-size:1.1em;">Status do Discord</h3>
+              <div id="discord-status" style="font-size:1.2em;font-weight:bold;color:#fff;">Online</div>
+              <div id="discord-members" style="font-size:0.95em;color:#eaf0fa;margin-top:6px;">Membros online: <span>--</span></div>
+            </div>
+          </div>
+          <!-- Widget Discord -->
+          <div class="widget-discord glass" style="background:rgba(30,20,60,0.8);border:2px solid #5865F2;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 16px #5865F244;min-width:320px;max-width:400px;display:flex;flex-direction:column;justify-content:space-between;">
+            <h3 style="color:#5865F2;margin-bottom:8px;font-size:1.2em;">Nosso Discord</h3>
+            <iframe src="https://discord.com/widget?id=112233445566778899&theme=dark" width="100%" height="220" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
+            <a href="#" class="btn btn-outline anim-btn" style="margin-top:10px;">Entrar no Discord</a>
+          </div>
+          <!-- Widget Instagram removido: não utilizado ou 404 -->
+        </div>
+      </div>
+    </section>
+    <script>
+    // Simulação de status dinâmico (substituir por integração real futuramente)
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelector('#players-online span').textContent = Math.floor(Math.random()*100)+20;
+      document.querySelector('#discord-members span').textContent = Math.floor(Math.random()*200)+50;
+    });
+    </script>
+    <main>
+        <!-- Benefícios/Diferenciais -->
+        <section class="diferenciais fade-in">
+            <h2>Por que jogar no RagnaVerse?</h2>
+            <div class="diferenciais-list">
+                <div class="diferencial-card glass">
+                    <img src="assets/icon-evento.png" alt="Ícone de evento, 54x54px, PNG" width="54" height="54" loading="lazy" />
+                    <h3>Eventos Diários</h3>
+                    <p>Participe de eventos únicos e ganhe prêmios exclusivos.</p>
+                </div>
+                <div class="diferencial-card glass">
+                    <img src="assets/icon-seguranca.png" alt="Ícone de segurança, 54x54px, PNG" width="54" height="54" loading="lazy" />
+                    <h3>Segurança Total</h3>
+                    <p>Proteção avançada contra cheats e suporte 24h.</p>
+                </div>
+                <div class="diferencial-card glass">
+                    <img src="assets/icon-comunidade.png" alt="Ícone de comunidade, 54x54px, PNG" width="54" height="54" loading="lazy" />
+                    <h3>Comunidade Ativa</h3>
+                    <p>Discord, fórum e redes sociais para você interagir.</p>
+                </div>
+                <div class="diferencial-card glass">
+                    <img src="assets/icon-premios.png" alt="Ícone de prêmios, 54x54px, PNG" width="54" height="54" loading="lazy" />
+                    <h3>Prêmios Mensais</h3>
+                    <p>Os melhores jogadores são reconhecidos e premiados.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Galeria Moderna -->
+        <section class="galeria fade-in" style="margin:48px 0 0 0;">
+            <h2 style="text-align:center;color:#ff4ff7;font-size:2em;margin-bottom:18px;">Galeria RagnaVerse</h2>
+            <div class="galeria-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;justify-items:center;">
+                <a href="assets/galeria1.jpg" class="galeria-item" data-lightbox="galeria" data-title="Evento PvP" style="border-radius:14px;overflow:hidden;box-shadow:0 2px 16px #00fff744;">
+                    <img src="assets/galeria1.jpg" alt="Evento PvP | 400x220px JPG" style="width:100%;height:160px;object-fit:cover;transition:transform .2s;" loading="lazy">
+                </a>
+                <a href="assets/galeria2.jpg" class="galeria-item" data-lightbox="galeria" data-title="WoE em Ação" style="border-radius:14px;overflow:hidden;box-shadow:0 2px 16px #ff4ff744;">
+                    <img src="assets/galeria2.jpg" alt="WoE em Ação | 400x220px JPG" style="width:100%;height:160px;object-fit:cover;transition:transform .2s;" loading="lazy">
+                </a>
+                <a href="assets/galeria3.jpg" class="galeria-item" data-lightbox="galeria" data-title="Comunidade reunida" style="border-radius:14px;overflow:hidden;box-shadow:0 2px 16px #00fff744;">
+                    <img src="assets/galeria3.jpg" alt="Comunidade reunida | 400x220px JPG" style="width:100%;height:160px;object-fit:cover;transition:transform .2s;" loading="lazy">
+                </a>
+                <a href="https://www.youtube.com/embed/VIDEO_ID" class="galeria-item" data-lightbox="galeria" data-title="Trailer Oficial" style="border-radius:14px;overflow:hidden;box-shadow:0 2px 16px #ff4ff744;">
+                    <img src="assets/galeria4.jpg" alt="Trailer Oficial | 400x220px JPG" style="width:100%;height:160px;object-fit:cover;transition:transform .2s;" loading="lazy">
+                    <span style="position:absolute;top:8px;right:8px;background:#000a;border-radius:50%;padding:6px 8px;color:#fff;font-size:1.2em;">▶</span>
+                </a>
+            </div>
+            <p style="text-align:center;color:#eaf0fa;margin-top:18px;font-size:1.1em;">Envie sua screenshot para aparecer aqui! <a href="#" style="color:#00fff7;">Saiba mais</a></p>
+        </section>
+
+        <!-- Calendário de Eventos -->
+        <section class="calendario-eventos fade-in" style="margin:48px 0 0 0;">
+            <h2 style="text-align:center;color:#00fff7;font-size:2em;margin-bottom:18px;">Próximos Eventos</h2>
+            <div class="eventos-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;justify-items:center;">
+                <div class="evento-card glass" style="background:rgba(20,30,60,0.85);border:2px solid #ff4ff7;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 16px #ff4ff744;">
+                    <h3 style="color:#ff4ff7;">WoE Especial</h3>
+                    <p style="color:#eaf0fa;">Domingo, 20/07/2025 - 20h</p>
+                    <div class="evento-timer" style="margin:10px 0;color:#fff;">
+                        <span>Começa em:</span>
+                        <span class="timer" data-date="2025-07-20T20:00:00-03:00">00:00:00</span>
+                    </div>
+                    <p style="color:#fffbe7;font-size:0.98em;">Premiação especial para o clã vencedor!</p>
+                </div>
+                <div class="evento-card glass" style="background:rgba(20,30,60,0.85);border:2px solid #00fff7;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 16px #00fff744;">
+                    <h3 style="color:#00fff7;">Evento PvP</h3>
+                    <p style="color:#eaf0fa;">Sábado, 26/07/2025 - 18h</p>
+                    <div class="evento-timer" style="margin:10px 0;color:#fff;">
+                        <span>Começa em:</span>
+                        <span class="timer" data-date="2025-07-26T18:00:00-03:00">00:00:00</span>
+                    </div>
+                    <p style="color:#fffbe7;font-size:0.98em;">Participe e concorra a ROPs e visuais raros!</p>
+                </div>
+                <div class="evento-card glass" style="background:rgba(20,30,60,0.85);border:2px solid #ff4ff7;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 2px 16px #ff4ff744;">
+                    <h3 style="color:#ff4ff7;">Caça ao MVP</h3>
+                    <p style="color:#eaf0fa;">Quarta, 30/07/2025 - 21h</p>
+                    <div class="evento-timer" style="margin:10px 0;color:#fff;">
+                        <span>Começa em:</span>
+                        <span class="timer" data-date="2025-07-30T21:00:00-03:00">00:00:00</span>
+                    </div>
+                    <p style="color:#fffbe7;font-size:0.98em;">Derrote MVPs e ganhe prêmios exclusivos!</p>
+                </div>
+            </div>
+            <p style="text-align:center;color:#eaf0fa;margin-top:18px;font-size:1.1em;">Confira o calendário completo de eventos no <a href="#" style="color:#00fff7;">Discord</a>!</p>
+        </section>
+        <script>
+        // Contagem regressiva para eventos
+        function updateTimers() {
+          var now = new Date();
+          document.querySelectorAll('.timer').forEach(function(el) {
+            var dateStr = el.getAttribute('data-date');
+            var eventDate = new Date(dateStr);
+            var diff = eventDate - now;
+            if (diff > 0) {
+              var h = Math.floor(diff/1000/60/60);
+              var m = Math.floor((diff/1000/60)%60);
+              var s = Math.floor((diff/1000)%60);
+              el.textContent = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            } else {
+              el.textContent = 'Em andamento!';
+            }
+          });
+        }
+        setInterval(updateTimers, 1000);
+        updateTimers();
+        </script>
+        <!-- Lightbox simples -->
+        <script>
+        // Lightbox básico para imagens
+        document.addEventListener('DOMContentLoaded', function() {
+          document.querySelectorAll('.galeria-item').forEach(function(item) {
+            item.addEventListener('click', function(e) {
+              e.preventDefault();
+              const isVideo = this.href.includes('youtube.com');
+              const src = this.href;
+              const title = this.getAttribute('data-title') || '';
+              let modal = document.createElement('div');
+              modal.style.position = 'fixed';
+              modal.style.top = 0;
+              modal.style.left = 0;
+              modal.style.width = '100vw';
+              modal.style.height = '100vh';
+              modal.style.background = 'rgba(10,10,20,0.95)';
+              modal.style.display = 'flex';
+              modal.style.alignItems = 'center';
+              modal.style.justifyContent = 'center';
+              modal.style.zIndex = 9999;
+              modal.innerHTML = isVideo
+                ? `<div style='max-width:90vw;max-height:80vh;'><iframe src='${src}' width='640' height='360' frameborder='0' allowfullscreen style='border-radius:12px;box-shadow:0 2px 16px #ff4ff744;'></iframe><div style='color:#fff;text-align:center;margin-top:8px;'>${title}</div></div>`
+                : `<div style='max-width:90vw;max-height:80vh;'><img src='${src}' alt='' style='max-width:100%;max-height:70vh;border-radius:12px;box-shadow:0 2px 16px #00fff744;'/><div style='color:#fff;text-align:center;margin-top:8px;'>${title}</div></div>`;
+              modal.addEventListener('click', function() { document.body.removeChild(modal); });
+              document.body.appendChild(modal);
+            });
+          });
+        });
+        </script>
+
+        <!-- ...existing code... -->
+
+        <!-- Doação Premium e Engajadora -->
+        <section class="doacoes-section glass fade-in" style="background: linear-gradient(120deg, #2a0845 60%, #1a1a40 100%); box-shadow: 0 8px 32px #ff4ff799; margin-top: 48px;">
+            <h2 style="color: #ff4ff7; font-size: 2.2em; margin-bottom: 12px;">Apoie o RagnaVerse e Faça a Diferença!</h2>
+            <p style="color: #eaf0fa; font-size: 1.2em; margin-bottom: 24px;">Sua doação mantém o servidor online, financia eventos e garante novidades para toda a comunidade.<br><strong>Receba benefícios VIP instantaneamente!</strong></p>
+            <div class="doacoes-cards" style="display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; margin-bottom: 24px;">
+                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #00fff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #00fff744;">
+                    <img src="assets/pix.png" alt="Ícone do PIX, 48x48px, PNG" width="48" height="48" style="width:48px; margin-bottom:10px;" loading="lazy">
+                    <h3 style="color:#00fff7; margin-bottom:8px;">PIX Instantâneo</h3>
+                    <p style="color:#eaf0fa; font-size:1em;">Chave: <span id="pix-chave" style="font-weight:bold;">ragna.verse@pix.com</span></p>
+                    <button onclick="navigator.clipboard.writeText('ragna.verse@pix.com')" class="btn hero-btn" style="margin-top:10px;">Copiar PIX</button>
+                </div>
+                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #ff4ff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #ff4ff744;">
+                    <img src="assets/pagseguro.png" alt="Ícone do PagSeguro, 48x48px, PNG" width="48" height="48" style="width:48px; margin-bottom:10px;" loading="lazy">
+                    <h3 style="color:#ff4ff7; margin-bottom:8px;">PagSeguro</h3>
+                    <a href="doacoes.html" class="btn btn-outline" style="margin-top:10px;">Doar com PagSeguro</a>
+                </div>
+                <div class="doacao-card glass" style="min-width:220px; max-width:320px; background:rgba(60,20,90,0.7); border:2px solid #00fff7; border-radius:18px; padding:24px 18px; text-align:center; box-shadow:0 2px 16px #00fff744;">
+                    <img src="assets/paypal.png" alt="Ícone do PayPal, 48x48px, PNG" width="48" height="48" style="width:48px; margin-bottom:10px;" loading="lazy">
+                    <h3 style="color:#00fff7; margin-bottom:8px;">PayPal</h3>
+                    <a href="doacoes.html" class="btn btn-outline" style="margin-top:10px;">Doar com PayPal</a>
+                </div>
+            </div>
+            <div class="doacoes-beneficios" style="margin-bottom: 18px;">
+                <h3 style="color:#ff4ff7; margin-bottom:8px;">Benefícios Exclusivos para Doadores</h3>
+                <ul style="color:#eaf0fa; font-size:1.1em; margin-bottom:0;">
+                    <li>VIP imediato: +30% EXP, +10% Drop, acesso a áreas exclusivas</li>
+                    <li>Tag de Apoiador no Discord e no jogo</li>
+                    <li>Participação em sorteios mensais de ROPs e itens raros</li>
+                </ul>
+            </div>
+            <div class="doacoes-cta" style="margin-top: 18px;">
+                <p style="color:#fffbe7; font-size:1.1em;">Dúvidas? Fale com a staff no <a href="#" class="discord-link" style="color:#00fff7;">Discord</a> ou envie o comprovante para <b>suporte@ragnaverse.com</b>.</p>
+            </div>
+        </section>
+    </main>
+    <!-- Botão flutuante Discord removido: sem link funcional -->
+    <footer class="footer-expandido novo-footer">
+        <div class="footer-main container fade-in">
+            <div class="footer-col">
+                <img src="assets/logo.png" alt="Logo do RagnaVerse, Ragnarok Online, rodapé, PNG" class="footer-logo" width="180" height="54" loading="lazy">
+                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
+                <div class="footer-status">
+                    Servidor Online
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Links Rápidos</h4>
+                <ul class="footer-quicklinks">
+                    <li><a href="cadastro.html"><span class="flink-ico">📝</span> Cadastro</a></li>
+                    <li><a href="download.html"><span class="flink-ico">⬇️</span> Download</a></li>
+                    <!-- <li><a href="ranking.html"><span class="flink-ico">🏆</span> Ranking</a></li> -->
+                    <li><a href="doacoes.html"><span class="flink-ico">💎</span> Doações</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Redes Sociais</h4>
+                <ul class="footer-social">
+                    <!-- Links removidos: adicione URLs reais se desejar -->
+                </ul>
+            </div>
+        </div>
+        <div class="footer-copy">
+            <div class="selo-seguranca" title="Site seguro, conexão protegida">
+                <span class="ico">🔒</span> Site 100% seguro &nbsp;|&nbsp; SSL Ativo
+            </div>
+            <div style="margin:10px 0 0 0;">
+                <a href="#" class="politica-privacidade" style="color:#ffd700;text-decoration:underline;font-size:0.98em;">Política de Privacidade</a> &nbsp;|&nbsp;
+                <a href="#" class="termos-uso" style="color:#ffd700;text-decoration:underline;font-size:0.98em;">Termos de Uso</a>
+            </div>
+            <p style="margin-top:10px;">&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+    
+    <!-- Scripts principais -->
+    <script defer src="js/main.js"></script>
+    <script defer src="js/analytics.js"></script>
+    <script defer src="js/simple-notifications.js"></script>
+    
+    <!-- Service Worker simples -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

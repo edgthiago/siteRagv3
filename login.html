@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - RagnaVerse | Entre na sua Conta</title>
+    <meta name="description" content="Faça login no RagnaVerse e continue sua aventura épica em Rune-Midgard!">
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/favicon.ico">
+</head>
+<body>
+    <!-- Header Premium -->
+    <header class="navbar glass">
+        <div class="container nav-flex">
+            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo" width="180" height="54">
+            <nav>
+                <ul>
+                    <li><a href="index.html">🏠 Início</a></li>
+                    <li><a href="cadastro.html">✨ Cadastro</a></li>
+                    <li><a href="login.html" class="active">🔑 Login</a></li>
+                    <li><a href="download.html">⬇️ Download</a></li>
+                    <li><a href="noticias.html">📰 Notícias</a></li>
+                    <li><a href="doacoes.html">💎 Doações</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section para Login -->
+    <section class="form-hero">
+        <div class="hero-overlay"></div>
+        <div class="container">
+            <div class="form-hero-content">
+                <h1>🎮 Bem-vindo de Volta!</h1>
+                <p>Entre na sua conta e continue sua jornada épica em <strong>Rune-Midgard</strong>!</p>
+                <div class="server-status-hero">
+                    <div class="status-item">
+                        <span class="status-dot online"></span>
+                        <span>Servidor Online</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-number">1.247</span>
+                        <span>Jogadores Ativos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formulário de Login Premium -->
+    <main class="form-main">
+        <div class="container">
+            <div class="login-container">
+                <div class="form-container glass">
+                    <div class="form-header">
+                        <h2>🔐 Acesse sua Conta</h2>
+                        <p>Digite suas credenciais para entrar</p>
+                    </div>
+                    
+                    <form class="form-modern" method="post" action="#" id="loginForm">
+                        <div class="input-group">
+                            <label for="username">👤 Usuário</label>
+                            <input type="text" id="username" name="username" required 
+                                   placeholder="Digite seu usuário" 
+                                   autocomplete="username">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="password">🔒 Senha</label>
+                            <div class="password-input">
+                                <input type="password" id="password" name="password" required 
+                                       placeholder="Digite sua senha"
+                                       autocomplete="current-password">
+                                <button type="button" class="password-toggle" onclick="togglePassword()">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="remember" name="remember">
+                                <span class="checkmark"></span>
+                                Lembrar de mim
+                            </label>
+                            <a href="#" class="forgot-password">Esqueci minha senha</a>
+                        </div>
+
+                        <button type="submit" class="btn hero-btn form-submit">
+                            🚀 Entrar no Jogo
+                        </button>
+                    </form>
+
+                    <div class="form-footer">
+                        <p>Ainda não tem conta? <a href="cadastro.html" class="link-accent">Cadastre-se grátis</a></p>
+                    </div>
+                </div>
+
+                <!-- Cards de Informações -->
+                <div class="login-info-cards">
+                    <div class="info-card glass">
+                        <h3>🎁 Eventos Ativos</h3>
+                        <p>Double EXP/Drop até domingo!</p>
+                    </div>
+                    <div class="info-card glass">
+                        <h3>🆕 Nova Atualização</h3>
+                        <p>Sistema de guilds reformulado</p>
+                    </div>
+                    <div class="info-card glass">
+                        <h3>💎 VIP Premium</h3>
+                        <p>Benefícios exclusivos disponíveis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Botão flutuante Discord -->
+    <a href="#" class="discord-float" title="Entre no nosso Discord!">
+        <img src="assets/discord.png" alt="Discord">
+    </a>
+    <footer class="footer-expandido novo-footer">
+        <div class="footer-main container">
+            <div class="footer-col">
+                <img src="assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
+                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
+                <div class="footer-status">
+                    <span class="status-dot online"></span> Servidor Online
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Links Rápidos</h4>
+                <ul>
+                    <li><a href="cadastro.html">Cadastro</a></li>
+                    <li><a href="download.html">Download</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Redes Sociais</h4>
+                <ul class="footer-social">
+                    <li><a href="#"><img src="assets/discord.png" alt="Discord"></a></li>
+                    <li><a href="#"><img src="assets/instagram.png" alt="Instagram"></a></li>
+                    <li><a href="#"><img src="assets/facebook.png" alt="Facebook"></a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-copy">
+            <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+    <script src="js/main.js"></script>
+</body>
+</html>
