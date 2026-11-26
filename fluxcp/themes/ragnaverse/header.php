@@ -1,4 +1,4 @@
-<?php /* HEADER.PHP - Template para FluxCP */ ?>
+<?php if (!defined("FLUX_ROOT")) exit; /* HEADER.PHP - Template para FluxCP */ ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -12,7 +12,7 @@
 <body>
     <header class="navbar">
         <div class="container nav-flex">
-            <img src="<?php echo $this->themePath; ?>/assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo">
+            <img src="<?php echo $this->themePath; ?>/img/logo.png" alt="RagnaVerse Logo" class="logo nav-logo">
             <nav>
                 <ul>
                     <li><a href="<?php echo $this->url('main'); ?>" class="<?php echo $module == 'main' ? 'active' : ''; ?>">Início</a></li>

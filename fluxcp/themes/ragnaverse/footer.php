@@ -1,9 +1,9 @@
-<?php /* FOOTER.PHP - Template para FluxCP */ ?>
+<?php if (!defined("FLUX_ROOT")) exit; /* FOOTER.PHP - Template para FluxCP */ ?>
     </main>
     <footer class="footer-expandido novo-footer">
         <div class="footer-main container">
             <div class="footer-col">
-                <img src="<?php echo $this->themePath; ?>/assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
+                <img src="<?php echo $this->themePath; ?>/img/logo.png" alt="RagnaVerse Logo" class="footer-logo">
                 <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
                 <div class="footer-status">
                     <span class="status-dot online"></span> Servidor Online
@@ -21,9 +21,9 @@
             <div class="footer-col">
                 <h4>Redes Sociais</h4>
                 <ul class="footer-social">
-                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/assets/discord.png" alt="Discord"></a></li>
-                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/assets/instagram.png" alt="Instagram"></a></li>
-                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/assets/facebook.png" alt="Facebook"></a></li>
+                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/img/discord.png" alt="Discord"></a></li>
+                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/img/instagram.png" alt="Instagram"></a></li>
+                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/img/facebook.png" alt="Facebook"></a></li>
                 </ul>
             </div>
         </div>

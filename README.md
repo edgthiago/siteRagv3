@@ -66,7 +66,7 @@ siteRagv2/
 ├── js/                     # JavaScript moderno
 ├── backups/                # Backups automáticos
 ├── ssl/                    # Certificados SSL
-├── theme_fluxcp_*          # Templates FluxCP
+├── fluxcp/themes/ragnaverse # Tema FluxCP (header, footer, main/, css, js, img)
 ├── docker-compose.yml      # Orquestração de containers
 ├── Dockerfile             # Imagem customizada
 └── deploy.sh              # Script de deploy automático
@@ -88,8 +88,8 @@ website_news    # Notícias (criada automaticamente)
 
 ### FluxCP Integration
 
-1. Copie os templates `theme_fluxcp_*` para sua pasta de themes do FluxCP
-2. Configure o tema no FluxCP Admin
+1. Copie `fluxcp/themes/ragnaverse/` para `<FluxCP>/themes/ragnaverse/`
+2. Em `config/application.php` do FluxCP: `'ThemeName' => array('default', 'ragnaverse')`
 3. Ajuste as URLs na configuração
 
 ### API Endpoints

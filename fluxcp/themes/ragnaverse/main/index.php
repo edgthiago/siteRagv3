@@ -1,5 +1,4 @@
-<?php /* INDEX.PHP - Home dinâmica para FluxCP */ ?>
-<?php include 'theme_fluxcp_header.php'; ?>
+<?php if (!defined("FLUX_ROOT")) exit; /* themes/ragnaverse/main/index.php */ ?>
 
 <!-- Banner rotativo, hero, diferenciais, etc. -->
 <!-- Exemplo de uso de variáveis dinâmicas do FluxCP -->
@@ -15,7 +14,7 @@
 <section class="news-modern">
     <h2>Últimas Notícias</h2>
     <div class="news-list-modern">
-        <?php foreach($newsList as $news): ?>
+        <?php foreach(($newsList ?? []) as $news): ?>
         <article class="news-card glass">
             <h3><?php echo htmlspecialchars($news['title']); ?></h3>
             <p><?php echo htmlspecialchars($news['summary']); ?></p>
@@ -46,4 +45,3 @@
     </div>
 </section>
 
-<?php include 'theme_fluxcp_footer.php'; ?>

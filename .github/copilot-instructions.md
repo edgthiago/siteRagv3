@@ -7,11 +7,11 @@ Este projeto é um site premium para servidor de Ragnarok, com foco em visual mo
 - **index.html**: Página inicial, centraliza hero, slider, status/comunidade, galeria, calendário de eventos, doações, footer expandido.
 - **css/style.css**: Estilos globais, responsividade, glassmorphism, gradientes, microinterações, animações.
 - **js/main.js**: Slider, lightbox, timers, interatividade básica.
-- **theme_fluxcp_header.php/footer.php/index.php**: Arquivos prontos para integração com FluxCP (mantêm modularidade e separação de layout).
+- **fluxcp/themes/ragnaverse/ (header.php, footer.php, main/index.php)**: Arquivos prontos para integração com FluxCP (mantêm modularidade e separação de layout).
 
 ## Padrões e Convenções
 - **Sem ranking, depoimentos ou widgets quebrados**: Removidos por padrão.
-- **Headers/footers padronizados**: Use os arquivos theme_fluxcp_* para garantir compatibilidade.
+- **Headers/footers padronizados**: Use os arquivos em fluxcp/themes/ragnaverse/ para garantir compatibilidade.
 - **SEO e acessibilidade**: Meta tags, roles semânticas, alt detalhado, ARIA parcial.
 - **Responsividade**: Grid e flex, breakpoints otimizados, lazy loading em imagens.
 - **Efeitos premium**: Glassmorphism, gradientes, fade-in, hover, microinterações.
@@ -24,7 +24,7 @@ Este projeto é um site premium para servidor de Ragnarok, com foco em visual mo
 - **Não há build/test automatizado**: O projeto é estático, basta editar e abrir no navegador.
 - **Debug**: Use DevTools para inspecionar layout, responsividade e JS.
 - **Adição de páginas**: Siga o padrão modular, reaproveite header/footer e estilos.
-- **Integração com FluxCP**: Mantenha separação de layout nos arquivos theme_fluxcp_*. Não misture lógica do painel com o site principal.
+- **Integração com FluxCP**: Mantenha separação de layout nos arquivos em fluxcp/themes/ragnaverse/. Não misture lógica do painel com o site principal.
 
 ## Exemplos de Padrão
 - Para adicionar um novo card de benefício:
