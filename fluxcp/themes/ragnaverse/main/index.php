@@ -26,6 +26,19 @@
     </div>
 </section>
 
+<section class="events-modern">
+    <h2>Eventos</h2>
+    <div class="events-grid">
+        <article class="event-card glass">
+            <img src="<?php echo $this->themePath('img/evento-woe.jpg') ?>" alt="Guerra do Emperium" loading="lazy">
+            <div class="event-body">
+                <h3>Guerra do Emperium (WoE)</h3>
+                <p>Guildas disputam os castelos todo sábado às 20h. Prepare sua guild e conquiste o domínio.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
 <?php $donation = include dirname(__DIR__) . '/donation.php'; ?>
 <!-- Seção de Doações -->
 <section class="doacoes-section glass">

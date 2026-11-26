@@ -22,3 +22,17 @@
 /* Banner do topo: coloque o arquivo em img/hero.jpg (imagem gerada no Canva). Sem o arquivo, vale o degradê padrão. */
 .hero-modern{background:url('../img/hero.jpg') center/cover no-repeat, linear-gradient(120deg,#0a0a0f 60%,#1a237e 100%)}
 .hero-overlay{background:linear-gradient(180deg,rgba(12,10,26,.35) 0%,rgba(12,10,26,.85) 100%);opacity:1}
+
+/* Marca e imagens do tema */
+.nav-flex>a{display:flex;align-items:center;gap:10px;text-decoration:none}
+.emblema{height:52px;width:auto;mix-blend-mode:lighten}
+.emblema-footer{height:96px;margin-bottom:8px}
+.brand-name{font-family:'MedievalSharp',Georgia,serif;font-size:1.6rem;background:var(--gradient-accent);-webkit-background-clip:text;background-clip:text;color:transparent}
+.news-modern{background:linear-gradient(rgba(12,10,26,.55),rgba(12,10,26,.55)),url('../img/bg-noticias.jpg') center/cover no-repeat;border-radius:20px;padding:32px 16px}
+.events-modern{max-width:1100px;margin:32px auto;padding:0 16px}
+.events-modern h2{color:var(--primary-gold);margin-bottom:16px}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.event-card{overflow:hidden;border-radius:16px;padding:0}
+.event-card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.event-body{padding:16px}
+.event-body h3{color:var(--primary-gold);margin:0 0 6px}

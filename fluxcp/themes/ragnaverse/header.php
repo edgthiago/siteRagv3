@@ -8,7 +8,7 @@
     <meta http-equiv="refresh" content="<?php echo (int)$metaRefresh['seconds'] ?>; URL=<?php echo htmlspecialchars($metaRefresh['location']) ?>">
     <?php endif ?>
     <title><?php echo htmlspecialchars(Flux::config('SiteTitle')); if (isset($title)) echo ': ' . htmlspecialchars($title); ?></title>
-    <link rel="icon" href="<?php echo $this->themePath('img/logo.svg') ?>" type="image/svg+xml">
+    <link rel="icon" href="<?php echo $this->themePath('img/emblema.png') ?>" type="image/png">
     <link rel="stylesheet" href="<?php echo $this->themePath('css/style.css') ?>">
     <link rel="stylesheet" href="<?php echo $this->themePath('css/flux-compat.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
 <body>
     <header class="navbar">
         <div class="container nav-flex">
-            <a href="<?php echo $this->basePath ?>"><img src="<?php echo $this->themePath('img/logo.svg') ?>" alt="RagnaVerse" class="logo nav-logo"></a>
+            <a href="<?php echo $this->basePath ?>"><img src="<?php echo $this->themePath('img/emblema.png') ?>" alt="" class="emblema"><span class="brand-name">RagnaVerse</span></a>
             <nav>
                 <ul>
                     <li><a href="<?php echo $this->url('main') ?>" class="<?php echo $params->get('module') == 'main' ? 'active' : '' ?>">Início</a></li>
