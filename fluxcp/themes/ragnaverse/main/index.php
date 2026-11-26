@@ -25,14 +25,15 @@
 </section>
 
 
+<?php $donation = include dirname(__DIR__) . '/donation.php'; ?>
 <!-- Seção de Doações -->
 <section class="doacoes-section glass">
     <h2>Doações</h2>
     <p>Ajude o RagnaVerse a crescer e receba benefícios exclusivos no jogo!</p>
     <div class="doacoes-opcoes">
-        <a href="#" class="btn hero-btn">Doar via PIX</a>
-        <a href="#" class="btn btn-outline">Doar via PagSeguro</a>
-        <a href="#" class="btn btn-outline">Doar via PayPal</a>
+        <button type="button" class="btn hero-btn" data-pix="<?php echo htmlspecialchars($donation['pix_key']); ?>" onclick="navigator.clipboard.writeText(this.dataset.pix).then(()=>{this.textContent='Chave PIX copiada!'})">Doar via PIX</button>
+        <?php if ($donation['pagseguro_url']): ?><a href="<?php echo htmlspecialchars($donation['pagseguro_url']); ?>" class="btn btn-outline" target="_blank" rel="noopener noreferrer">Doar via PagSeguro</a><?php else: ?><span class="btn btn-outline" aria-disabled="true" title="Em breve">Doar via PagSeguro (em breve)</span><?php endif; ?>
+        <?php if ($donation['paypal_url']): ?><a href="<?php echo htmlspecialchars($donation['paypal_url']); ?>" class="btn btn-outline" target="_blank" rel="noopener noreferrer">Doar via PayPal</a><?php else: ?><span class="btn btn-outline" aria-disabled="true" title="Em breve">Doar via PayPal (em breve)</span><?php endif; ?>
     </div>
     <div class="doacoes-info">
         <h3>Como funciona?</h3>
@@ -41,7 +42,7 @@
             <li>Após doar, envie o comprovante para nosso Discord ou e-mail.</li>
             <li>Receba seus pontos ou benefícios em até 24h!</li>
         </ul>
-        <p class="doacoes-suporte">Dúvidas? Fale com a staff no <a href="#" class="discord-link">Discord</a>.</p>
+        <p class="doacoes-suporte">Dúvidas? Fale com a staff no <?php if ($donation['discord_url']): ?><a href="<?php echo htmlspecialchars($donation['discord_url']); ?>" class="discord-link" target="_blank" rel="noopener noreferrer">Discord</a><?php else: ?>Discord<?php endif; ?>.</p>
     </div>
 </section>
 
