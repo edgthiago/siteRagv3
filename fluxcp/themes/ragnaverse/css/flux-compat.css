@@ -18,3 +18,7 @@
 .flux-content .search-form{padding:12px;border-radius:10px;background:rgba(255,255,255,.05)}
 .flux-content img{max-width:100%}
 @media(max-width:700px){.flux-content{margin-top:90px}.flux-content table{display:block;overflow-x:auto}}
+
+/* Banner do topo: coloque o arquivo em img/hero.jpg (imagem gerada no Canva). Sem o arquivo, vale o degradê padrão. */
+.hero-modern{background:url('../img/hero.jpg') center/cover no-repeat, linear-gradient(120deg,#0a0a0f 60%,#1a237e 100%)}
+.hero-overlay{background:linear-gradient(180deg,rgba(12,10,26,.35) 0%,rgba(12,10,26,.85) 100%);opacity:1}
