@@ -1,0 +1,22 @@
+# Ambiente de DESENVOLVIMENTO do FluxCP com o tema ragnaverse.
+# Uso: cd fluxcp/dev && docker compose up --build   ->  http://localhost:8081
+# Senhas fixas (ragnarok/ragnarok) para casar com o servers.php padrão do FluxCP. NÃO usar em produção.
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: ragnarok
+      MARIADB_USER: ragnarok
+      MARIADB_PASSWORD: ragnarok
+    volumes:
+      - db_data:/var/lib/mysql
+  web:
+    build: .
+    depends_on: [db]
+    ports:
+      - "8081:80"
+    volumes:
+      - ../themes/ragnaverse:/var/www/html/themes/ragnaverse
+volumes:
+  db_data:
