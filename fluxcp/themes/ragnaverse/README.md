@@ -2,6 +2,9 @@
 
 Instalação:
 1. Copie `fluxcp/themes/ragnaverse/` para `<FluxCP>/themes/ragnaverse/`.
-2. Em `<FluxCP>/config/application.php`, defina `'ThemeName' => array('default', 'ragnaverse')`
-   (o FluxCP usa o `default` como fallback para os módulos que o tema não sobrescreve).
-3. Coloque em `img/`: `logo.png`, `discord.png`, `instagram.png`, `facebook.png`.
+2. Em `<FluxCP>/config/application.php`: `'ThemeName' => array('ragnaverse', 'default')`
+   (o `default` fica como fallback para as telas que o tema não sobrescreve; o primeiro da lista é o tema ativo).
+3. Edite `pages/downloads.php` com os links do client e `donation.php` (ou variáveis de ambiente) com os links de doação.
+
+O tema usa `css/flux-compat.css` para estilizar as páginas nativas (login, cadastro, ranking, doações, conta...).
+Logo e ícones sociais são SVG provisórios em `img/`; troque pelos seus.

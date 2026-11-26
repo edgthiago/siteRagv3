@@ -7,23 +7,24 @@
     <div class="hero-content">
         <h1>O Novo RagnaVerse</h1>
         <p>Experimente o futuro dos servidores privados: moderno, seguro, inovador.<br>Eventos diários, suporte 24h e uma comunidade apaixonada.</p>
-        <a href="<?php echo $this->url('register'); ?>" class="btn hero-btn">Jogue Agora</a>
+        <a href="<?php echo $this->url('account', 'create'); ?>" class="btn hero-btn">Jogue Agora</a>
     </div>
 </section>
 
 <section class="news-modern">
     <h2>Últimas Notícias</h2>
     <div class="news-list-modern">
-        <?php foreach(($newsList ?? []) as $news): ?>
+        <?php if (!empty($news) && (int)Flux::config('CMSNewsType') === 1): foreach ($news as $nrow): ?>
         <article class="news-card glass">
-            <h3><?php echo htmlspecialchars($news['title']); ?></h3>
-            <p><?php echo htmlspecialchars($news['summary']); ?></p>
-            <span class="news-date"><?php echo date('d/m/Y', strtotime($news['date'])); ?></span>
+            <h3><?php echo htmlspecialchars($nrow->title); ?></h3>
+            <div><?php echo $nrow->body; ?></div>
+            <span class="news-date"><?php echo date('d/m/Y', strtotime($nrow->created)); ?></span>
         </article>
-        <?php endforeach; ?>
+        <?php endforeach; else: ?>
+        <p>Nenhuma notícia publicada ainda.</p>
+        <?php endif; ?>
     </div>
 </section>
-
 
 <?php $donation = include dirname(__DIR__) . '/donation.php'; ?>
 <!-- Seção de Doações -->
