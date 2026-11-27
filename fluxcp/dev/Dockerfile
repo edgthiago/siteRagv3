@@ -1,12 +1,14 @@
 FROM php:8.2-apache
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git libpng-dev libjpeg-dev libfreetype6-dev libxml2-dev libonig-dev mariadb-client \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl libpng-dev libjpeg-dev libfreetype6-dev libxml2-dev libonig-dev mariadb-client \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql mysqli gd mbstring xml \
     && a2enmod rewrite && rm -rf /var/lib/apt/lists/*
-# FluxCP + SQL do rAthena (apenas desenvolvimento)
-RUN rm -rf /var/www/html && git clone --depth 1 https://github.com/rathena/FluxCP.git /var/www/html \
-    && git clone --depth 1 --filter=blob:none --sparse https://github.com/rathena/rathena.git /opt/rathena \
-    && git -C /opt/rathena sparse-checkout set sql-files
+# FluxCP + SQL do rAthena (apenas desenvolvimento). Baixa por curl (sem git).
+RUN rm -rf /var/www/html && mkdir -p /var/www/html /opt/rathena/sql-files \
+    && curl -fsSL https://github.com/rathena/FluxCP/archive/refs/heads/master.tar.gz | tar xz --strip-components=1 -C /var/www/html \
+    && for f in main logs item_db item_db_re item_db2 item_db2_re item_db_equip item_db_etc item_db_usable item_db_re_equip item_db_re_etc item_db_re_usable mob_db mob_db_re mob_db2 mob_db2_re mob_skill_db mob_skill_db_re mob_skill_db2 mob_skill_db2_re; do \
+         curl -fsSL -o /opt/rathena/sql-files/$f.sql https://raw.githubusercontent.com/rathena/rathena/master/sql-files/$f.sql; \
+       done
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
