@@ -185,7 +185,7 @@ function handleSendNotification($pdo) {
         $title = $input['title'];
         $body = $input['body'];
         $icon = $input['icon'] ?? '/assets/icon-192.png';
-        $badge = $input['badge'] ?? '/assets/icon-96.png';
+        $badge = $input['badge'] ?? '/assets/icon-192.png';
         $tag = $input['tag'] ?? 'ragnaverse';
         $notificationType = $input['type'] ?? 'general';
         

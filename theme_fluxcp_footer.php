@@ -21,9 +21,9 @@
             <div class="footer-col">
                 <h4>Redes Sociais</h4>
                 <ul class="footer-social">
-                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/assets/discord.png" alt="Discord"></a></li>
-                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/assets/instagram.png" alt="Instagram"></a></li>
-                    <li><a href="#"><img src="<?php echo $this->themePath; ?>/assets/facebook.png" alt="Facebook"></a></li>
+                    <li><a href="#">💬 Discord</a></li>
+                    <li><a href="#">📷 Instagram</a></li>
+                    <li><a href="#">📘 Facebook</a></li>
                 </ul>
             </div>
         </div>

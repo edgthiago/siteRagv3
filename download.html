@@ -3,25 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Download - RagnaVerse | Baixe o Cliente Oficial</title>
-    <meta name="description" content="Baixe o cliente oficial do RagnaVerse. Instalação rápida e fácil para começar sua aventura!">
+    <title>Download - RagnaVerse | Baixe o Cliente</title>
+    <meta name="description" content="Baixe o cliente do RagnaVerse e comece a jogar. Instalação rápida, requisitos e links alternativos.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://ragnaverse.com/download.html">
+    <meta name="theme-color" content="#181828">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Download - RagnaVerse | Baixe o Cliente">
+    <meta property="og:description" content="Baixe o cliente do RagnaVerse e comece a jogar. Instalação rápida, requisitos e links alternativos.">
+    <meta property="og:url" content="https://ragnaverse.com/download.html">
+    <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/common.css">
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
-    <link rel="icon" href="assets/favicon.ico">
 </head>
 <body>
+    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
     <!-- Header Premium -->
     <header class="navbar glass">
         <div class="container nav-flex">
-            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo" width="180" height="54">
-            <nav>
+            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo" width="180" height="39"></a>
+            <nav aria-label="Menu principal">
                 <ul>
-                    <li><a href="index.html">🏠 Início</a></li>
-                    <li><a href="cadastro.html">✨ Cadastro</a></li>
-                    <li><a href="login.html">🔑 Login</a></li>
-                    <li><a href="download.html" class="active">⬇️ Download</a></li>
-                    <li><a href="noticias.html">📰 Notícias</a></li>
-                    <li><a href="doacoes.html">💎 Doações</a></li>
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="cadastro.html">Cadastro</a></li>
+                    <li><a href="login.html">Login</a></li>
+                    <li><a href="download.html" class="active" aria-current="page">Download</a></li>
+                    <li><a href="noticias.html">Notícias</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
                 </ul>
             </nav>
         </div>
@@ -32,7 +49,7 @@
         <div class="hero-overlay"></div>
         <div class="container">
             <div class="download-hero-content">
-                <h1>⬇️ Baixe o Cliente RagnaVerse</h1>
+                <h1><span aria-hidden="true">⬇️</span> Baixe o Cliente RagnaVerse</h1>
                 <p>Cliente oficial <strong>100% seguro</strong> e otimizado para a melhor experiência de jogo!</p>
                 <div class="download-stats">
                     <div class="stat-item">
@@ -53,7 +70,7 @@
     </section>
 
     <!-- Downloads Section -->
-    <main class="download-main">
+    <main id="main-content" class="download-main">
         <div class="container">
             <!-- Download Principal -->
             <section class="download-primary">
@@ -229,10 +246,6 @@
             </section>
         </div>
     </main>
-    <!-- Botão flutuante Discord -->
-    <a href="#" class="discord-float" title="Entre no nosso Discord!">
-        💬
-    </a>
     <footer class="footer-expandido novo-footer">
         <div class="footer-main container">
             <div class="footer-col">
@@ -264,6 +277,7 @@
             <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
         </div>
     </footer>
+    <script src="js/common.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

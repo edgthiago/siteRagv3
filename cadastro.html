@@ -4,24 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro - RagnaVerse | Crie sua Conta</title>
-    <meta name="description" content="Cadastre-se no RagnaVerse e ganhe bônus exclusivos! Processo rápido e seguro.">
+    <meta name="description" content="Cadastre-se no RagnaVerse e ganhe kit iniciante, 10.000 zeny e equipamentos. Processo rápido e seguro.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://ragnaverse.com/cadastro.html">
+    <meta name="theme-color" content="#181828">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Cadastro - RagnaVerse | Crie sua Conta">
+    <meta property="og:description" content="Cadastre-se no RagnaVerse e ganhe kit iniciante, 10.000 zeny e equipamentos. Processo rápido e seguro.">
+    <meta property="og:url" content="https://ragnaverse.com/cadastro.html">
+    <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/common.css">
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
-    <link rel="icon" href="assets/favicon.ico">
 </head>
 <body>
+    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
     <!-- Header com glass effect -->
     <header class="navbar glass">
         <div class="container nav-flex">
-            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo" width="180" height="54">
-            <nav>
+            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo" width="180" height="39"></a>
+            <nav aria-label="Menu principal">
                 <ul>
-                    <li><a href="index.html">🏠 Início</a></li>
-                    <li><a href="cadastro.html" class="active">✨ Cadastro</a></li>
-                    <li><a href="login.html">🔑 Login</a></li>
-                    <li><a href="download.html">⬇️ Download</a></li>
-                    <li><a href="noticias.html">📰 Notícias</a></li>
-                    <li><a href="doacoes.html">💎 Doações</a></li>
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="cadastro.html" class="active" aria-current="page">Cadastro</a></li>
+                    <li><a href="login.html">Login</a></li>
+                    <li><a href="download.html">Download</a></li>
+                    <li><a href="noticias.html">Notícias</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
                 </ul>
             </nav>
         </div>
@@ -32,7 +49,7 @@
         <div class="hero-overlay"></div>
         <div class="container">
             <div class="form-hero-content">
-                <h1>🎮 Crie sua Conta no RagnaVerse</h1>
+                <h1><span aria-hidden="true">🎮</span> Crie sua Conta no RagnaVerse</h1>
                 <p>Junte-se à maior comunidade de Ragnarok do Brasil e ganhe <strong>bônus exclusivos</strong> ao se cadastrar!</p>
                 <div class="bonus-preview">
                     <div class="bonus-item">
@@ -53,7 +70,7 @@
     </section>
 
     <!-- Formulário Premium -->
-    <main class="form-main">
+    <main id="main-content" class="form-main">
         <div class="container">
             <div class="form-container glass">
                 <div class="form-header">
@@ -64,7 +81,7 @@
                 <form class="form-modern" method="post" action="#" id="registerForm">
                     <div class="input-group">
                         <label for="username">👤 Nome de Usuário</label>
-                        <input type="text" id="username" name="username" required 
+                        <input type="text" id="username" name="username" autocomplete="username" required 
                                placeholder="Digite seu nome de usuário" 
                                pattern="[a-zA-Z0-9_]{3,20}"
                                title="3-20 caracteres, apenas letras, números e _">
@@ -73,14 +90,14 @@
 
                     <div class="input-group">
                         <label for="email">📧 E-mail</label>
-                        <input type="email" id="email" name="email" required 
+                        <input type="email" id="email" name="email" autocomplete="email" required 
                                placeholder="seu@email.com">
                         <small class="input-hint">Será usado para recuperação de senha</small>
                     </div>
 
                     <div class="input-group">
                         <label for="password">🔒 Senha</label>
-                        <input type="password" id="password" name="password" required 
+                        <input type="password" id="password" name="password" autocomplete="new-password" required 
                                placeholder="Crie uma senha forte"
                                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}"
                                title="Mínimo 6 caracteres com letra maiúscula, minúscula e número">
@@ -89,7 +106,7 @@
 
                     <div class="input-group">
                         <label for="confirmPassword">🔒 Confirmar Senha</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" required 
+                        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required 
                                placeholder="Digite a senha novamente">
                         <small class="input-hint">Repita a senha para confirmação</small>
                     </div>
@@ -98,7 +115,7 @@
                         <label class="checkbox-container">
                             <input type="checkbox" id="terms" name="terms" required>
                             <span class="checkmark"></span>
-                            Aceito os <a href="#" class="link-accent">Termos de Uso</a> e <a href="#" class="link-accent">Política de Privacidade</a>
+                            <span class="check-text">Aceito os <a href="#" class="link-accent">Termos de Uso</a> e <a href="#" class="link-accent">Política de Privacidade</a></span>
                         </label>
                     </div>
 
@@ -117,10 +134,6 @@
             </div>
         </div>
     </main>
-    <!-- Botão flutuante Discord -->
-    <a href="#" class="discord-float" title="Entre no nosso Discord!">
-        💬
-    </a>
     <footer class="footer-expandido novo-footer">
         <div class="footer-main container">
             <div class="footer-col">
@@ -151,6 +164,7 @@
             <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
         </div>
     </footer>
+    <script src="js/common.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

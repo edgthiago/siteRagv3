@@ -4,24 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - RagnaVerse | Entre na sua Conta</title>
-    <meta name="description" content="Faça login no RagnaVerse e continue sua aventura épica em Rune-Midgard!">
+    <meta name="description" content="Faça login no RagnaVerse e continue sua aventura em Rune-Midgard.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://ragnaverse.com/login.html">
+    <meta name="theme-color" content="#181828">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Login - RagnaVerse | Entre na sua Conta">
+    <meta property="og:description" content="Faça login no RagnaVerse e continue sua aventura em Rune-Midgard.">
+    <meta property="og:url" content="https://ragnaverse.com/login.html">
+    <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/common.css">
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
-    <link rel="icon" href="assets/favicon.ico">
 </head>
 <body>
+    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
     <!-- Header Premium -->
     <header class="navbar glass">
         <div class="container nav-flex">
-            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo" width="180" height="54">
-            <nav>
+            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo" width="180" height="39"></a>
+            <nav aria-label="Menu principal">
                 <ul>
-                    <li><a href="index.html">🏠 Início</a></li>
-                    <li><a href="cadastro.html">✨ Cadastro</a></li>
-                    <li><a href="login.html" class="active">🔑 Login</a></li>
-                    <li><a href="download.html">⬇️ Download</a></li>
-                    <li><a href="noticias.html">📰 Notícias</a></li>
-                    <li><a href="doacoes.html">💎 Doações</a></li>
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="cadastro.html">Cadastro</a></li>
+                    <li><a href="login.html" class="active" aria-current="page">Login</a></li>
+                    <li><a href="download.html">Download</a></li>
+                    <li><a href="noticias.html">Notícias</a></li>
+                    <li><a href="doacoes.html">Doações</a></li>
                 </ul>
             </nav>
         </div>
@@ -32,7 +49,7 @@
         <div class="hero-overlay"></div>
         <div class="container">
             <div class="form-hero-content">
-                <h1>🎮 Bem-vindo de Volta!</h1>
+                <h1><span aria-hidden="true">🎮</span> Bem-vindo de Volta!</h1>
                 <p>Entre na sua conta e continue sua jornada épica em <strong>Rune-Midgard</strong>!</p>
                 <div class="server-status-hero">
                     <div class="status-item">
@@ -49,7 +66,7 @@
     </section>
 
     <!-- Formulário de Login Premium -->
-    <main class="form-main">
+    <main id="main-content" class="form-main">
         <div class="container">
             <div class="login-container">
                 <div class="form-container glass">
@@ -82,8 +99,8 @@
                             <label class="checkbox-container">
                                 <input type="checkbox" id="remember" name="remember">
                                 <span class="checkmark"></span>
-                                Lembrar de mim
-                            </label>
+                            <span class="check-text">Lembrar de mim</span>
+                        </label>
                             <a href="#" class="forgot-password">Esqueci minha senha</a>
                         </div>
 
@@ -115,10 +132,6 @@
             </div>
         </div>
     </main>
-    <!-- Botão flutuante Discord -->
-    <a href="#" class="discord-float" title="Entre no nosso Discord!">
-        💬
-    </a>
     <footer class="footer-expandido novo-footer">
         <div class="footer-main container">
             <div class="footer-col">
@@ -149,6 +162,7 @@
             <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
         </div>
     </footer>
+    <script src="js/common.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

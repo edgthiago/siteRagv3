@@ -93,14 +93,15 @@ class RagnaVerse {
         prevBtn?.addEventListener('click', () => this.prevSlide());
         
         // Auto-slide com pause no hover
-        let autoSlideInterval = setInterval(() => this.nextSlide(), 6000);
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let autoSlideInterval = reduceMotion ? null : setInterval(() => this.nextSlide(), 6000);
         
         sliderContainer?.addEventListener('mouseenter', () => {
             clearInterval(autoSlideInterval);
         });
         
         sliderContainer?.addEventListener('mouseleave', () => {
-            autoSlideInterval = setInterval(() => this.nextSlide(), 6000);
+            if (!reduceMotion) autoSlideInterval = setInterval(() => this.nextSlide(), 6000);
         });
     }
     
@@ -276,12 +277,8 @@ class RagnaVerse {
             this.updateStatusDisplay(data);
         } catch (error) {
             console.warn('Erro ao carregar status:', error);
-            // Usar dados simulados em caso de erro
-            this.updateStatusDisplay({
-                online: true,
-                players_online: Math.floor(Math.random() * 100) + 50,
-                total_accounts: Math.floor(Math.random() * 1000) + 500
-            });
+            // Sem dados reais: mostra "--" em vez de números inventados
+            this.updateStatusDisplay({ unavailable: true });
         }
     }
     
@@ -290,8 +287,22 @@ class RagnaVerse {
         const accountsEl = document.querySelector('#total-accounts span');
         const statusEl = document.querySelector('.status-header');
         
+        const heroStatus = document.getElementById('server-status');
+        const dot = document.querySelector('.live-item .dot');
+        
+        if (data.unavailable) {
+            if (playersEl) playersEl.textContent = '--';
+            if (accountsEl) accountsEl.textContent = '--';
+            if (heroStatus) heroStatus.textContent = 'Indisponível';
+            if (dot) dot.style.background = '#94a3b8';
+            if (statusEl) { statusEl.textContent = 'Status indisponível'; statusEl.style.color = '#94a3b8'; }
+            return;
+        }
+        
         if (playersEl) playersEl.textContent = data.players_online || 0;
         if (accountsEl) accountsEl.textContent = data.total_accounts || 0;
+        if (heroStatus) heroStatus.textContent = data.online ? 'Online' : 'Offline';
+        if (dot) dot.style.background = data.online ? '#22c55e' : '#ef4444';
         
         if (statusEl) {
             statusEl.textContent = data.online ? 'Servidor Online' : 'Servidor Offline';

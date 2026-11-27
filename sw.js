@@ -1,51 +1,64 @@
 /**
- * Service Worker Simples para RagnaVerse
- * Cache básico para performance
+ * Service Worker do RagnaVerse
+ * - HTML, CSS e JS: rede primeiro (visitantes sempre recebem a versão nova; cache só como fallback offline)
+ * - Imagens e fontes: cache primeiro
+ * Ao alterar assets, incremente CACHE_NAME.
  */
 
-const CACHE_NAME = 'ragnaverse-simple-v1.0';
+const CACHE_NAME = 'ragnaverse-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/css/style.css',
+  '/css/common.css',
+  '/css/home.css',
+  '/js/common.js',
   '/js/main.js',
-  '/js/analytics.js',
-  '/js/simple-notifications.js',
+  '/js/home.js',
   '/assets/logo.png',
-  '/assets/banner1.jpg',
-  '/assets/banner2.jpg',
-  '/assets/banner3.jpg'
+  '/assets/hero-bg.webp',
+  '/assets/banner1.webp',
+  '/assets/banner2.webp',
+  '/assets/banner3.webp'
 ];
 
-// Instalar e cachear
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS_TO_CACHE))
-      .catch(() => {}) // Falha silenciosa
+      .then(cache => Promise.allSettled(ASSETS_TO_CACHE.map(url => cache.add(url))))
   );
   self.skipWaiting();
 });
 
-// Servir do cache primeiro
 self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request)
-      .then(response => response || fetch(event.request))
-      .catch(() => {}) // Falha silenciosa
-  );
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+
+  const isCode = req.mode === 'navigate' || /\.(?:html|css|js)$/.test(new URL(req.url).pathname);
+  if (isCode) {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req).then(hit => hit || Response.error()))
+    );
+  } else {
+    event.respondWith(
+      caches.match(req).then(hit => hit || fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put(req, copy));
+        return res;
+      }))
+    );
+  }
 });
 
-// Limpar cache antigo
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(names => 
-      Promise.all(
-        names.map(name => 
-          name !== CACHE_NAME ? caches.delete(name) : null
-        )
-      )
-    )
+    caches.keys().then(names => Promise.all(names.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))))
   );
   self.clients.claim();
 });
