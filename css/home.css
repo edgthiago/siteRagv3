@@ -106,6 +106,7 @@
 /* Revelar ao rolar (reforça .fade-in existente) */
 .reveal { opacity:0; transform:translateY(40px); transition:opacity .8s, transform .8s; }
 .reveal.show { opacity:1; transform:none; }
+.glow-card.reveal.done { transition:transform .15s ease-out, border-color .3s; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation:none !important; transition:none !important; }

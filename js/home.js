@@ -6,16 +6,17 @@
   // Partículas flutuantes (brilhos mágicos)
   var cv = document.getElementById('hero-particles');
   if (cv && !reduce) {
-    var ctx = cv.getContext('2d'), W, H, ps = [], hero = cv.parentElement, running = true;
+    var ctx = cv.getContext('2d'), W, H, ps = [], hero = cv.parentElement, running = false, looping = false;
     function size() { W = cv.width = hero.offsetWidth; H = cv.height = hero.offsetHeight; }
     function mk() { return { x: Math.random() * W, y: H + Math.random() * 50, r: Math.random() * 2.2 + .6,
       v: Math.random() * .6 + .2, d: Math.random() * 2 * Math.PI, c: ['#fbbf24', '#ec4899', '#22d3ee', '#fff'][Math.floor(Math.random() * 4)] }; }
     size(); window.addEventListener('resize', size);
     var n = window.innerWidth < 700 ? 35 : 80;
     for (var i = 0; i < n; i++) { var p = mk(); p.y = Math.random() * H; ps.push(p); }
-    new IntersectionObserver(function (e) { running = e[0].isIntersecting; if (running) loop(); }).observe(hero);
+    new IntersectionObserver(function (e) { running = e[0].isIntersecting; if (running && !looping) loop(); }).observe(hero);
     function loop() {
-      if (!running) return;
+      if (!running) { looping = false; return; }
+      looping = true;
       ctx.clearRect(0, 0, W, H);
       ps.forEach(function (p, i) {
         p.y -= p.v; p.d += .02; p.x += Math.sin(p.d) * .5;
@@ -25,7 +26,6 @@
       });
       requestAnimationFrame(loop);
     }
-    loop();
   }
 
   // Parallax por scroll
@@ -54,7 +54,14 @@
 
   // Revelar ao rolar
   var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target; el.classList.add('show'); io.unobserve(el);
+      el.addEventListener('transitionend', function done(t) {
+        if (t.propertyName !== 'opacity') return;
+        el.style.transitionDelay = ''; el.classList.add('done'); el.removeEventListener('transitionend', done);
+      });
+    });
   }, { threshold: .12 });
   document.querySelectorAll('.reveal').forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
 
@@ -72,21 +79,30 @@
   });
   document.querySelectorAll('[data-count]').forEach(function (el) { co.observe(el); });
 
-  // Eventos: sempre a próxima ocorrência (dom 20h WoE, sáb 18h PvP, qua 21h MVP)
+  // Eventos: próxima ocorrência em horário de Brasília (UTC-3, sem horário de verão)
+  var BRT = -3 * 3600e3;
   function next(dow, hour) {
-    var d = new Date(); d.setHours(hour, 0, 0, 0);
-    var add = (dow - d.getDay() + 7) % 7;
-    if (add === 0 && d <= new Date()) add = 7;
-    d.setDate(d.getDate() + add); return d;
+    var now = Date.now(), s = new Date(now + BRT);
+    var t = Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate(), hour, 0, 0);
+    var add = (dow - s.getUTCDay() + 7) % 7;
+    if (add === 0 && t <= now + BRT) add = 7;
+    return new Date(t + add * 864e5 - BRT);
   }
-  var fmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+  var fmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+  var events = [];
+  function apply(ev) {
+    var d = next(ev.dow, ev.hour); ev.at = d.getTime();
+    if (ev.timer) { ev.timer.setAttribute('data-date', d.toISOString()); ev.timer.style.color = ''; }
+    if (ev.when) ev.when.textContent = fmt.format(d) + ' — ' + ev.hour + 'h (horário de Brasília)';
+  }
   document.querySelectorAll('[data-dow]').forEach(function (el) {
-    var d = next(+el.dataset.dow, +el.dataset.hour);
-    var t = el.querySelector('.timer'); if (t) { t.setAttribute('data-date', d.toISOString()); t.style.color = ''; }
-    var w = el.querySelector('.when'); if (w) w.textContent = fmt.format(d) + ' — ' + el.dataset.hour + 'h';
+    events.push({ dow: +el.dataset.dow, hour: +el.dataset.hour, timer: el.querySelector('.timer'), when: el.querySelector('.when') });
   });
   var cd = document.getElementById('countdown-timer');
-  if (cd) { cd.classList.add('timer'); cd.setAttribute('data-date', next(6, 18).toISOString()); cd.style.color = ''; }
+  if (cd) { cd.classList.add('timer'); events.push({ dow: 6, hour: 18, timer: cd, when: null }); }
+  events.forEach(apply);
+  // Depois de 2h do início, passa para a próxima semana (página aberta por dias não fica presa em "Em andamento")
+  setInterval(function () { events.forEach(function (ev) { if (Date.now() > ev.at + 2 * 3600e3) apply(ev); }); }, 1000);
 
   // Discord: link único configurável
   var DISCORD = 'https://discord.gg/ragnaverse';

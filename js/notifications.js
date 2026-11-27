@@ -384,7 +384,7 @@ class PushNotificationManager {
         
         const notification = new Notification(title, {
             icon: '/assets/icon-192.png',
-            badge: '/assets/icon-96.png',
+            badge: '/assets/icon-192.png',
             tag: 'ragnaverse',
             requireInteraction: false,
             ...options
