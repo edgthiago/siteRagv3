@@ -29,3 +29,8 @@ Saia e entre de novo: aparece o menu **Admin**.
 - Só desenvolvimento: senhas fixas (`ragnarok`/`ragnarok`), sem HTTPS.
 - Sem servidor de jogo, o site mostra 0 online e "offline". É normal.
 - O FluxCP baixado é o mais recente do GitHub; o SQL vem do repositório do rAthena.
+
+## Sem instalar nada: GitHub Codespaces
+Abra https://codespaces.new/edgthiago/siteRagv3/tree/ccr-afab7ea7-qcxxur e clique em **Create codespace**.
+O Codespace sobe o Docker sozinho; quando terminar, abra a aba **Portas** e clique no endereço da porta **8081**.
+Depois siga os passos 4 e 5 acima (instalador em `/?module=install`, senha `dev`).

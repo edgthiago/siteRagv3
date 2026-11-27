@@ -16,6 +16,9 @@ services:
     depends_on: [db]
     ports:
       - "8081:80"
+    environment:
+      SERVER_ADDRESS: ${SERVER_ADDRESS:-localhost:8081}
+      FORCE_HTTPS: ${FORCE_HTTPS:-false}
     volumes:
       - ../themes/ragnaverse:/var/www/html/themes/ragnaverse
 volumes:
