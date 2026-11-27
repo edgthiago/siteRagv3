@@ -56,3 +56,19 @@
 .keyword{color:var(--gold);font-weight:600}
 .enter-donation-amount input{max-width:160px}
 .credit-amount,.donation-amount{color:var(--gold);font-weight:700;font-size:1.3rem}
+
+/* Minha conta */
+.kv-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 22px;margin:14px 0}
+.kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+.kv-label{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;flex:none}
+.kv-value{text-align:right;min-width:0;overflow-wrap:anywhere}
+.kv-wide{grid-column:1/-1;flex-direction:column;align-items:stretch}
+.kv-wide .kv-value{text-align:left}
+.kv-wide textarea{width:100%;max-width:520px;min-height:70px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.flux-content .online{color:#4cff7e;font-weight:600}
+.flux-content .offline{color:var(--muted)}
+.flux-content .not-applicable{color:var(--muted)}
+.flux-content a.block-link{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:8px;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.flux-content a.block-link:hover{border-color:var(--gold)}
+.flux-content .vertical-table th{width:auto}
