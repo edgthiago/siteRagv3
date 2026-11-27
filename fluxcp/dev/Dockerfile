@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 RUN rm -rf /var/www/html && mkdir -p /var/www/html /opt/rathena/sql-files \
     && curl -fsSL https://github.com/rathena/FluxCP/archive/refs/heads/master.tar.gz | tar xz --strip-components=1 -C /var/www/html \
     && for f in main logs item_db item_db_re item_db2 item_db2_re item_db_equip item_db_etc item_db_usable item_db_re_equip item_db_re_etc item_db_re_usable mob_db mob_db_re mob_db2 mob_db2_re mob_skill_db mob_skill_db_re mob_skill_db2 mob_skill_db2_re; do \
-         curl -fsSL -o /opt/rathena/sql-files/$f.sql https://raw.githubusercontent.com/rathena/rathena/master/sql-files/$f.sql; \
+         curl -fsSL -o /opt/rathena/sql-files/$f.sql https://raw.githubusercontent.com/rathena/rathena/master/sql-files/$f.sql || exit 1; \
        done
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
