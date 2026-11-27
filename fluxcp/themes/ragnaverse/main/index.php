@@ -1,13 +1,68 @@
 <?php if (!defined("FLUX_ROOT")) exit; /* themes/ragnaverse/main/index.php */ ?>
 
-<!-- Banner rotativo, hero, diferenciais, etc. -->
-<!-- Exemplo de uso de variáveis dinâmicas do FluxCP -->
+<?php
+$info = include dirname(__DIR__) . '/server.php';
+$stats = array('online' => '—', 'accounts' => '—', 'chars' => '—');
+try {
+    if (isset($server)) {
+        foreach (array(
+            'online'   => "SELECT COUNT(*) AS total FROM {$server->charMapDatabase}.`char` WHERE online = 1",
+            'accounts' => "SELECT COUNT(*) AS total FROM {$server->loginDatabase}.login WHERE sex != 'S'",
+            'chars'    => "SELECT COUNT(*) AS total FROM {$server->charMapDatabase}.`char`",
+        ) as $k => $sql) {
+            $sth = $server->connection->getStatement($sql);
+            $sth->execute();
+            $row = $sth->fetch();
+            $stats[$k] = number_format((int)$row->total, 0, ',', '.');
+        }
+    }
+} catch (Exception $e) { /* mantém '—' se o banco não responder */ }
+?>
 <section class="hero-modern">
     <div class="hero-overlay"></div>
     <div class="hero-content">
         <h1>O Novo RagnaVerse</h1>
         <p>Experimente o futuro dos servidores privados: moderno, seguro, inovador.<br>Eventos diários, suporte 24h e uma comunidade apaixonada.</p>
         <a href="<?php echo $this->url('account', 'create'); ?>" class="btn hero-btn">Jogue Agora</a>
+    </div>
+</section>
+
+<section class="server-band">
+    <p class="server-tagline"><?php echo htmlspecialchars($info['tipo']); ?>, do jeito certo: equilíbrio, eventos e uma comunidade ativa.</p>
+    <ul class="rates-strip">
+        <li><strong><?php echo htmlspecialchars($info['rate_base']); ?></strong><span>EXP base</span></li>
+        <li><strong><?php echo htmlspecialchars($info['rate_job']); ?></strong><span>EXP classe</span></li>
+        <li><strong><?php echo htmlspecialchars($info['rate_drop']); ?></strong><span>Drop</span></li>
+        <li><strong><?php echo htmlspecialchars($info['nivel_max']); ?></strong><span>Nível máx.</span></li>
+        <li><strong><?php echo htmlspecialchars($info['episodio']); ?></strong><span>Episódio</span></li>
+    </ul>
+    <ul class="status-bar">
+        <li><strong><?php echo $stats['online']; ?></strong><span>Jogadores online</span></li>
+        <li><strong><?php echo $stats['accounts']; ?></strong><span>Contas</span></li>
+        <li><strong><?php echo $stats['chars']; ?></strong><span>Personagens</span></li>
+    </ul>
+</section>
+
+<section class="steps-modern" id="comece">
+    <h2>Comece a jogar</h2>
+    <ol class="steps-grid">
+        <li class="glass"><span class="step-n">1</span><h3>Crie sua conta</h3><p>Cadastro gratuito, leva menos de um minuto.</p><a class="btn btn-outline" href="<?php echo $this->url('account', 'create'); ?>">Criar conta</a></li>
+        <li class="glass"><span class="step-n">2</span><h3>Baixe o client</h3><p>Instale o client completo do RagnaVerse.</p><a class="btn btn-outline" href="#download">Ver downloads</a></li>
+        <li class="glass"><span class="step-n">3</span><h3>Entre e jogue</h3><p>Faça login no jogo e comece sua aventura.</p><a class="btn btn-outline" href="<?php echo $this->url('account', 'login'); ?>">Fazer login</a></li>
+    </ol>
+</section>
+
+<section class="download-modern glass" id="download">
+    <h2>Download</h2>
+    <p>Client completo para Windows.</p>
+    <div class="download-actions">
+        <?php foreach (array('download_main' => 'Baixar client', 'download_mir1' => 'Mirror 1', 'download_mir2' => 'Mirror 2') as $k => $label): ?>
+            <?php if ($info[$k]): ?>
+                <a class="btn <?php echo $k === 'download_main' ? 'hero-btn' : 'btn-outline'; ?>" href="<?php echo htmlspecialchars($info[$k]); ?>" target="_blank" rel="noopener noreferrer"><?php echo $label; ?></a>
+            <?php else: ?>
+                <span class="btn btn-outline" aria-disabled="true"><?php echo $label; ?> (em breve)</span>
+            <?php endif; ?>
+        <?php endforeach; ?>
     </div>
 </section>
 
