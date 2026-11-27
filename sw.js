@@ -13,9 +13,9 @@ const ASSETS_TO_CACHE = [
   '/js/main.js',
   '/js/analytics.js',
   '/js/simple-notifications.js',
-  '/assets/logo.svg',
-  '/assets/banner1.svg',
-  '/assets/banner2.svg',
+  '/assets/logo.png',
+  '/assets/banner1.jpg',
+  '/assets/banner2.jpg',
   '/assets/banner3.svg'
 ];
 

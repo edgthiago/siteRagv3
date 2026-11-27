@@ -12,7 +12,7 @@
 <body>
     <header class="navbar">
         <div class="container nav-flex">
-            <img src="<?php echo $this->themePath; ?>/assets/logo.svg" alt="RagnaVerse Logo" class="logo nav-logo">
+            <img src="<?php echo $this->themePath; ?>/assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo">
             <nav>
                 <ul>
                     <li><a href="<?php echo $this->url('main'); ?>" class="<?php echo $module == 'main' ? 'active' : ''; ?>">Início</a></li>

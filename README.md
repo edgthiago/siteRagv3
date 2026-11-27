@@ -116,7 +116,7 @@ Edite as variáveis CSS em `css/style.css`:
 
 ### Conteúdo
 
-- **Logo**: Substitua `assets/logo.svg`
+- **Logo**: Substitua `assets/logo.png`
 - **Banners**: Atualize `assets/banner*.jpg`
 - **Ícones**: Modifique `assets/icon-*.png`
 
