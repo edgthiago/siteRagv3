@@ -8,3 +8,7 @@ Instalação:
 
 O tema usa `css/clean.css` (home e layout) e `css/flux-compat.css` para estilizar as páginas nativas (login, cadastro, ranking, doações, conta...).
 Imagens em `img/`: `hero.jpg`, `emblema.png`, `classes.jpg`, `evento-woe.jpg`. Taxas e links de download em `server.php`; doações em `donation.php`.
+
+Telas próprias do tema: início, login, cadastro, ranking de personagens, notícias e doações (`account/`, `ranking/`, `news/`, `donate/`).
+Para ter as mensagens do FluxCP em português, use `'DefaultLanguage' => 'pt_br'` no `config/application.php`.
+As demais telas (ex.: minha conta) usam o tema `default` com o visual do `flux-compat.css`.

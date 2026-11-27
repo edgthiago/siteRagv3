@@ -19,3 +19,40 @@
 .flux-content .current-sub-menu{font-weight:700;color:var(--gold)}
 .flux-content .search-form{padding:14px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
 @media(max-width:700px){.flux-content table{display:block;overflow-x:auto}}
+
+/* Login e cadastro */
+.auth-page{max-width:460px;margin:0 auto}
+.auth-page h2{font-size:1.6rem;margin-top:8px}
+.auth-page p{color:var(--muted);font-size:.95rem}
+.form-card{display:flex;flex-direction:column;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-top:16px}
+.form-card-wide{max-width:640px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field .label,.field .label label{font-weight:600;font-size:.9rem;color:var(--text)}
+.field .control p{margin:0}
+.field .control input[type=text],.field .control input[type=password],.field .control select{max-width:none}
+.field .control label{margin-right:14px;color:var(--text)}
+.field-actions .control{display:flex;flex-direction:column;gap:10px}
+.field-actions input[type=submit],.field-actions button{width:100%;padding:12px 20px;font-size:1rem}
+.security-code img{border-radius:8px;display:block;margin-bottom:8px}
+
+/* Tabelas (ranking etc.) */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin:14px 0}
+.table-wrap table{margin:0;border:0;border-radius:0}
+.ranking-table td,.ranking-table th{white-space:nowrap}
+.ranking-table tr.top-ranked td{color:var(--gold);font-weight:600}
+.ranking-table .empty-row td{color:var(--muted)}
+.search-form2{margin:10px 0}
+.search-form2 p{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
+.search-form2 select{width:auto}
+.search-form2 input[type=button]{padding:10px 18px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);cursor:pointer;font:inherit}
+
+/* Notícias */
+.news-feed h3{margin:26px 0 4px;font-size:1.2rem;color:var(--text)}
+.news-feed .newsDate{color:var(--muted)}
+.news-feed .newsCont{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.news-feed .newsCont p{color:var(--muted)}
+
+/* Doações */
+.keyword{color:var(--gold);font-weight:600}
+.enter-donation-amount input{max-width:160px}
+.credit-amount,.donation-amount{color:var(--gold);font-weight:700;font-size:1.3rem}

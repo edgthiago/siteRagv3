@@ -10,7 +10,7 @@ if [ -z "$($DB -N -e "show tables like 'login'")" ]; then
 fi
 # Configuração (só na primeira vez)
 if [ ! -f config/.dev-configured ]; then
-  sed -i "s/'ServerAddress'\(\s*\)=> '[^']*'/'ServerAddress'\1=> 'localhost:8081'/; s/'BaseURI'\(\s*\)=> '[^']*'/'BaseURI'\1=> ''/; s/'ForceHTTPS'\(\s*\)=> true/'ForceHTTPS'\1=> false/; s/'InstallerPassword'\(\s*\)=> '[^']*'/'InstallerPassword'\1=> 'dev'/; s/'ThemeName'\(\s*\)=> array([^)]*)/'ThemeName'\1=> array('ragnaverse', 'default')/" config/application.php
+  sed -i "s/'ServerAddress'\(\s*\)=> '[^']*'/'ServerAddress'\1=> 'localhost:8081'/; s/'BaseURI'\(\s*\)=> '[^']*'/'BaseURI'\1=> ''/; s/'ForceHTTPS'\(\s*\)=> true/'ForceHTTPS'\1=> false/; s/'InstallerPassword'\(\s*\)=> '[^']*'/'InstallerPassword'\1=> 'dev'/; s/'ThemeName'\(\s*\)=> array([^)]*)/'ThemeName'\1=> array('ragnaverse', 'default')/; s/'DefaultLanguage'\(\s*\)=> '[^']*'/'DefaultLanguage'\1=> 'pt_br'/; s/'SiteTitle'\(\s*\)=> '[^']*'/'SiteTitle'\1=> 'RagnaVerse'/" config/application.php
   sed -i "s/'Hostname'\(\s*\)=> '127.0.0.1'/'Hostname'\1=> 'db'/" config/servers.php
   touch config/.dev-configured
 fi
