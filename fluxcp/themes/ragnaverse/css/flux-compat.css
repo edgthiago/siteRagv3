@@ -131,3 +131,6 @@
 .flux-content .block{display:block}
 .flux-content .horizontal-table{white-space:nowrap}
 .flux-content .horizontal-table td,.flux-content .vertical-table td{vertical-align:middle}
+
+/* Tabelas largas das telas padrão (admin etc.): rolagem em vez de estourar a página */
+.flux-content .horizontal-table,.flux-content .vertical-table{display:block;max-width:100%;overflow-x:auto}

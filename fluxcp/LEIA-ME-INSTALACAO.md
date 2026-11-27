@@ -31,6 +31,9 @@ Ele cuida só do **site** (cadastro, login, ranking, loja, doações, conta). O 
    - `pages/downloads.php`: texto da página de download.
    - `img/`: imagens (banner, brasão, classes, evento).
 
+## Avisos do PHP na tela
+Se aparecerem textos como "Warning" ou "Deprecated" no topo das páginas, desligue a exibição de erros no PHP da hospedagem (`display_errors = Off`). Em hospedagem compartilhada isso fica no painel ("Selecionar versão do PHP" / opções do PHP) ou em um arquivo `.user.ini` na raiz do site com `display_errors=0`.
+
 ## Cloudflare
 - No DNS, crie o registro do subdomínio apontando para o IP (ou domínio) da hospedagem, com a nuvem laranja (proxy) ligada.
 - Em SSL/TLS, use o modo **Full** (ou **Full (strict)** se o servidor tiver certificado).

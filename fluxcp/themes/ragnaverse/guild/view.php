@@ -110,8 +110,8 @@
 			<td><?php echo htmlspecialchars($member->base_level) ?></td>
 			<td><?php echo htmlspecialchars($member->job_level) ?></td>
 			<td><?php echo number_format($member->devotion) ?></td>
-			<td><?php echo htmlspecialchars($member->position) ?></td>
-			<td><?php echo htmlspecialchars($member->position_name) ?></td>
+			<td><?php echo htmlspecialchars((string)$member->position) ?></td>
+			<td><?php echo htmlspecialchars((string)$member->position_name) ?></td>
 			<td>
 				<?php if ($member->mode == 17): ?>
 					<?php echo htmlspecialchars("Invite/Expel") ?>
