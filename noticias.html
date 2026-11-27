@@ -3,31 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notícias - RagnaVerse</title>
+    <title>Notícias - RagnaVerse | Updates e Eventos</title>
+    <meta name="description" content="Fique por dentro das atualizações, eventos e novidades do servidor RagnaVerse.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://ragnaverse.com/noticias.html">
+    <meta name="theme-color" content="#181828">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Notícias - RagnaVerse | Updates e Eventos">
+    <meta property="og:description" content="Fique por dentro das atualizações, eventos e novidades do servidor RagnaVerse.">
+    <meta property="og:url" content="https://ragnaverse.com/noticias.html">
+    <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/common.css">
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
 </head>
 <body>
+    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
     <header class="navbar">
         <div class="container nav-flex">
-            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo">
-            <nav>
+            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo"></a>
+            <nav aria-label="Menu principal">
                 <ul>
                     <li><a href="index.html">Início</a></li>
                     <li><a href="cadastro.html">Cadastro</a></li>
                     <li><a href="login.html">Login</a></li>
                     <li><a href="download.html">Download</a></li>
-                    <li><a href="noticias.html" class="active">Notícias</a></li>
+                    <li><a href="noticias.html" class="active" aria-current="page">Notícias</a></li>
                     <li><a href="doacoes.html">Doações</a></li>
                 </ul>
             </nav>
         </div>
     </header>
-    <main>
+    <main id="main-content">
         <!-- Hero Section -->
         <section class="form-hero">
             <div class="form-hero-content">
-                <h1>📰 Notícias do RagnaVerse</h1>
+                <h1><span aria-hidden="true">📰</span> Notícias do RagnaVerse</h1>
                 <p>Fique por dentro de todas as novidades, eventos e atualizações do servidor</p>
                 <div class="hero-highlight">
                     <span>🚀 Sempre em evolução</span>
@@ -37,7 +56,7 @@
 
         <div class="container">
             <!-- Notícias Principais -->
-            <section class="form-container" style="margin-top: 2rem;">
+            <section class="form-container wide" style="margin-top: 2rem;">
                 <h2 class="section-title">🔥 Últimas Notícias</h2>
                 
                 <div class="news-featured glass">
@@ -144,17 +163,13 @@
                     <h3>📧 Não perca nenhuma novidade!</h3>
                     <p>Cadastre-se em nossa newsletter e receba todas as atualizações diretamente no seu email.</p>
                     <div class="newsletter-form">
-                        <input type="email" placeholder="Digite seu email" class="newsletter-input">
+                        <input type="email" placeholder="Digite seu email" class="newsletter-input" aria-label="Seu e-mail" autocomplete="email">
                         <button class="btn btn-primary">Inscrever-se</button>
                     </div>
                 </div>
             </section>
         </div>
     </main>
-    <!-- Botão flutuante Discord -->
-    <a href="#" class="discord-float" title="Entre no nosso Discord!">
-        💬
-    </a>
     <footer class="footer-expandido novo-footer">
         <div class="footer-main container">
             <div class="footer-col">
@@ -185,6 +200,7 @@
             <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
         </div>
     </footer>
+    <script src="js/common.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

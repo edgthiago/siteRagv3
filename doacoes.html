@@ -3,31 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doações - RagnaVerse</title>
+    <title>Doações - RagnaVerse | Apoie e Receba VIP</title>
+    <meta name="description" content="Apoie o RagnaVerse via PIX, PagSeguro ou PayPal e receba benefícios VIP instantaneamente.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://ragnaverse.com/doacoes.html">
+    <meta name="theme-color" content="#181828">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Doações - RagnaVerse | Apoie e Receba VIP">
+    <meta property="og:description" content="Apoie o RagnaVerse via PIX, PagSeguro ou PayPal e receba benefícios VIP instantaneamente.">
+    <meta property="og:url" content="https://ragnaverse.com/doacoes.html">
+    <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/common.css">
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
 </head>
 <body>
+    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
     <header class="navbar">
         <div class="container nav-flex">
-            <img src="assets/logo.png" alt="RagnaVerse Logo" class="logo nav-logo">
-            <nav>
+            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo"></a>
+            <nav aria-label="Menu principal">
                 <ul>
                     <li><a href="index.html">Início</a></li>
                     <li><a href="cadastro.html">Cadastro</a></li>
                     <li><a href="login.html">Login</a></li>
                     <li><a href="download.html">Download</a></li>
                     <li><a href="noticias.html">Notícias</a></li>
-                    <li><a href="doacoes.html" class="active">Doações</a></li>
+                    <li><a href="doacoes.html" class="active" aria-current="page">Doações</a></li>
                 </ul>
             </nav>
         </div>
     </header>
-    <main>
+    <main id="main-content">
         <!-- Hero Section -->
         <section class="form-hero">
             <div class="form-hero-content">
-                <h1>💎 Apoie o RagnaVerse</h1>
+                <h1><span aria-hidden="true">💎</span> Apoie o RagnaVerse</h1>
                 <p>Sua doação mantém o servidor online, financia eventos exclusivos e garante novidades para toda a comunidade</p>
                 <div class="hero-highlight">
                     <span>⚡ Benefícios VIP Instantâneos</span>
@@ -37,12 +56,12 @@
 
         <div class="container">
             <!-- Cards de Doação -->
-            <section class="form-container" style="margin-top: 2rem;">
+            <section class="form-container wide" style="margin-top: 2rem;">
                 <h2 class="section-title">💳 Métodos de Doação</h2>
                 <div class="payment-methods">
                     <div class="payment-card glass">
                         <div class="payment-icon">
-                            <img src="assets/pix.png" alt="PIX" width="48" height="48" loading="lazy">
+                            <img src="assets/icon-pix.png" alt="" height="56" loading="lazy">
                         </div>
                         <h3>PIX Instantâneo</h3>
                         <p class="payment-key">ragna.verse@pix.com</p>
@@ -54,7 +73,7 @@
 
                     <div class="payment-card glass">
                         <div class="payment-icon">
-                            <img src="assets/pagseguro.png" alt="PagSeguro" width="48" height="48" loading="lazy">
+                            <img src="assets/icon-card.png" alt="" height="56" loading="lazy">
                         </div>
                         <h3>PagSeguro</h3>
                         <p class="payment-desc">Pague com cartão, boleto ou PIX</p>
@@ -66,7 +85,7 @@
 
                     <div class="payment-card glass">
                         <div class="payment-icon">
-                            <img src="assets/paypal.png" alt="PayPal" width="48" height="48" loading="lazy">
+                            <img src="assets/icon-globe.png" alt="" height="56" loading="lazy">
                         </div>
                         <h3>PayPal Internacional</h3>
                         <p class="payment-desc">Para jogadores do exterior</p>
@@ -139,9 +158,6 @@
             </section>
         </div>
     </main>
-    <a href="#" class="discord-float" title="Entre no nosso Discord!">
-        💬
-    </a>
     <footer class="footer-expandido novo-footer">
         <div class="footer-main container">
             <div class="footer-col">
@@ -172,6 +188,7 @@
             <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
         </div>
     </footer>
+    <script src="js/common.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

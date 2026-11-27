@@ -7,9 +7,11 @@ const CACHE_NAME = 'ragnaverse-simple-v1.0';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
+  '/css/common.css',
   '/css/home.css',
   '/js/home.js',
   '/css/style.css',
+  '/js/common.js',
   '/js/main.js',
   '/js/analytics.js',
   '/js/simple-notifications.js',

@@ -48,6 +48,7 @@
     
     <!-- Estilos -->
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/home.css">
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
     
@@ -97,7 +98,7 @@
     <header class="navbar" role="banner">
         <div class="container nav-flex">
             <div style="position:relative;display:flex;flex-direction:column;align-items:center;">
-                <img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo" width="300" height="66" loading="eager">
+                <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo" width="300" height="66" loading="eager"></a>
                 <span class="status-header" aria-live="polite">Servidor Online</span>
             </div>
             <nav role="navigation" aria-label="Menu principal">
@@ -286,6 +287,7 @@
     </footer>
     
     <!-- Scripts principais -->
+    <script defer src="js/common.js"></script>
     <script defer src="js/main.js"></script>
     <script defer src="js/home.js"></script>
     <script defer src="js/analytics.js"></script>

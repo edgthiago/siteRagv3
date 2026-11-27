@@ -1,0 +1,54 @@
+/* RagnaVerse — estilos compartilhados por todas as páginas (acessibilidade, base, rodapé, páginas internas) */
+:root { --accent-purple:#a855f7; --accent-cyan:#22d3ee; }
+html { background:#0c0a1a; }
+body { background-color:#0c0a1a; }
+
+/* Acessibilidade */
+.sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.skip-nav { position:absolute; left:12px; top:-60px; z-index:10000; padding:10px 16px; background:#fbbf24; color:#0c0a1a; font-weight:700; border-radius:8px; text-decoration:none; transition:top .2s; }
+.skip-nav:focus { top:12px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+.classes-row:focus-visible, .galeria-item:focus-visible { outline:3px solid #fbbf24; outline-offset:3px; border-radius:8px; }
+.classes-row:focus-visible { outline-offset:-3px; }
+.nav-logo-link { display:inline-flex; }
+
+/* Hero das páginas internas: libera espaço para a navbar fixa */
+.form-hero, .download-hero { padding:calc(var(--nav-h, 150px) + 40px) 0 70px; box-sizing:border-box; min-height:auto; }
+.form-hero-content h1, .download-hero-content h1 { font-size:clamp(2rem,6vw,3.2rem); line-height:1.15; }
+.form-hero-content h1 [aria-hidden], .download-hero-content h1 [aria-hidden] { -webkit-text-fill-color:initial; }
+@media (max-width:700px) { .form-hero, .download-hero { padding:calc(var(--nav-h, 270px) + 24px) 0 50px; } }
+
+/* Conteúdo largo (notícias, doações): o .form-container padrão tem só 500px */
+.form-container.wide { max-width:1100px; padding:2rem; }
+@media (max-width:700px) { .form-container.wide, .form-container { padding:1.5rem 1rem; } }
+
+/* Checkbox acessível: input nativo escondido, mas focável */
+.checkbox-container { position:relative; align-items:flex-start; }
+.checkbox-container input[type="checkbox"] { position:absolute; opacity:0; width:20px; height:20px; margin:0; cursor:pointer; }
+.checkbox-container .checkmark { flex:0 0 20px; margin-top:2px; }
+.checkbox-container input:focus-visible + .checkmark { outline:3px solid #fbbf24; outline-offset:2px; }
+.checkbox-container .check-text { line-height:1.5; }
+.link-accent { text-decoration:underline; }
+.link-accent { color:#c4a1ff; }
+
+/* Rodapé: links sociais legíveis (antes o texto vazava do círculo de 44px) */
+.footer-social li a { width:auto; height:auto; padding:8px 16px; border-radius:999px; gap:.4rem; white-space:nowrap; }
+
+/* Ícones de pagamento */
+.payment-icon img { height:56px; width:auto; max-width:96px; object-fit:contain; }
+
+/* Notícias */
+.news-category { background:rgba(12,10,26,.75); color:#fff; padding:4px 12px; border-radius:999px; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; }
+.newsletter-input { color:#fff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.3); }
+.newsletter-input::placeholder { color:#cbd5e1; }
+.input-hint, .payment-note { color:#cbd5e1; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+
+/* Notícias / títulos de seção */
+.section-title { text-align:center; margin-bottom:1.5rem; }
+.news-grid .news-card { max-width:none; min-width:0; }
+@media (max-width:700px) {
+  .bonus-preview { display:flex; flex-direction:row; flex-wrap:nowrap; gap:8px; justify-content:center; }
+  .bonus-item { flex:1 1 0; min-width:0; padding:12px 6px; font-size:.82rem; }
+}
