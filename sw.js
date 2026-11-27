@@ -7,14 +7,16 @@ const CACHE_NAME = 'ragnaverse-simple-v1.0';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
+  '/css/home.css',
+  '/js/home.js',
   '/css/style.css',
   '/js/main.js',
   '/js/analytics.js',
   '/js/simple-notifications.js',
-  '/assets/logo.png',
-  '/assets/banner1.jpg',
-  '/assets/banner2.jpg',
-  '/assets/banner3.jpg'
+  '/assets/logo.svg',
+  '/assets/banner1.svg',
+  '/assets/banner2.svg',
+  '/assets/banner3.svg'
 ];
 
 // Instalar e cachear

@@ -3,7 +3,7 @@
     <footer class="footer-expandido novo-footer">
         <div class="footer-main container">
             <div class="footer-col">
-                <img src="<?php echo $this->themePath; ?>/assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
+                <img src="<?php echo $this->themePath; ?>/assets/logo.svg" alt="RagnaVerse Logo" class="footer-logo">
                 <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
                 <div class="footer-status">
                     <span class="status-dot online"></span> Servidor Online
