@@ -1,4 +1,5 @@
 <?php if (!defined('FLUX_ROOT')) exit; ?>
+<?php $rv = include dirname(__FILE__) . '/server.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -8,6 +9,11 @@
     <meta http-equiv="refresh" content="<?php echo (int)$metaRefresh['seconds'] ?>; URL=<?php echo htmlspecialchars($metaRefresh['location']) ?>">
     <?php endif ?>
     <title><?php echo htmlspecialchars(Flux::config('SiteTitle')); if (isset($title)) echo ': ' . htmlspecialchars($title); ?></title>
+    <meta name="description" content="<?php echo htmlspecialchars('RagnaVerse: ' . $rv['tipo'] . ', ' . $rv['rate_base'] . ' de EXP. ' . $rv['slogan']); ?>">
+    <meta property="og:title" content="<?php echo htmlspecialchars(Flux::config('SiteTitle')); ?>">
+    <meta property="og:description" content="<?php echo htmlspecialchars($rv['slogan']); ?>">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0d0b17">
     <link rel="icon" href="<?php echo $this->themePath('img/emblema.png') ?>" type="image/png">
     <link rel="stylesheet" href="<?php echo $this->themePath('css/clean.css') ?>">
     <link rel="stylesheet" href="<?php echo $this->themePath('css/flux-compat.css') ?>">
@@ -36,6 +42,7 @@
     <?php if (isset($this->extraHeadContent)) echo $this->extraHeadContent; ?>
 </head>
 <body>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
     <?php $adminMenuItems = $this->getAdminMenuItems(); $menuItems = $this->getMenuItems(); ?>
     <header class="navbar">
         <div class="container nav-flex">
@@ -47,6 +54,8 @@
                 <li><a href="<?php echo $this->url('ranking', 'character') ?>">Ranking</a></li>
                 <li><a href="<?php echo $this->url('pages', 'content', array('path' => 'downloads')) ?>">Download</a></li>
                 <li><a href="<?php echo $this->url('donate') ?>">Doações</a></li>
+                <?php if ($rv['link_wiki']): ?><li><a href="<?php echo htmlspecialchars($rv['link_wiki']) ?>" target="_blank" rel="noopener noreferrer">Wiki</a></li><?php endif ?>
+                <?php if ($rv['link_votar']): ?><li><a href="<?php echo htmlspecialchars($rv['link_votar']) ?>" target="_blank" rel="noopener noreferrer">Votar</a></li><?php endif ?>
                 <?php if (!empty($menuItems)): ?>
                 <li class="dropdown"><details><summary>Mais</summary><div class="dropdown-panel">
                     <?php foreach ($menuItems as $menuCategory => $menus): if (empty($menus)) continue; ?>
@@ -74,7 +83,7 @@
             </ul>
         </div>
     </header>
-    <main class="flux-content<?php echo $params->get('module') == 'main' ? ' is-home' : '' ?>">
+    <main id="conteudo" class="flux-content<?php echo $params->get('module') == 'main' ? ' is-home' : '' ?>">
         <?php if ($message = $session->getMessage()): ?>
             <p class="message"><?php echo htmlspecialchars($message) ?></p>
         <?php endif ?>

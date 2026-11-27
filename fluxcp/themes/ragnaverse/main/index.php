@@ -17,16 +17,33 @@ try {
         }
     }
 } catch (Exception $e) { /* mantém '—' se o banco não responder */ }
+$top = array();
+try {
+    if (isset($server)) {
+        $hide = (int)Flux::config('RankingHideGroupLevel'); if ($hide < 1) { $hide = 1; }
+        $sql = "SELECT c.name, c.class, c.base_level, c.job_level FROM {$server->charMapDatabase}.`char` c "
+             . "LEFT JOIN {$server->loginDatabase}.login l ON l.account_id = c.account_id "
+             . "WHERE l.group_id < $hide ORDER BY c.base_level DESC, c.base_exp DESC LIMIT 5";
+        $sth = $server->connection->getStatement($sql);
+        $sth->execute();
+        $top = $sth->fetchAll();
+    }
+} catch (Exception $e) { $top = array(); }
 ?>
 <?php $donation = include dirname(__DIR__) . '/donation.php'; ?>
 <section class="hero">
     <div class="hero-inner">
         <p class="eyebrow"><?php echo htmlspecialchars($info['tipo']); ?> · Episódio <?php echo htmlspecialchars($info['episodio']); ?></p>
         <h1>RagnaVerse</h1>
-        <p class="lead">Um Ragnarok equilibrado, com eventos toda semana e uma comunidade ativa.</p>
+        <p class="lead"><?php echo htmlspecialchars($info['slogan']); ?></p>
         <div class="hero-actions">
+            <?php if ($session->isLoggedIn()): ?>
+            <a class="btn btn-gold" href="<?php echo $this->url('account', 'view'); ?>">Minha conta</a>
+            <a class="btn" href="<?php echo $this->url('purchase'); ?>">Loja de itens</a>
+            <?php else: ?>
             <a class="btn btn-gold" href="<?php echo $this->url('account', 'create'); ?>">Criar conta grátis</a>
             <a class="btn" href="#download">Baixar o client</a>
+            <?php endif; ?>
         </div>
     </div>
 </section>
@@ -39,6 +56,16 @@ try {
         <li><strong><?php echo htmlspecialchars($info['rate_drop']); ?></strong><span>Drop</span></li>
         <li><strong><?php echo htmlspecialchars($info['nivel_max']); ?></strong><span>Nível máx.</span></li>
     </ul>
+</section>
+
+
+<section class="section container features">
+    <h2>Por que jogar no RagnaVerse</h2>
+    <div class="features-grid">
+        <?php foreach ($info['diferenciais'] as $d): ?>
+        <div><h3><?php echo htmlspecialchars($d[0]); ?></h3><p><?php echo htmlspecialchars($d[1]); ?></p></div>
+        <?php endforeach; ?>
+    </div>
 </section>
 
 <section class="section container" id="comece">
@@ -67,7 +94,8 @@ try {
             <?php endif; ?>
         </ul>
     </div>
-    <aside class="panel" id="download">
+    <aside>
+    <div class="panel" id="download">
         <h3>Download</h3>
         <p>Client completo para Windows.</p>
         <div class="actions">
@@ -79,6 +107,20 @@ try {
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>
+    </div>
+    <div class="panel panel-top">
+        <h3>Melhores jogadores</h3>
+        <?php if ($top): ?>
+        <ol class="top-list">
+            <?php foreach ($top as $i => $row): ?>
+            <li><span class="pos"><?php echo $i + 1; ?></span><span class="who"><strong><?php echo htmlspecialchars($row->name); ?></strong><small><?php echo htmlspecialchars($this->jobClassText($row->class)); ?></small></span><span class="lv"><?php echo (int)$row->base_level; ?>/<?php echo (int)$row->job_level; ?></span></li>
+            <?php endforeach; ?>
+        </ol>
+        <a class="more" href="<?php echo $this->url('ranking', 'character'); ?>">Ver ranking completo →</a>
+        <?php else: ?>
+        <p>Nenhum jogador ainda. Seja o primeiro!</p>
+        <?php endif; ?>
+    </div>
     </aside>
 </section>
 
@@ -93,8 +135,8 @@ try {
         <img src="<?php echo $this->themePath('img/evento-woe.jpg') ?>" alt="Guerra do Emperium" loading="lazy">
         <div>
             <p class="eyebrow">Evento semanal</p>
-            <h3>Guerra do Emperium</h3>
-            <p>Guildas disputam os castelos todo sábado às 20h. Prepare sua guild e conquiste o domínio.</p>
+            <h3><?php echo htmlspecialchars($info['evento_nome']); ?></h3>
+            <p><?php echo htmlspecialchars($info['evento_texto']); ?></p>
         </div>
     </div>
 </section>
