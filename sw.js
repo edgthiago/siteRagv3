@@ -16,7 +16,7 @@ const ASSETS_TO_CACHE = [
   '/assets/logo.png',
   '/assets/banner1.jpg',
   '/assets/banner2.jpg',
-  '/assets/banner3.svg'
+  '/assets/banner3.jpg'
 ];
 
 // Instalar e cachear
