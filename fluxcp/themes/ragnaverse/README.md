@@ -6,5 +6,5 @@ Instalação:
    (o `default` fica como fallback para as telas que o tema não sobrescreve; o primeiro da lista é o tema ativo).
 3. Edite `pages/downloads.php` com os links do client e `donation.php` (ou variáveis de ambiente) com os links de doação.
 
-O tema usa `css/flux-compat.css` para estilizar as páginas nativas (login, cadastro, ranking, doações, conta...).
-Logo e ícones sociais são SVG provisórios em `img/`; troque pelos seus.
+O tema usa `css/clean.css` (home e layout) e `css/flux-compat.css` para estilizar as páginas nativas (login, cadastro, ranking, doações, conta...).
+Imagens em `img/`: `hero.jpg`, `emblema.png`, `classes.jpg`, `evento-woe.jpg`. Taxas e links de download em `server.php`; doações em `donation.php`.

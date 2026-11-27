@@ -9,9 +9,9 @@
     <?php endif ?>
     <title><?php echo htmlspecialchars(Flux::config('SiteTitle')); if (isset($title)) echo ': ' . htmlspecialchars($title); ?></title>
     <link rel="icon" href="<?php echo $this->themePath('img/emblema.png') ?>" type="image/png">
-    <link rel="stylesheet" href="<?php echo $this->themePath('css/style.css') ?>">
+    <link rel="stylesheet" href="<?php echo $this->themePath('css/clean.css') ?>">
     <link rel="stylesheet" href="<?php echo $this->themePath('css/flux-compat.css') ?>">
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=MedievalSharp&display=swap" rel="stylesheet">
     <script src="<?php echo $this->themePath('js/jquery-1.8.3.min.js') ?>"></script>
     <script src="<?php echo $this->themePath('js/flux.datefields.js') ?>"></script>
     <script>
@@ -38,26 +38,25 @@
 <body>
     <header class="navbar">
         <div class="container nav-flex">
-            <a href="<?php echo $this->basePath ?>"><img src="<?php echo $this->themePath('img/emblema.png') ?>" alt="" class="emblema"><span class="brand-name">RagnaVerse</span></a>
-            <nav>
-                <ul>
-                    <li><a href="<?php echo $this->url('main') ?>" class="<?php echo $params->get('module') == 'main' ? 'active' : '' ?>">Início</a></li>
-                    <li><a href="<?php echo $this->url('news') ?>">Notícias</a></li>
-                    <li><a href="<?php echo $this->url('ranking', 'character') ?>">Ranking</a></li>
-                    <li><a href="<?php echo $this->url('pages', 'content', array('path' => 'downloads')) ?>">Download</a></li>
-                    <li><a href="<?php echo $this->url('donate') ?>">Doações</a></li>
-                    <?php if ($session->isLoggedIn()): ?>
-                    <li><a href="<?php echo $this->url('account', 'view') ?>">Minha conta</a></li>
-                    <li><a href="<?php echo $this->url('account', 'logout') ?>">Sair</a></li>
-                    <?php else: ?>
-                    <li><a href="<?php echo $this->url('account', 'create') ?>">Cadastro</a></li>
-                    <li><a href="<?php echo $this->url('account', 'login') ?>">Login</a></li>
-                    <?php endif ?>
-                </ul>
-            </nav>
+            <a href="<?php echo $this->basePath ?>" class="brand"><img src="<?php echo $this->themePath('img/emblema.png') ?>" alt="" class="emblema"><span class="brand-name">RagnaVerse</span></a>
+            <button type="button" class="nav-toggle" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">Menu</button>
+            <ul class="nav-links" id="nav">
+                <li><a href="<?php echo $this->url('main') ?>" class="<?php echo $params->get('module') == 'main' ? 'active' : '' ?>">Início</a></li>
+                <li><a href="<?php echo $this->url('news') ?>">Notícias</a></li>
+                <li><a href="<?php echo $this->url('ranking', 'character') ?>">Ranking</a></li>
+                <li><a href="<?php echo $this->url('pages', 'content', array('path' => 'downloads')) ?>">Download</a></li>
+                <li><a href="<?php echo $this->url('donate') ?>">Doações</a></li>
+                <?php if ($session->isLoggedIn()): ?>
+                <li><a href="<?php echo $this->url('account', 'view') ?>">Minha conta</a></li>
+                <li><a href="<?php echo $this->url('account', 'logout') ?>">Sair</a></li>
+                <?php else: ?>
+                <li><a href="<?php echo $this->url('account', 'login') ?>">Entrar</a></li>
+                <li><a href="<?php echo $this->url('account', 'create') ?>" class="btn btn-gold">Criar conta</a></li>
+                <?php endif ?>
+            </ul>
         </div>
     </header>
-    <main class="flux-content">
+    <main class="flux-content<?php echo $params->get('module') == 'main' ? ' is-home' : '' ?>">
         <?php if ($message = $session->getMessage()): ?>
             <p class="message"><?php echo htmlspecialchars($message) ?></p>
         <?php endif ?>
