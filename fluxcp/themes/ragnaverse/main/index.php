@@ -81,6 +81,12 @@ try {
     </div>
 </section>
 
+<section class="classes-modern">
+    <h2>Classes</h2>
+    <p>Seis caminhos para começar: Espadachim, Mago, Arqueiro, Noviço, Gatuno e Mercador.</p>
+    <img src="<?php echo $this->themePath('img/classes.jpg') ?>" alt="Classes iniciais: Espadachim, Mago, Arqueiro, Noviço, Gatuno e Mercador" loading="lazy">
+</section>
+
 <section class="events-modern">
     <h2>Eventos</h2>
     <div class="events-grid">
