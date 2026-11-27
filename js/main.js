@@ -93,14 +93,15 @@ class RagnaVerse {
         prevBtn?.addEventListener('click', () => this.prevSlide());
         
         // Auto-slide com pause no hover
-        let autoSlideInterval = setInterval(() => this.nextSlide(), 6000);
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let autoSlideInterval = reduceMotion ? null : setInterval(() => this.nextSlide(), 6000);
         
         sliderContainer?.addEventListener('mouseenter', () => {
             clearInterval(autoSlideInterval);
         });
         
         sliderContainer?.addEventListener('mouseleave', () => {
-            autoSlideInterval = setInterval(() => this.nextSlide(), 6000);
+            if (!reduceMotion) autoSlideInterval = setInterval(() => this.nextSlide(), 6000);
         });
     }
     

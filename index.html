@@ -7,7 +7,7 @@
     
     <!-- SEO otimizado -->
     <title>RagnaVerse - Servidor Premium de Ragnarok Online Brasil</title>
-    <meta name="description" content="RagnaVerse - O servidor de Ragnarok mais inovador do Brasil. Eventos diários, comunidade ativa, benefícios VIP, segurança total e integração FluxCP. Cadastre-se grátis!">
+    <meta name="description" content="RagnaVerse: servidor de Ragnarok Online do Brasil com eventos diários, WoE, PvP, comunidade ativa e benefícios VIP. Cadastre-se grátis!">
     <meta name="keywords" content="Ragnarok Online, servidor privado, MMORPG, eventos, comunidade, VIP, FluxCP, Brasil, RagnaVerse, WoE, PvP">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="author" content="RagnaVerse Team">
@@ -18,6 +18,9 @@
     <meta property="og:title" content="RagnaVerse - Servidor Premium de Ragnarok Online">
     <meta property="og:description" content="Jogue no servidor mais inovador do Brasil. Eventos diários, prêmios, comunidade ativa e benefícios VIP exclusivos.">
     <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="RagnaVerse: guerreiro encarando um céu mágico com ilhas flutuantes">
     <meta property="og:url" content="https://ragnaverse.com">
     <meta property="og:site_name" content="RagnaVerse">
     <meta property="og:locale" content="pt_BR">
@@ -46,43 +49,47 @@
     <!-- Estilos -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/home.css">
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
     
     <!-- Structured Data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "RagnaVerse",
-      "url": "https://ragnaverse.com",
-      "@type": "Organization",
-      "description": "Servidor de Ragnarok Online inovador, eventos diários, comunidade ativa, benefícios VIP.",
-      "inLanguage": "pt-BR",
-      "sameAs": [
-        "https://discord.gg/ragnaverse",
-        "https://www.facebook.com/ragnaverse",
-        "https://www.instagram.com/ragnaverse"
-      ],
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://ragnaverse.com/busca?q={search_term_string}"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://ragnaverse.com/#website",
+          "name": "RagnaVerse",
+          "url": "https://ragnaverse.com",
+          "inLanguage": "pt-BR"
         },
-        "query-input": "required name=search_term_string"
-      }
+        {
+          "@type": "Organization",
+          "@id": "https://ragnaverse.com/#org",
+          "name": "RagnaVerse",
+          "url": "https://ragnaverse.com",
+          "logo": "https://ragnaverse.com/assets/logo.png",
+          "description": "Servidor de Ragnarok Online com eventos diários, comunidade ativa e benefícios VIP.",
+          "sameAs": [
+            "https://discord.gg/ragnaverse",
+            "https://www.facebook.com/ragnaverse",
+            "https://www.instagram.com/ragnaverse"
+          ]
+        }
+      ]
     }
     </script>
     
     <!-- Preload recursos críticos -->
     <link rel="preload" href="assets/logo.png" as="image" type="image/png">
-    <link rel="preload" href="css/style.css" as="style">
-    <link rel="preload" href="js/main.js" as="script">
+    <link rel="preload" href="assets/hero-bg.webp" as="image" type="image/webp" fetchpriority="high">
+        <link rel="preload" href="js/main.js" as="script">
     
     <!-- Prefetch para páginas secundárias -->
     <link rel="prefetch" href="cadastro.html">
     <link rel="prefetch" href="login.html">
     <link rel="prefetch" href="doacoes.html">
+    <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body class="home-body" aria-label="Página inicial do RagnaVerse">
     <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
@@ -127,7 +134,7 @@
     </section>
 
     <!-- STATUS AO VIVO -->
-    <section class="live-strip" aria-label="Status do servidor">
+    <section class="live-strip" aria-label="Status do servidor"><h2 class="sr-only">Status do servidor</h2>
         <div class="live-grid">
             <div class="live-item"><div class="live-num"><span class="dot"></span><span id="server-status">Online</span></div><div class="live-lbl">Servidor</div></div>
             <div class="live-item"><div class="live-num" id="players-online"><span>--</span></div><div class="live-lbl">Jogadores online</div></div>
@@ -142,15 +149,15 @@
         <section class="slider-section sec reveal">
             <div class="slider-container">
                 <div class="slider-slide active">
-                    <img src="assets/banner1.jpg" alt="Promoção de Lançamento">
+                    <img src="assets/banner1.webp" width="2200" height="550" alt="Promoção de Lançamento">
                     <div class="slider-caption glass"><h2>Promoção de Lançamento</h2><p>Ganhe itens exclusivos ao criar sua conta!</p></div>
                 </div>
                 <div class="slider-slide">
-                    <img src="assets/banner2.jpg" alt="Evento PvP Semanal">
+                    <img src="assets/banner2.webp" loading="lazy" width="2200" height="550" alt="Evento PvP Semanal">
                     <div class="slider-caption glass"><h2>Evento PvP Semanal</h2><p>Participe e concorra a prêmios incríveis.</p></div>
                 </div>
                 <div class="slider-slide">
-                    <img src="assets/banner3.jpg" alt="Ranking e Prêmios">
+                    <img src="assets/banner3.webp" loading="lazy" width="2200" height="550" alt="Ranking e Prêmios">
                     <div class="slider-caption glass"><h2>Ranking e Prêmios</h2><p>Os melhores jogadores ganham recompensas todo mês!</p></div>
                 </div>
                 <button class="slider-btn prev" aria-label="Anterior">&#10094;</button>
@@ -174,13 +181,13 @@
         <section class="sec">
             <h2 class="sec-title reveal">Escolha sua Classe</h2>
             <p class="sec-sub reveal">Deslize para conhecer os caminhos de Midgard.</p>
-            <div class="classes-row reveal">
-                <div class="class-card" style="--c1:#b91c1c;--c2:#7f1d1d"><img class="class-art" src="assets/classe-cavaleiro.jpg" alt="Cavaleiro" width="512" height="512" loading="lazy"><h3>Cavaleiro</h3><p>Linha de frente, vida alta e dano devastador.</p><small>Tank • Corpo a corpo</small></div>
-                <div class="class-card" style="--c1:#7c3aed;--c2:#4c1d95"><img class="class-art" src="assets/classe-mago.jpg" alt="Mago" width="512" height="512" loading="lazy"><h3>Mago</h3><p>Magias em área capazes de limpar telas inteiras.</p><small>Dano mágico • Área</small></div>
-                <div class="class-card" style="--c1:#15803d;--c2:#14532d"><img class="class-art" src="assets/classe-cacador.jpg" alt="Caçador" width="512" height="512" loading="lazy"><h3>Caçador</h3><p>Precisão à distância e armadilhas mortais.</p><small>À distância • Crítico</small></div>
-                <div class="class-card" style="--c1:#ca8a04;--c2:#713f12"><img class="class-art" src="assets/classe-sacerdote.jpg" alt="Sacerdote" width="512" height="512" loading="lazy"><h3>Sacerdote</h3><p>Cura e suporte essenciais para a party e a WoE.</p><small>Suporte • Cura</small></div>
-                <div class="class-card" style="--c1:#0e7490;--c2:#164e63"><img class="class-art" src="assets/classe-assassino.jpg" alt="Assassino" width="512" height="512" loading="lazy"><h3>Assassino</h3><p>Velocidade extrema e golpes críticos fulminantes.</p><small>Rápido • Crítico</small></div>
-                <div class="class-card" style="--c1:#be185d;--c2:#831843"><img class="class-art" src="assets/classe-ferreiro.jpg" alt="Ferreiro" width="512" height="512" loading="lazy"><h3>Ferreiro</h3><p>Forje equipamentos e domine a economia do servidor.</p><small>Craft • Comércio</small></div>
+            <div class="classes-row reveal" role="region" aria-label="Classes do jogo, role para o lado" tabindex="0">
+                <div class="class-card" style="--c1:#b91c1c;--c2:#7f1d1d"><img class="class-art" src="assets/classe-cavaleiro.webp" alt="Cavaleiro" width="512" height="512" loading="lazy"><h3>Cavaleiro</h3><p>Linha de frente, vida alta e dano devastador.</p><small>Tank • Corpo a corpo</small></div>
+                <div class="class-card" style="--c1:#7c3aed;--c2:#4c1d95"><img class="class-art" src="assets/classe-mago.webp" alt="Mago" width="512" height="512" loading="lazy"><h3>Mago</h3><p>Magias em área capazes de limpar telas inteiras.</p><small>Dano mágico • Área</small></div>
+                <div class="class-card" style="--c1:#15803d;--c2:#14532d"><img class="class-art" src="assets/classe-cacador.webp" alt="Caçador" width="512" height="512" loading="lazy"><h3>Caçador</h3><p>Precisão à distância e armadilhas mortais.</p><small>À distância • Crítico</small></div>
+                <div class="class-card" style="--c1:#a16207;--c2:#713f12"><img class="class-art" src="assets/classe-sacerdote.webp" alt="Sacerdote" width="512" height="512" loading="lazy"><h3>Sacerdote</h3><p>Cura e suporte essenciais para a party e a WoE.</p><small>Suporte • Cura</small></div>
+                <div class="class-card" style="--c1:#0e7490;--c2:#164e63"><img class="class-art" src="assets/classe-assassino.webp" alt="Assassino" width="512" height="512" loading="lazy"><h3>Assassino</h3><p>Velocidade extrema e golpes críticos fulminantes.</p><small>Rápido • Crítico</small></div>
+                <div class="class-card" style="--c1:#be185d;--c2:#831843"><img class="class-art" src="assets/classe-ferreiro.webp" alt="Ferreiro" width="512" height="512" loading="lazy"><h3>Ferreiro</h3><p>Forje equipamentos e domine a economia do servidor.</p><small>Craft • Comércio</small></div>
             </div>
         </section>
 
@@ -188,10 +195,10 @@
         <section class="sec">
             <h2 class="sec-title reveal">Galeria RagnaVerse</h2>
             <div class="gal-grid">
-                <a href="assets/galeria1.jpg" class="galeria-item reveal" data-title="Evento PvP"><img src="assets/galeria1-thumb.jpg" alt="Evento PvP" loading="lazy"></a>
-                <a href="assets/galeria2.jpg" class="galeria-item reveal" data-title="WoE em Ação"><img src="assets/galeria2-thumb.jpg" alt="WoE em Ação" loading="lazy"></a>
-                <a href="assets/galeria3.jpg" class="galeria-item reveal" data-title="Comunidade reunida"><img src="assets/galeria3-thumb.jpg" alt="Comunidade reunida" loading="lazy"></a>
-                <a href="https://www.youtube.com/embed/VIDEO_ID" class="galeria-item reveal" data-title="Trailer Oficial"><img src="assets/galeria4-thumb.jpg" alt="Trailer Oficial" loading="lazy"><span class="play" aria-hidden="true">▶</span></a>
+                <a href="assets/galeria1.webp" class="galeria-item reveal" data-title="Evento PvP"><img src="assets/galeria1-thumb.webp" alt="Evento PvP" loading="lazy"></a>
+                <a href="assets/galeria2.webp" class="galeria-item reveal" data-title="WoE em Ação"><img src="assets/galeria2-thumb.webp" alt="WoE em Ação" loading="lazy"></a>
+                <a href="assets/galeria3.webp" class="galeria-item reveal" data-title="Comunidade reunida"><img src="assets/galeria3-thumb.webp" alt="Comunidade reunida" loading="lazy"></a>
+                <a href="https://www.youtube.com/embed/VIDEO_ID" class="galeria-item reveal" data-title="Trailer Oficial"><img src="assets/galeria4-thumb.webp" alt="Trailer Oficial" loading="lazy"><span class="play" aria-hidden="true">▶</span></a>
             </div>
             <p class="sec-sub" style="margin-top:18px">Envie sua screenshot para aparecer aqui!</p>
         </section>

@@ -14,9 +14,10 @@ const ASSETS_TO_CACHE = [
   '/js/analytics.js',
   '/js/simple-notifications.js',
   '/assets/logo.png',
-  '/assets/banner1.jpg',
-  '/assets/banner2.jpg',
-  '/assets/banner3.jpg'
+  '/assets/banner1.webp',
+  '/assets/banner2.webp',
+  '/assets/banner3.webp',
+  '/assets/hero-bg.webp'
 ];
 
 // Instalar e cachear
