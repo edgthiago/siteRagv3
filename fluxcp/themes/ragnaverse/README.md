@@ -12,3 +12,6 @@ Imagens em `img/`: `hero.jpg`, `emblema.png`, `classes.jpg`, `evento-woe.jpg`. T
 Telas próprias do tema: início, login, cadastro, minha conta, personagem, guild, loja de itens (`purchase/`), ranking de personagens, notícias e doações (`account/`, `character/`, `guild/`, `ranking/`, `news/`, `donate/`).
 Para ter as mensagens do FluxCP em português, use `'DefaultLanguage' => 'pt_br'` no `config/application.php`.
 As demais telas (ex.: minha conta) usam o tema `default` com o visual do `flux-compat.css`.
+
+Menus: o cabeçalho tem os menus suspensos **Mais** (itens do menu do FluxCP, como bancos de itens e monstros) e **Admin** (só aparece para contas com permissão).
+Admin com tela própria: cadastrar/editar item da loja e bloqueio de IP. As demais telas administrativas usam o tema `default` com o visual do `flux-compat.css`.

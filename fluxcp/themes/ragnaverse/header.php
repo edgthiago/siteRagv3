@@ -36,6 +36,7 @@
     <?php if (isset($this->extraHeadContent)) echo $this->extraHeadContent; ?>
 </head>
 <body>
+    <?php $adminMenuItems = $this->getAdminMenuItems(); $menuItems = $this->getMenuItems(); ?>
     <header class="navbar">
         <div class="container nav-flex">
             <a href="<?php echo $this->basePath ?>" class="brand"><img src="<?php echo $this->themePath('img/emblema.png') ?>" alt="" class="emblema"><span class="brand-name">RagnaVerse</span></a>
@@ -46,6 +47,23 @@
                 <li><a href="<?php echo $this->url('ranking', 'character') ?>">Ranking</a></li>
                 <li><a href="<?php echo $this->url('pages', 'content', array('path' => 'downloads')) ?>">Download</a></li>
                 <li><a href="<?php echo $this->url('donate') ?>">Doações</a></li>
+                <?php if (!empty($menuItems)): ?>
+                <li class="dropdown"><details><summary>Mais</summary><div class="dropdown-panel">
+                    <?php foreach ($menuItems as $menuCategory => $menus): if (empty($menus)) continue; ?>
+                    <p class="dropdown-title"><?php echo htmlspecialchars(Flux::message($menuCategory)) ?></p>
+                    <?php foreach ($menus as $menuItem): ?>
+                    <a href="<?php echo $menuItem['url'] ?>"><?php echo htmlspecialchars(Flux::message($menuItem['name'])) ?></a>
+                    <?php endforeach ?>
+                    <?php endforeach ?>
+                </div></details></li>
+                <?php endif ?>
+                <?php if (!empty($adminMenuItems)): ?>
+                <li class="dropdown"><details><summary>Admin</summary><div class="dropdown-panel">
+                    <?php foreach ($adminMenuItems as $menuItem): ?>
+                    <a href="<?php echo $this->url($menuItem['module'], $menuItem['action']) ?>"><?php echo htmlspecialchars(Flux::message($menuItem['name'])) ?></a>
+                    <?php endforeach ?>
+                </div></details></li>
+                <?php endif ?>
                 <?php if ($session->isLoggedIn()): ?>
                 <li><a href="<?php echo $this->url('account', 'view') ?>">Minha conta</a></li>
                 <li><a href="<?php echo $this->url('account', 'logout') ?>">Sair</a></li>

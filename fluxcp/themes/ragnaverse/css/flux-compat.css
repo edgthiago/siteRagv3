@@ -115,3 +115,19 @@
 .shop-item-image:not(:has(img)){display:none}
 .flux-content input.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .flux-content input.btn-ghost:hover{border-color:var(--gold);color:var(--text)}
+
+/* Telas de administração: busca, paginação e formulários */
+.search-form{padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);margin:12px 0}
+.search-form p{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 0}
+.search-form label{color:var(--muted);font-size:.85rem}
+.search-form input[type=text],.search-form select{width:auto;max-width:200px}
+.toggler{margin:6px 0}
+.pages,.page-numbers,.pagination{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
+.pages a,.pages span,.page-numbers a,.page-numbers span{padding:5px 11px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:.9rem}
+.pages a:hover{border-color:var(--gold)}
+.pages .current-page,.pages strong,.page-numbers .current{border-color:var(--gold);color:var(--gold)}
+.flux-content .generic-form-div{margin:12px 0}
+.flux-content textarea{max-width:560px}
+.flux-content .block{display:block}
+.flux-content .horizontal-table{white-space:nowrap}
+.flux-content .horizontal-table td,.flux-content .vertical-table td{vertical-align:middle}
