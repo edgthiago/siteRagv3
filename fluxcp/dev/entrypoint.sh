@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 cd /var/www/html
-DB="mariadb -h db -uragnarok -pragnarok ragnarok"
+DB="mariadb --skip-ssl -h db -uragnarok -pragnarok ragnarok"
 until ERR=$($DB -e 'select 1' 2>&1 >/dev/null); do echo "Aguardando banco... ${ERR}"; sleep 3; done
 if [ -z "$($DB -N -e "show tables like 'login'")" ]; then
   echo "Importando SQL do rAthena..."
