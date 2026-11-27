@@ -31,6 +31,12 @@ Saia e entre de novo: aparece o menu **Admin**.
 - O FluxCP baixado é o mais recente do GitHub; o SQL vem do repositório do rAthena.
 
 ## Sem instalar nada: GitHub Codespaces
-Abra https://codespaces.new/edgthiago/siteRagv3/tree/ccr-afab7ea7-qcxxur e clique em **Create codespace**.
-O Codespace sobe o Docker sozinho; quando terminar, abra a aba **Portas** e clique no endereço da porta **8081**.
-Depois siga os passos 4 e 5 acima (instalador em `/?module=install`, senha `dev`).
+1. Abra https://codespaces.new/edgthiago/siteRagv3/tree/ccr-afab7ea7-qcxxur e clique em **Create codespace** (o Codespace já vem com Docker).
+2. No terminal de baixo, rode:
+
+       cd fluxcp/dev
+       export SERVER_ADDRESS="${CODESPACE_NAME}-8081.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
+       export FORCE_HTTPS=true
+       docker compose up --build -d
+
+3. Na aba **Portas**, clique no endereço da porta **8081**. Depois siga os passos 4 e 5 acima (instalador em `/?module=install`, senha `dev`).
