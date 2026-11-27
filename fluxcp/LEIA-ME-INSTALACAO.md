@@ -11,7 +11,11 @@ Ele cuida só do **site** (cadastro, login, ranking, loja, doações, conta). O 
 ## Passo a passo
 1. **Suba os arquivos.** Envie este .zip para a pasta pública do subdomínio (por exemplo `public_html/ragna`) e extraia. A pasta deve ficar com `index.php`, `config/`, `themes/` etc. direto na raiz do subdomínio (não dentro de outra pasta).
 2. **Crie o banco** e um usuário (no painel da hospedagem ou com o comando do MySQL). Anote nome, usuário e senha.
-3. **Importe as tabelas do rAthena** no banco: os arquivos `main.sql` e `logs.sql` da pasta `sql-files` do repositório do rAthena (https://github.com/rathena/rathena). Pelo phpMyAdmin: Importar, escolha o arquivo, Executar. Se você já tem o servidor de jogo, use o **mesmo banco** dele.
+3. **Importe as tabelas do rAthena** no banco, da pasta `sql-files` do repositório do rAthena (https://github.com/rathena/rathena). Pelo phpMyAdmin: Importar, escolha o arquivo, Executar. Importe **todos** estes:
+   - `main.sql` e `logs.sql`
+   - todos os `item_db*.sql` (`item_db.sql`, `item_db_re.sql`, `item_db2.sql`, `item_db2_re.sql` e os `item_db*_equip/etc/usable.sql`)
+   - todos os `mob_db*.sql` e `mob_skill_db*.sql`
+   Sem as tabelas de itens e monstros, telas como **Minha conta** dão erro. Se você já tem o servidor de jogo, use o **mesmo banco** dele.
 4. **Edite `config/servers.php`:**
    - Em `DbConfig`, `LogsDbConfig` e `WebDbConfig`: `Hostname`, `Username`, `Password` (hoje está `TROQUE_ESTA_SENHA`) e `Database`.
    - `ServerName` e os endereços/portas de `LoginServer`, `CharServer` e `MapServer` (padrão 6900, 6121 e 5121). Sem o servidor de jogo ligado, o site mostra "offline", e isso é normal.
@@ -39,6 +43,7 @@ Ele cuida só do **site** (cadastro, login, ranking, loja, doações, conta). O 
 - Use o primeiro usuário do site para criar a conta de administração e dê permissão de admin pelo banco (campo `group_id` da tabela `login`) só para quem for da equipe.
 
 ## Problemas comuns
+- **"Table ... item_db ... doesn't exist":** faltou importar os `item_db*.sql` / `mob_db*.sql` (passo 3).
 - **Tela branca ou erro 500:** veja o log de erros do PHP da hospedagem. Quase sempre é extensão faltando ou pasta sem permissão de escrita.
 - **"Não foi possível conectar ao banco":** confira host, usuário, senha e nome do banco em `config/servers.php`.
 - **Imagens do tema não aparecem:** confira se a pasta `themes/ragnaverse/img/` foi enviada inteira.

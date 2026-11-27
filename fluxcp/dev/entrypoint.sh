@@ -7,6 +7,7 @@ if [ -z "$($DB -N -e "show tables like 'login'")" ]; then
   echo "Importando SQL do rAthena..."
   $DB < /opt/rathena/sql-files/main.sql
   $DB < /opt/rathena/sql-files/logs.sql
+  for f in /opt/rathena/sql-files/item_db*.sql /opt/rathena/sql-files/mob_db*.sql /opt/rathena/sql-files/mob_skill_db*.sql; do $DB < "$f"; done
 fi
 # Configuração (só na primeira vez)
 if [ ! -f config/.dev-configured ]; then
