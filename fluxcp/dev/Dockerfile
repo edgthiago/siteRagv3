@@ -1,5 +1,5 @@
 FROM php:8.2-apache
-RUN apt-get update && apt-get install -y --no-install-recommends git libpng-dev libjpeg-dev libfreetype6-dev libxml2-dev libonig-dev mariadb-client \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git libpng-dev libjpeg-dev libfreetype6-dev libxml2-dev libonig-dev mariadb-client \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql mysqli gd mbstring xml \
     && a2enmod rewrite && rm -rf /var/lib/apt/lists/*
