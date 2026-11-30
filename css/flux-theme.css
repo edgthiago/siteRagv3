@@ -57,7 +57,13 @@ td[bgcolor="#f5f5f5"] { background: var(--panel) !important; }
 #sidebar tr:last-child td, #admin_sidebar tr:last-child td { padding-bottom: 8px !important; }
 
 /* ----- Login box / submenu ----- */
-#loginbox, .loginbox, #loginbox td { color: var(--text) !important; background: transparent !important; }
+#loginbox { border-collapse: separate !important; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 14px !important; width: 100%; }
+#loginbox, #loginbox td, #loginbox th { background: var(--panel-2) !important; color: var(--text) !important; }
+#loginbox img { display: none !important; }
+#loginbox > tbody > tr:first-child, #loginbox > tbody > tr:last-child { display: none; }
+#loginbox td { padding: 10px 14px !important; }
+#loginbox .loginbox-admin-menu { color: var(--muted) !important; padding-top: 0 !important; line-height: 1.9; }
+.loginbox-admin-menu { color: var(--muted) !important; }
 .sub-menu, .sub-menu a, .pagemenu, .sub-menu * { color: var(--muted) !important; }
 .sub-menu a { color: var(--amber) !important; }
 .sub-menu { background: transparent !important; border: 0 !important; margin-bottom: 14px; }
@@ -125,3 +131,4 @@ td[align=right] span { color: var(--muted); }
 #content tr.alt, #content tr.even { background: rgba(255, 255, 255, .03) !important; }
 #content table, #content div, #content form, #content fieldset, #content td, #content th { border-color: var(--line) !important; }
 #register_form, #login_form { border: 0 !important; }
+#content div, #content p { color: #c5cfef !important; }
