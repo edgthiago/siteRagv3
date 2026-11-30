@@ -73,11 +73,14 @@
 
   // Download: link do cliente (preencha CLIENT_URL quando o arquivo estiver publicado)
   var CLIENT_URL = '';
+  var CLIENT_HASH = ''; // SHA-256 do arquivo; quando preenchido, aparece a seção "Confira o arquivo"
   var cl = document.getElementById('client-link');
   if (cl && CLIENT_URL) {
     cl.href = CLIENT_URL; cl.removeAttribute('aria-disabled');
     var note = document.getElementById('client-note'); if (note) note.hidden = true;
   }
+  var hs = document.getElementById('hash-sec'), hv = document.getElementById('client-hash');
+  if (hs && hv && CLIENT_HASH) { hv.textContent = CLIENT_HASH; hs.hidden = false; }
 
   // Notícias: usa a API; sem resposta, mantém o texto de boas-vindas da página
   var newsBox = document.getElementById('news-list');

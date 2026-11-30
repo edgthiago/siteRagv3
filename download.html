@@ -75,6 +75,13 @@
                 <p class="note">Ainda não tem conta? <a href="cadastro.html" style="color:var(--amber)">Crie a sua grátis</a>.</p>
             </section>
 
+            <section id="hash-sec" aria-labelledby="hash-t" hidden>
+                <h2 id="hash-t">Confira o arquivo</h2>
+                <p class="note">Depois de baixar, compare o código SHA-256 do arquivo com o abaixo. Se for diferente, não abra e avise a equipe.</p>
+                <p><code id="client-hash"></code></p>
+                <p class="note">No Windows, use no PowerShell: <code>Get-FileHash caminho\do\arquivo -Algorithm SHA256</code></p>
+            </section>
+
             <section aria-labelledby="req-t">
                 <h2 id="req-t">Requisitos do computador</h2>
                 <div class="cols">
@@ -88,6 +95,9 @@
                 <div class="faq">
                     <details><summary>Qual versão do cliente devo usar?</summary><p>A 2022-04-06. O servidor só aceita essa versão, então um cliente de outra data não conecta.</p></details>
                     <details><summary>O jogo não conecta no servidor.</summary><p>Confira se o cliente é o do RagnaVerse e se a conta foi criada no site. Se continuar, chame a equipe no Discord com a mensagem de erro que aparece.</p></details>
+                    <details><summary>Aparece erro de DLL ausente (msvcp140, vcruntime140).</summary><p>Instale o pacote &ldquo;Microsoft Visual C++ Redistributable&rdquo; mais recente (x86 e x64) no site da Microsoft e abra o jogo de novo.</p></details>
+                    <details><summary>A tela fica preta ou branca, ou o jogo fecha ao abrir.</summary><p>Clique com o botão direito no programa do cliente, abra Propriedades, Compatibilidade e marque &ldquo;Executar como administrador&rdquo;. Se persistir, atualize o driver da placa de vídeo.</p></details>
+                    <details><summary>O antivírus bloqueou o arquivo.</summary><p>Clientes de Ragnarok costumam gerar alertas falsos por serem programas pequenos e sem assinatura. Se tiver dúvida, pergunte no Discord antes de liberar.</p></details>
                     <details><summary>Preciso pagar para jogar?</summary><p>Não. Criar conta e jogar é grátis. As doações são opcionais e ajudam a manter o servidor.</p></details>
                 </div>
             </section>
