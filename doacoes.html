@@ -50,7 +50,6 @@
 
     <main id="conteudo">
         <section class="page-head page-head-art art-doacoes"><div class="wrap">
-            <p class="eyebrow">Apoie o servidor</p>
             <h1>Apoie o RagnaVerse</h1>
             <p>Sua doação mantém o servidor no ar e financia os eventos. Os benefícios VIP são para quem quiser apoiar, jogar é sempre grátis.</p>
         </div></section>
@@ -58,10 +57,13 @@
         <div class="wrap page-body">
             <section aria-labelledby="met-t">
                 <h2 id="met-t">Como doar</h2>
-                <div class="cols cols-3">
-                    <div class="card"><span class="badge">Disponível</span><h3>PIX</h3><p>Chave: <strong style="color:var(--text)">ragna.verse@pix.com</strong></p><button type="button" id="copy-pix" class="btn btn-primary">Copiar chave</button><p class="note">Depois de pagar, envie o comprovante no Discord com seu usuário.</p></div>
-                    <div class="card"><span class="badge">Em breve</span><h3>Cartão, boleto ou PIX</h3><p>Pagamento pelo PagSeguro.</p><a href="#" class="btn btn-ghost" aria-disabled="true">Doar pelo PagSeguro</a></div>
-                    <div class="card"><span class="badge">Em breve</span><h3>PayPal</h3><p>Para jogadores de fora do Brasil.</p><a href="#" class="btn btn-ghost" aria-disabled="true">Doar pelo PayPal</a></div>
+                <div class="hero-card">
+                    <div>
+                        <h3>PIX</h3>
+                        <p>Chave: <strong style="color:var(--text)">ragna.verse@pix.com</strong></p>
+                        <p class="note">Depois de pagar, envie o comprovante no Discord com seu usuário. Cartão e PayPal chegam em breve.</p>
+                    </div>
+                    <button type="button" id="copy-pix" class="btn btn-primary">Copiar chave</button>
                 </div>
             </section>
 
@@ -90,38 +92,21 @@
 
     <footer class="footer">
         <div class="wrap">
-            <div class="footer-grid">
-                <div>
-                    <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
-                    <p>Servidor brasileiro de Ragnarok Online em Renovação, feito para jogar todo dia.</p>
-                </div>
-                <div>
-                    <h3>Navegue</h3>
-                    <ul>
-                        <li><a href="/fluxcp/?module=account&amp;action=create">Criar conta</a></li>
-                        <li><a href="wiki.html">Wiki</a></li>
-                        <li><a href="download.html">Download</a></li>
-                        <li><a href="noticias.html">Notícias</a></li>
-                        <li><a href="doacoes.html">Doações</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3>Contato</h3>
-                    <ul>
-                        <li><a href="#" class="js-discord">Discord</a></li>
-                        <li><a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a></li>
-                    </ul>
-                </div>
+            <div class="footer-row">
+                <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="wiki.html">Wiki</a>
+                    <a href="download.html">Download</a>
+                    <a href="noticias.html">Notícias</a>
+                    <a href="doacoes.html">Doações</a>
+                    <a href="#" class="js-discord">Discord</a>
+                    <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
+                </nav>
             </div>
-            <p class="copy">© 2026 RagnaVerse. Todos os direitos reservados. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
         </div>
     </footer>
-
-    <nav class="dock" aria-label="Ações rápidas">
-        <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
-        <a href="download.html" class="btn btn-ghost btn-sm">Baixar</a>
-        <a href="#" class="btn btn-ghost btn-sm js-discord">Discord</a>
-    </nav>
 
     <script src="js/v2.js" defer></script>
 </body>

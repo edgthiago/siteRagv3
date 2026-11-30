@@ -339,7 +339,7 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
   .kpis-wrap { margin-top: -60px; }
   .kpi-foot a { margin-left: 0; }
   .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(10, 15, 36, .94); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
-  body { padding-bottom: 72px; }
+  body:has(.dock) { padding-bottom: 72px; }
 }
 
 /* ---------- Mesmo visual nas páginas internas ---------- */
@@ -358,3 +358,12 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
 .cols-3 .card-link h3 { display: flex; align-items: center; gap: 8px; }
 .cols-3 .card-link h3::after { content: '\2192'; margin-left: auto; color: var(--amber); transition: transform .2s; }
 .cols-3 .card-link:hover h3::after { transform: translateX(4px); }
+
+/* ---------- Rodapé compacto ---------- */
+.footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.footer-row img { margin: 0; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.footer-links a { color: var(--muted); font-size: .95rem; text-decoration: none; }
+.footer-links a:hover { color: var(--amber); }
+.copy { margin-top: 24px; }
+@media (max-width: 760px) { .footer-links { gap: 10px 18px; } }
