@@ -315,7 +315,7 @@ function sendPushNotification($subscription, $payload) {
     // Configurações VAPID (substitua pelas suas chaves reais)
     $vapidPublicKey = 'BMxYAjO8Q8mw8Ej9TCHaP-3J6GpnJPZy_2X4vV8R3qYK1NzQ9mB4X7V6R3qY_2X4vV8R3qYK1NzQ9mB4X7V6R3qY';
     $vapidPrivateKey = 'your-vapid-private-key-here';
-    $vapidSubject = 'mailto:admin@ragnaverse.com';
+    $vapidSubject = 'mailto:admin@ragnaverse.tech';
     
     try {
         // Simular envio (implementar biblioteca web-push real em produção)

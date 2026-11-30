@@ -1,6 +1,6 @@
 # 🎮 RagnaVerse - Servidor Premium de Ragnarok Online
 
-[![Status](https://img.shields.io/badge/Status-Online-success)](https://ragnaverse.com)
+[![Status](https://img.shields.io/badge/Status-Online-success)](https://ragnaverse.tech)
 [![Version](https://img.shields.io/badge/Version-1.0.0-blue)](https://github.com/ragnaverse/website)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
@@ -253,7 +253,7 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 
 ## 🆘 Suporte
 
-- 📧 **Email**: suporte@ragnaverse.com
+- 📧 **Email**: suporte@ragnaverse.tech
 - 💬 **Discord**: [Servidor Oficial](https://discord.gg/ragnaverse)
 - 🐛 **Issues**: [GitHub Issues](https://github.com/ragnaverse/website/issues)
 

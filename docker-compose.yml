@@ -15,7 +15,7 @@ services:
       - DB_NAME=ragnarok
       - DB_USER=ragnarok
       - DB_PASS=${DB_PASSWORD}
-      - SERVER_URL=https://ragnaverse.com
+      - SERVER_URL=https://ragnaverse.tech
       - API_KEY=${API_KEY}
     depends_on:
       - db
