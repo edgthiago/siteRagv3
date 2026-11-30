@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-install pdo_mysql mysqli zip gd mbstring xml
 
 # Habilitar módulos Apache
-RUN a2enmod rewrite ssl headers expires
+RUN a2enmod rewrite headers expires remoteip
 
 # Configurar Apache para produção
 COPY apache-config.conf /etc/apache2/sites-available/000-default.conf
@@ -26,7 +26,7 @@ COPY . /var/www/html/
 # Configurar permissões
 RUN chown -R www-data:www-data /var/www/html/ \
     && chmod -R 755 /var/www/html/ \
-    && chmod -R 644 /var/www/html/config/
+    && find /var/www/html/config -type f -exec chmod 640 {} ;
 
 # Otimizar para produção
 RUN echo "opcache.enable=1" >> /usr/local/etc/php/conf.d/docker-php-opcache.ini \

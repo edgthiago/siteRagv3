@@ -39,7 +39,11 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
-if ! command -v docker-compose &> /dev/null; then
+if docker compose version &> /dev/null; then
+    DC="docker compose"
+elif command -v $DC &> /dev/null; then
+    DC="docker-compose"
+else
     log_error "Docker Compose não está instalado!"
     exit 1
 fi
@@ -49,20 +53,20 @@ if [ ! -f .env ]; then
     log_warning "Arquivo .env não encontrado. Criando exemplo..."
     cat > .env << EOF
 # Configurações do Banco de Dados
-DB_PASSWORD=senha_super_segura_$(date +%s)
-MYSQL_ROOT_PASSWORD=root_senha_$(date +%s)
+DB_PASSWORD=$(openssl rand -hex 16)
+MYSQL_ROOT_PASSWORD=$(openssl rand -hex 16)
 
 # Redis
-REDIS_PASSWORD=redis_senha_$(date +%s)
+REDIS_PASSWORD=$(openssl rand -hex 16)
 
 # API
-API_KEY=api_key_$(openssl rand -hex 32)
+API_KEY=$(openssl rand -hex 32)
 
 # Backup
 BACKUP_RETENTION_DAYS=30
 EOF
-    log_warning "⚠️  Configure o arquivo .env antes de continuar!"
-    exit 1
+    chmod 600 .env
+    log_success ".env criado com senhas aleatórias (chmod 600). Continuando..."
 fi
 
 # Carregar variáveis de ambiente
@@ -71,14 +75,14 @@ source .env
 log_info "Verificando estrutura de diretórios..."
 
 # Criar diretórios necessários
-mkdir -p logs backups ssl uploads
+mkdir -p logs backups uploads sql
 
 log_info "Fazendo backup do banco atual (se existir)..."
 
 # Backup do banco atual
 if docker ps | grep -q ragnaverse-db; then
     BACKUP_FILE="backups/backup_$(date +%Y%m%d_%H%M%S).sql"
-    docker exec ragnaverse-db mysqldump -u root -p${MYSQL_ROOT_PASSWORD} ragnarok > ${BACKUP_FILE} 2>/dev/null || true
+    docker exec ragnaverse-db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" ragnarok' > ${BACKUP_FILE} 2>/dev/null || true
     if [ -f ${BACKUP_FILE} ]; then
         log_success "Backup criado: ${BACKUP_FILE}"
     fi
@@ -87,28 +91,28 @@ fi
 log_info "Construindo containers..."
 
 # Build e deploy
-docker-compose down --remove-orphans
-docker-compose build --no-cache
-docker-compose up -d
+$DC down --remove-orphans
+$DC build --no-cache
+$DC up -d
 
 log_info "Aguardando serviços ficarem online..."
 
 # Aguardar serviços
-sleep 30
+sleep 20
 
 # Verificar se serviços estão rodando
-if docker-compose ps | grep -q "Up"; then
+if $DC ps | grep -q "Up"; then
     log_success "Containers iniciados com sucesso!"
 else
     log_error "Erro ao iniciar containers"
-    docker-compose logs
+    $DC logs
     exit 1
 fi
 
 log_info "Testando conectividade..."
 
 # Testar API
-if curl -f http://localhost/api/?endpoint=status &> /dev/null; then
+if curl -f http://127.0.0.1:8081/api/?endpoint=status &> /dev/null; then
     log_success "API funcionando corretamente"
 else
     log_warning "API não está respondendo ainda. Isso é normal na primeira execução."
@@ -128,25 +132,24 @@ docker image prune -f
 log_success "🎉 Deploy concluído com sucesso!"
 echo "================================================"
 echo "📊 Status dos serviços:"
-docker-compose ps
+$DC ps
 
 echo ""
 echo "🌐 URLs de acesso:"
-echo "   Website: http://localhost"
-echo "   API Status: http://localhost/api/?endpoint=status"
-echo "   Nginx: http://localhost:8080"
+echo "   Local (VPS): http://127.0.0.1:8081"
+echo "   Público:     https://ragnaverse.tech (após Nginx + SSL)"
 
 echo ""
 echo "🔧 Comandos úteis:"
-echo "   Ver logs: docker-compose logs -f"
-echo "   Parar: docker-compose down"
-echo "   Rebuild: docker-compose build --no-cache"
+echo "   Ver logs: $DC logs -f"
+echo "   Parar: $DC down"
+echo "   Rebuild: $DC build --no-cache"
 
 echo ""
 echo "📝 Próximos passos:"
-echo "   1. Configure SSL/HTTPS"
-echo "   2. Configure domínio real"
-echo "   3. Configure FluxCP"
-echo "   4. Configure backup automático"
+echo "   1. cp deploy/nginx-ragnaverse.tech.conf /etc/nginx/sites-available/ragnaverse.tech"
+echo "      ln -s /etc/nginx/sites-available/ragnaverse.tech /etc/nginx/sites-enabled/ && nginx -t && systemctl reload nginx"
+echo "   2. certbot --nginx -d ragnaverse.tech -d www.ragnaverse.tech"
+echo "   3. Instalar o FluxCP e configurar backup automático"
 
 log_success "Deploy finalizado! 🚀"
