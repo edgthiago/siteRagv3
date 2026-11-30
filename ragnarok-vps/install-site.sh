@@ -72,7 +72,7 @@ server {
 
     # API do site (status, ranking, noticias)
     location ^~ /api/ {
-        try_files $uri $uri/ /api/index.php?$query_string;
+        try_files $uri /api/index.php?$query_string;
         location ~ \.php$ {
             include snippets/fastcgi-php.conf;
             fastcgi_pass unix:__SOCK__;
