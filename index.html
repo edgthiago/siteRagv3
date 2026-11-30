@@ -128,28 +128,31 @@
             </div>
         </section>
 
-        <section class="section" id="ficha" aria-labelledby="ficha-t">
+        <section class="kpis-wrap" id="ficha" aria-labelledby="ficha-t">
             <div class="wrap">
-                <div class="section-head"><h2 id="ficha-t">Tudo o que você precisa saber, em um lugar</h2><p>Os números do servidor e o caminho mais curto para começar a jogar.</p></div>
-                <div class="start">
-                    <dl class="spec">
-                        <div><dt>Modo<small>Sistema de classes e habilidades do jogo atual.</small></dt><dd class="hl">Renovação</dd></div>
-                        <div><dt>Experiência de base<small>Quanto de nível de base cada monstro dá, comparado ao padrão do jogo.</small></dt><dd class="hl">1x</dd></div>
-                        <div><dt>Experiência de classe<small>O mesmo, para o nível de classe (job).</small></dt><dd class="hl">1x</dd></div>
-                        <div><dt>Drop de itens<small>Chance de os monstros soltarem itens, comparada ao padrão.</small></dt><dd class="hl">1x</dd></div>
-                        <div><dt>Cliente</dt><dd>2022-04-06</dd></div>
-                        <div><dt>Servidor</dt><dd>Brasil, no ar 24 horas</dd></div>
-                    </dl>
-                    <ol class="steps">
-                        <li><div><h3>Crie sua conta</h3><p>Escolha usuário e senha. Leva um minuto.</p><a href="cadastro.html" class="btn btn-primary btn-sm">Criar conta</a></div></li>
-                        <li><div><h3>Baixe o cliente</h3><p>Instale o cliente do RagnaVerse no seu computador.</p><a href="download.html" class="btn btn-ghost btn-sm">Baixar o cliente</a></div></li>
-                        <li><div><h3>Entre em Midgard</h3><p>Abra o jogo, faça login e escolha sua classe.</p></div></li>
-                    </ol>
-                </div>
+                <h2 id="ficha-t" class="sr-only">Ficha do servidor</h2>
+                <dl class="kpis">
+                    <div class="kpi"><dt>Modo</dt><dd>Renovação</dd><dd class="kpi-d">Sistema de classes e habilidades do jogo atual.</dd></div>
+                    <div class="kpi"><dt>EXP de base</dt><dd>1x</dd><dd class="kpi-d">Quanto de nível de base cada monstro dá, comparado ao padrão do jogo.</dd></div>
+                    <div class="kpi"><dt>EXP de classe</dt><dd>1x</dd><dd class="kpi-d">O mesmo, para o nível de classe (job).</dd></div>
+                    <div class="kpi"><dt>Drop de itens</dt><dd>1x</dd><dd class="kpi-d">Chance de os monstros soltarem itens, comparada ao padrão.</dd></div>
+                </dl>
+                <p class="kpi-foot"><span>Cliente <b>2022-04-06</b></span><span>Servidor <b>Brasil, no ar 24 horas</b></span><a href="wiki.html">Ver a Wiki</a></p>
             </div>
         </section>
 
-        <section class="agenda" aria-labelledby="agenda-t">
+        <section class="section" id="jornada" aria-labelledby="jornada-t">
+            <div class="wrap">
+                <div class="section-head"><p class="eyebrow">Comece agora</p><h2 id="jornada-t">Sua jornada começa em 3 passos</h2></div>
+                <ol class="journey">
+                    <li><span class="j-num" aria-hidden="true">01</span><h3>Crie sua conta</h3><p>Escolha usuário e senha. Leva um minuto.</p><a href="cadastro.html" class="btn btn-primary btn-sm">Criar conta</a></li>
+                    <li><span class="j-num" aria-hidden="true">02</span><h3>Baixe o cliente</h3><p>Instale o cliente do RagnaVerse no seu computador.</p><a href="download.html" class="btn btn-ghost btn-sm">Baixar o cliente</a></li>
+                    <li><span class="j-num" aria-hidden="true">03</span><h3>Entre em Midgard</h3><p>Abra o jogo, faça login e escolha sua classe.</p><a href="wiki.html" class="btn btn-ghost btn-sm">Guia do iniciante</a></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="section agenda" aria-labelledby="agenda-t">
             <div class="wrap">
                 <div class="agenda-box">
                     <div class="agenda-head"><h2 id="agenda-t">Próximos eventos</h2><span>Horário de Brasília</span></div>
@@ -245,9 +248,15 @@
                     </ul>
                 </div>
             </div>
-            <p class="copy">© 2026 RagnaVerse. Todos os direitos reservados. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
+            <p class="copy">© 2026 RagnaVerse. Todos os direitos reservados. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
         </div>
     </footer>
+
+    <nav class="dock" aria-label="Ações rápidas">
+        <a href="cadastro.html" class="btn btn-primary btn-sm">Criar conta</a>
+        <a href="download.html" class="btn btn-ghost btn-sm">Baixar</a>
+        <a href="#" class="btn btn-ghost btn-sm js-discord">Discord</a>
+    </nav>
 
     <script src="js/v2.js" defer></script>
 </body>
