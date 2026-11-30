@@ -28,7 +28,7 @@ id "$RA_USER" >/dev/null 2>&1 || useradd -m -s /bin/bash "$RA_USER"
 echo "==> Credenciais"
 if [ ! -f "$CRED" ]; then
   DB_PASS=$(openssl rand -hex 16)
-  INTER_PASS=$(openssl rand -hex 16)
+  INTER_PASS=$(openssl rand -hex 8)  # rAthena aceita no maximo 23 caracteres
   umask 077
   cat > "$CRED" <<EOF
 DB_USER=$DB_USER
@@ -98,6 +98,7 @@ cat > "$IMP/char_conf.txt" <<EOF
 userid: s1
 passwd: $INTER_PASS
 char_ip: $PUBLIC_IP
+login_ip: 127.0.0.1
 EOF
 cat > "$IMP/map_conf.txt" <<EOF
 userid: s1
