@@ -281,3 +281,20 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
 .notfound h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 800; }
 .notfound p { margin: 14px auto 28px; max-width: 48ch; color: #c5cfef; font-size: 1.1rem; }
 @media (max-width: 350px) { .topbar-end .btn-primary { display: none; } .brand img { height: 26px; } }
+
+/* ---------- Cabeçalho com arte (Download) ---------- */
+.page-head-art { position: relative; isolation: isolate; padding: 88px 0 12px; border-bottom: 0;
+  background:
+    linear-gradient(90deg, var(--bg) 4%, rgba(10, 15, 36, .88) 34%, rgba(10, 15, 36, .2) 70%, rgba(10, 15, 36, .35) 100%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(10, 15, 36, 0) 32%),
+    var(--art) 74% 40% / cover no-repeat, var(--bg); }
+.page-head-art .wrap { padding-bottom: 76px; }
+.page-head-art h1, .page-head-art p { text-shadow: 0 2px 18px rgba(10, 15, 36, .8); }
+.art-download { --art: url('../assets/banner-download.webp'); }
+@media (max-width: 760px) {
+  .page-head-art { padding-top: 220px;
+    background:
+      linear-gradient(180deg, rgba(10, 15, 36, 0) 120px, rgba(10, 15, 36, .85) 250px, var(--bg) 320px),
+      var(--art) 78% top / auto 330px no-repeat, var(--bg); }
+  .page-head-art .wrap { padding-bottom: 36px; }
+}
