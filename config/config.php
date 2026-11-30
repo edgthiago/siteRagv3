@@ -20,7 +20,7 @@ $config = [
     // Configurações do servidor
     'server' => [
         'name' => 'RagnaVerse',
-        'url' => $_ENV['SERVER_URL'] ?? 'https://ragnaverse.com',
+        'url' => $_ENV['SERVER_URL'] ?? 'https://ragnaverse.tech',
         'api_key' => $_ENV['API_KEY'] ?? '',
         'salt' => $_ENV['PASSWORD_SALT'] ?? 'RagnaVerse2025',
         'timezone' => 'America/Sao_Paulo'
