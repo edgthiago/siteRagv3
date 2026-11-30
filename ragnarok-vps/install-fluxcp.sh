@@ -4,6 +4,8 @@
 set -euo pipefail
 
 PUBLIC_IP="${PUBLIC_IP:-189.24.30.78}"
+# Cookie de sessao do FluxCP nao funciona com IP no dominio: use um nome de host
+SITE_HOST="${SITE_HOST:-srv2216329.hstgr.cloud}"
 SITE_DIR=/var/www/fluxcp
 CRED=/root/rathena-credentials.txt
 
@@ -36,7 +38,7 @@ INST_PASS=$(cat /root/fluxcp-installer-password.txt)
 
 echo "==> Configuracao"
 # application.php
-perl -0pi -e "s/('ServerAddress'\s*=>\s*)'[^']*'/\$1'$PUBLIC_IP'/; s/('BaseURI'\s*=>\s*)'[^']*'/\$1''/; s/('InstallerPassword'\s*=>\s*)'[^']*'/\$1'$INST_PASS'/" "$SITE_DIR/config/application.php"
+perl -0pi -e "s/('ServerAddress'\s*=>\s*)'[^']*'/\$1'$SITE_HOST'/; s/('BaseURI'\s*=>\s*)'[^']*'/\$1''/; s/('InstallerPassword'\s*=>\s*)'[^']*'/\$1'$INST_PASS'/" "$SITE_DIR/config/application.php"
 # servers.php: usuario/senha/banco do rAthena (3 blocos: DbConfig, LogsDbConfig, WebDbConfig)
 perl -0pi -e "s/('Username'\s*=>\s*)'[^']*'/\$1'$DB_USER'/g; s/('Password'\s*=>\s*)'[^']*'/\$1'$DB_PASS'/g; s/('Database'\s*=>\s*)'[^']*'/\$1'$DB_NAME'/g" "$SITE_DIR/config/servers.php"
 
@@ -71,6 +73,6 @@ systemctl enable nginx
 systemctl restart nginx
 
 echo
-echo "Pronto. Abra:  http://$PUBLIC_IP/"
+echo "Pronto. Abra:  http://$SITE_HOST/"
 echo "Senha do instalador do FluxCP (guardada em /root/fluxcp-installer-password.txt): $INST_PASS"
 echo "Na primeira visita, o FluxCP pede essa senha para criar as tabelas dele."
