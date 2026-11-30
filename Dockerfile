@@ -26,7 +26,7 @@ COPY . /var/www/html/
 # Configurar permissões
 RUN chown -R www-data:www-data /var/www/html/ \
     && chmod -R 755 /var/www/html/ \
-    && find /var/www/html/config -type f -exec chmod 640 {} ;
+    && find /var/www/html/config -type f -exec chmod 640 {} +
 
 # Otimizar para produção
 RUN echo "opcache.enable=1" >> /usr/local/etc/php/conf.d/docker-php-opcache.ini \
