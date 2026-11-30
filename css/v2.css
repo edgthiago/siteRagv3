@@ -186,3 +186,63 @@ p { margin: 0; }
   .gallery img { height: 150px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- Páginas internas ---------- */
+.page-head { padding: 72px 0 8px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
+.page-head .wrap { padding-bottom: 44px; }
+.page-head h1 { font-size: clamp(2.2rem, 4.4vw, 3.3rem); font-weight: 800; }
+.page-head p { margin-top: 14px; max-width: 58ch; color: #c5cfef; font-size: 1.15rem; }
+.page-body { padding: 56px 0 0; display: grid; gap: 64px; }
+.page-body h2 { font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 800; margin-bottom: 18px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.card p { color: var(--muted); }
+.card ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
+.card .btn { margin-top: 16px; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255, 178, 36, .14); color: var(--amber); font-size: .82rem; font-weight: 700; margin-bottom: 12px; }
+.note { margin-top: 12px; color: var(--muted); font-size: .92rem; }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; box-shadow: none; pointer-events: none; }
+
+.hero-card { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; padding: 32px; border-radius: 20px;
+  background: linear-gradient(110deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); }
+.hero-card h2 { margin-bottom: 8px; }
+.hero-card p { color: var(--muted); max-width: 52ch; }
+
+.num-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: n; }
+.num-steps li { counter-increment: n; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.num-steps li::before { content: counter(n); display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 14px; border-radius: 10px; background: var(--amber); color: var(--amber-ink); font: 800 1.15rem var(--font-display); }
+.num-steps h3 { font-size: 1.1rem; margin-bottom: 6px; }
+.num-steps p { color: var(--muted); font-size: .96rem; }
+
+.faq { display: grid; gap: 10px; }
+.faq details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.faq summary { cursor: pointer; padding: 18px 22px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; font-size: 1.4rem; line-height: 1; color: var(--amber); }
+.faq details[open] summary::after { content: '\2212'; }
+.faq details p { padding: 0 22px 20px; color: var(--muted); }
+
+.benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.benefit { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.benefit h3 { font-size: 1.15rem; margin-bottom: 6px; color: var(--amber); }
+.benefit p { color: var(--muted); font-size: .96rem; }
+
+.news-list { display: grid; gap: 16px; }
+.news-item { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.news-item h3 { font-size: 1.3rem; }
+.news-item .meta { margin: 6px 0 12px; color: var(--muted); font-size: .92rem; }
+.news-item p { color: #c5cfef; white-space: pre-line; }
+
+@media (max-width: 1000px) {
+  .num-steps { grid-template-columns: repeat(2, 1fr); }
+  .benefits, .cols-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .page-head { padding-top: 48px; }
+  .page-body { padding-top: 40px; gap: 48px; }
+  .cols, .cols-3, .benefits, .num-steps { grid-template-columns: 1fr; }
+  .hero-card { grid-template-columns: 1fr; padding: 24px; }
+  .hero-card .btn { width: 100%; }
+}
