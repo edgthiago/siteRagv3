@@ -246,3 +246,55 @@ body > table > tbody > tr:has(select[name="preferred_language"]) > td[align="rig
 td[align=right] select { min-height: 36px; padding: 0 10px !important; font-size: 14px !important; }
 #content { table-layout: fixed !important; }
 #content td:empty { display: none; }
+
+/* =====================================================================
+   Painel do administrador: barra de admin em abas, busca compacta,
+   tabelas largas com rolagem, selos de estado
+   ===================================================================== */
+/* Telas com tabela larga usam mais espaço */
+body:has(.horizontal-table) td[width="100%"], body:has(.horizontal-table) td:has(> #sidebar) { width: min(100% - 32px, 1400px) !important; }
+
+/* Barra do administrador (caixa de login) */
+body #loginbox, body #loginbox > tbody, body #loginbox tr, body #loginbox td { display: block; width: 100% !important; }
+body #loginbox { margin-bottom: 14px !important; padding: 14px 20px 16px; background: linear-gradient(180deg, var(--panel-2), var(--panel)) !important; border: 1px solid var(--line); border-radius: 18px; }
+body #loginbox td { background: transparent !important; padding: 0 !important; border: 0 !important; }
+body #loginbox td:empty, body #loginbox td:has(> img) { display: none !important; }
+body #loginbox td > span { color: var(--muted) !important; font-size: .95rem; }
+body #loginbox td > span a { font-weight: 700; }
+body #loginbox .loginbox-admin-menu { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 0 !important; color: transparent !important; }
+body #loginbox .loginbox-admin-menu strong { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--amber) !important; margin-right: 6px; }
+body #loginbox .loginbox-admin-menu a { font-size: .9rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--text) !important; font-weight: 600; text-decoration: none; }
+body #loginbox .loginbox-admin-menu a:hover { border-color: var(--amber); color: var(--amber) !important; }
+
+/* Busca do admin */
+#content .toggler { margin: 0 0 10px !important; }
+#content .toggler a { font-weight: 700; }
+#content form.search-form { padding: 16px 18px !important; margin: 0 0 18px; }
+#content form.search-form p { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 10px !important; padding: 0 !important; border: 0 !important; font-size: 0 !important; }
+#content form.search-form p:last-child { margin-bottom: 0 !important; }
+#content form.search-form p > label, #content form.search-form .date-field, #content form.search-form .date-field select { font-size: .88rem !important; }
+#content form.search-form label { color: var(--muted) !important; font-weight: 600; margin-right: -4px; }
+#content form.search-form input[type=text] { width: 150px; min-height: 38px; padding: 0 12px !important; }
+#content form.search-form select { min-height: 38px; padding: 0 10px !important; font-size: .9rem !important; }
+#content form.search-form input[type=submit], #content form.search-form input[type=button] { min-height: 38px; padding: 0 18px !important; font-size: .92rem !important; }
+#content form.search-form input[type=button] { background: rgba(255, 255, 255, .06) !important; color: var(--text) !important; }
+#content form.search-form .date-field { color: var(--muted); }
+
+/* Tabelas largas: rolagem dentro do cartão, linhas compactas */
+.horizontal-table { display: block; max-width: 100%; overflow-x: auto; }
+.horizontal-table th, .horizontal-table td { white-space: nowrap; padding: 9px 14px !important; font-size: .92rem !important; }
+.horizontal-table th a { color: var(--text) !important; }
+.horizontal-table th a:hover { color: var(--amber) !important; }
+.horizontal-table td.wrap, .horizontal-table td.break { white-space: normal; }
+.account-state, .state-pending, .state-banned, .state-unknown { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.state-pending { background: rgba(255, 178, 36, .15); color: var(--amber) !important; }
+.state-banned { background: rgba(255, 107, 107, .15); color: var(--bad) !important; }
+.state-unknown { background: rgba(255, 255, 255, .08); color: var(--muted) !important; }
+.not-applicable { color: var(--muted) !important; }
+#content p.pages, #content p:has(+ table.horizontal-table) { margin: 12px 0 !important; }
+@media (max-width: 760px) {
+  #content form.search-form p { gap: 8px 10px; }
+  #content form.search-form input[type=text] { flex: 1 1 120px; width: auto; min-width: 0; }
+  #content form.search-form label { margin-right: 0; flex: 0 0 auto; }
+  body #loginbox { padding: 12px 14px 14px; }
+}
