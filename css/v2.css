@@ -298,3 +298,14 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
       var(--art) 78% top / auto 330px no-repeat, var(--bg); }
   .page-head-art .wrap { padding-bottom: 36px; }
 }
+
+/* ---------- Busca e sumário da Wiki ---------- */
+.wiki-tools { display: grid; gap: 14px; margin-bottom: 28px; }
+.search { width: 100%; max-width: 560px; min-height: 52px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 400 1rem var(--font-body); }
+.search::placeholder { color: var(--muted); }
+.search:focus-visible { border-color: var(--amber); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.toc a:hover { color: var(--text); border-color: var(--amber); }
+.search-empty { color: var(--muted); }
+[hidden] { display: none !important; }

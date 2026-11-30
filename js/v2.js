@@ -99,4 +99,22 @@
 
   // PWA
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+
+  // Busca da Wiki: filtra itens pelo texto
+  document.querySelectorAll('input[data-filter]').forEach(function (inp) {
+    var items = Array.prototype.slice.call(document.querySelectorAll(inp.dataset.filter));
+    var secs = inp.dataset.sections ? Array.prototype.slice.call(document.querySelectorAll(inp.dataset.sections)) : [];
+    var empty = document.getElementById(inp.dataset.empty);
+    var norm = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    inp.addEventListener('input', function () {
+      var q = norm(inp.value.trim()), shown = 0;
+      items.forEach(function (el) {
+        var hit = !q || norm(el.textContent).indexOf(q) !== -1;
+        el.hidden = !hit; if (hit) shown++;
+        if (hit && q && el.tagName === 'DETAILS') el.open = true;
+      });
+      secs.forEach(function (sec) { sec.hidden = !!q && !sec.querySelector('.f-item:not([hidden])'); });
+      if (empty) empty.hidden = shown > 0;
+    });
+  });
 })();

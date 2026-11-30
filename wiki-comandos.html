@@ -57,6 +57,11 @@
         <div class="wrap page-body">
             <section aria-labelledby="lista-t">
                 <h2 id="lista-t">Lista de comandos</h2>
+                <div class="wiki-tools">
+                    <label class="sr-only" for="cmd-q">Buscar comando</label>
+                    <input class="search" id="cmd-q" type="search" placeholder="Buscar comando: autoloot, mobinfo, rates..." autocomplete="off" data-filter=".cmd-table tbody tr" data-empty="cmd-empty">
+                    <p class="search-empty" id="cmd-empty" role="status" hidden>Nenhum comando encontrado.</p>
+                </div>
                 <div class="table-wrap" role="region" aria-label="Tabela de comandos, role para o lado" tabindex="0">
                     <table class="cmd-table">
                         <thead><tr><th scope="col">Comando</th><th scope="col">O que faz</th><th scope="col">Exemplo</th></tr></thead>
