@@ -20,6 +20,7 @@ PHPV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
 SOCK=/run/php/php${PHPV}-fpm.sock
 
 echo "==> Codigo do site ($BRANCH)"
+git config --global --add safe.directory "$SITE_DIR" 2>/dev/null || true
 if [ -d "$SITE_DIR/.git" ]; then
   git -C "$SITE_DIR" fetch --depth 1 origin "$BRANCH"
   git -C "$SITE_DIR" reset --hard FETCH_HEAD
