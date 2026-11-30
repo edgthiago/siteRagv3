@@ -80,6 +80,9 @@ server {
         }
     }
 
+    # /fluxcp sem barra (o FluxCP redireciona assim)
+    location = /fluxcp { return 301 /fluxcp/$is_args$args; }
+
     # FluxCP (a pasta fisica e /var/www/fluxcp)
     location ^~ /fluxcp/ {
         root /var/www;
