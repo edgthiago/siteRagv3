@@ -208,3 +208,41 @@ td[align=right] { padding-right: 16px; }
 #sidebar tr:has(a[href*="module=vending"]), #sidebar tr:has(a[href*="module=buyingstore"]),
 #sidebar tr:has(a[href*="module=woe"]), #sidebar tr:has(a[href*="module=castle"]),
 #sidebar tr:has(a[href*="action=mapstats"]) { display: none !important; }
+
+/* =====================================================================
+   Menos poluição: layout em coluna única, menu lateral vira barra de abas,
+   rodapé limpo
+   ===================================================================== */
+body > table, body > table > tbody, body > table > tbody > tr { display: block; width: 100% !important; }
+body > table > tbody > tr > td { display: block; width: auto !important; padding: 0; }
+body > table > tbody > tr > td[width="20"], body > table > tbody > tr > td[style*="padding: 10px"], body > table > tbody > tr > td:empty,
+body > table > tbody > tr > td[colspan="3"]:empty, body > table > tbody > tr > td[height] { display: none; }
+body > table > tbody > tr:has(> td[height]) { display: none; }
+body > table > tbody > tr > td[bgcolor="#8ebceb"] { display: block; padding: 0 24px; }
+body > table > tbody > tr > td:has(> #sidebar), body > table > tbody > tr > td[width="100%"] { display: block; width: min(100% - 32px, 1060px) !important; margin: 0 auto; padding: 0 !important; }
+body > table > tbody > tr > td:has(> #sidebar) { margin-top: 18px; }
+body > table > tbody > tr > td[width="100%"] { margin-top: 14px; }
+body #content, body:has(form.generic-form) #content { width: 100% !important; margin: 0 auto; }
+body:has(form.generic-form) td[width="100%"] { width: min(100% - 32px, 720px) !important; }
+body:has(form.generic-form) td:has(> #sidebar) { display: none; }
+
+/* Menu em abas */
+body #sidebar { display: block !important; background: none; border: 0; border-radius: 0; overflow: visible; }
+body #sidebar > tbody { display: flex; flex-wrap: wrap; gap: 8px; }
+body #sidebar tr { display: contents; }
+body #sidebar th.menuitem, body #sidebar td:not(.menuitem) { display: none !important; }
+body #sidebar td.menuitem { display: block; padding: 0 !important; }
+body #sidebar td.menuitem a { margin: 0 !important; padding: 8px 16px !important; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .03) !important; color: var(--muted) !important; font-weight: 600; font-size: .92rem !important; white-space: nowrap; }
+body #sidebar td.menuitem a:hover { border-color: var(--amber); color: var(--text) !important; background: rgba(255, 255, 255, .03) !important; text-decoration: none; }
+body #sidebar td.menuitem:has(a[href*="module=main"]), body #sidebar td.menuitem:has(a[href*="module=news"]), body #sidebar td.menuitem:has(a[href*="module=pages"]),
+body #sidebar td.menuitem:has(a[href*="module=server&action=info"]), body #sidebar td.menuitem:has(a[href*="module=account&action=create"]), body #sidebar td.menuitem:has(a[href*="module=account&action=login"]) { display: none !important; }
+@media (max-width: 760px) { body #sidebar > tbody { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } body > table > tbody > tr > td[bgcolor="#8ebceb"] { padding: 0 14px; } }
+
+/* Rodapé limpo: só o idioma */
+#copyright, #info, tr:has(> #copyright), tr:has(> #info), tr:has(select[name="preferred_theme"]) { display: none !important; }
+body > table > tbody > tr:has(select[name="preferred_language"]) { display: block; width: min(100% - 32px, 1060px) !important; margin: 18px auto 28px; }
+body > table > tbody > tr:has(select[name="preferred_language"]) > td { display: none; }
+body > table > tbody > tr:has(select[name="preferred_language"]) > td[align="right"] { display: block; text-align: right; }
+td[align=right] select { min-height: 36px; padding: 0 10px !important; font-size: 14px !important; }
+#content { table-layout: fixed !important; }
+#content td:empty { display: none; }
