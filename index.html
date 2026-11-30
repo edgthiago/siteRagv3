@@ -33,7 +33,7 @@
     
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#181828">
+    <meta name="theme-color" content="#0a0f24">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="RagnaVerse">
@@ -47,11 +47,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <!-- Estilos -->
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/common.css">
-    <link rel="stylesheet" href="css/home.css">
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
-    
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+
     <!-- Structured Data -->
     <script type="application/ld+json">
     {
@@ -80,274 +78,174 @@
       ]
     }
     </script>
-    
-    <!-- Preload recursos críticos -->
-    <link rel="preload" href="assets/logo.png" as="image" type="image/png">
-    <link rel="preload" href="assets/hero-bg.webp" as="image" type="image/webp" fetchpriority="high">
-        <link rel="preload" href="js/main.js" as="script">
-    
-    <!-- Prefetch para páginas secundárias -->
-    <link rel="prefetch" href="cadastro.html">
-    <link rel="prefetch" href="login.html">
-    <link rel="prefetch" href="doacoes.html">
-    <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
-</head>
-<body class="home-body" aria-label="Página inicial do RagnaVerse">
-    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
 
-    <header class="navbar" role="banner">
-        <div class="container nav-flex">
-            <div style="position:relative;display:flex;flex-direction:column;align-items:center;">
-                <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo" width="300" height="66" loading="eager"></a>
-                <span class="status-header" aria-live="polite">Servidor Online</span>
-            </div>
-            <nav role="navigation" aria-label="Menu principal">
-                <ul>
-                    <li><a href="index.html" class="active" aria-current="page">Início</a></li>
-                    <li><a href="cadastro.html">Cadastro</a></li>
-                    <li><a href="login.html">Login</a></li>
-                    <li><a href="download.html">Download</a></li>
-                    <li><a href="noticias.html">Notícias</a></li>
-                    <li><a href="doacoes.html">Doações</a></li>
-                </ul>
+    <link rel="preload" href="assets/cta-midgard.webp" as="image" type="image/webp" fetchpriority="high">
+    <link rel="prefetch" href="download.html">
+    <link rel="prefetch" href="doacoes.html">
+</head>
+<body>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="164" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="index.html" aria-current="page">Início</a>
+                <a href="#ficha">Ficha do servidor</a>
+                <a href="#classes">Classes</a>
+                <a href="download.html">Download</a>
+                <a href="noticias.html">Notícias</a>
+                <a href="doacoes.html">Doações</a>
             </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="login.html" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="cadastro.html" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- HERO cinematográfico: camadas com parallax + partículas -->
-    <section class="hero-modern hero-home hero-art" aria-labelledby="hero-title">
-        <div class="hero-layer hero-sky" data-speed="0.1" aria-hidden="true"></div>
-        <div class="hero-layer hero-moon" data-speed="0.18" aria-hidden="true"></div>
-        <div class="hero-layer hero-mount back" data-speed="0.25" aria-hidden="true"></div>
-        <div class="hero-layer hero-mount" data-speed="0.4" aria-hidden="true"></div>
-        <canvas id="hero-particles" aria-hidden="true"></canvas>
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <span class="hero-eyebrow">Ragnarok Online • Brasil</span>
-            <h1 id="hero-title">O Novo RagnaVerse</h1>
-            <p>O servidor de Ragnarok mais inovador do Brasil.<br>Eventos diários, comunidade ativa e benefícios exclusivos!</p>
-            <div class="hero-buttons" role="group" aria-label="Ações principais">
-                <a href="cadastro.html" class="btn hero-btn cta-banner">Cadastre-se e Ganhe Bônus</a>
-                <a href="download.html" class="btn btn-outline">Baixar o Jogo</a>
-            </div>
-            <ul class="hero-chips" aria-label="Resumo do servidor">
-                <li>Renovação</li>
-                <li>EXP 1x</li>
-                <li>Drop 1x</li>
-                <li>Cliente 2022</li>
-            </ul>
-        </div>
-        <span class="scroll-hint" aria-hidden="true">⌄</span>
-    </section>
-
-    <!-- STATUS AO VIVO -->
-    <section class="live-strip" aria-label="Status do servidor"><h2 class="sr-only">Status do servidor</h2>
-        <div class="live-grid">
-            <div class="live-item"><div class="live-num"><span class="dot"></span><span id="server-status">Online</span></div><div class="live-lbl">Servidor</div></div>
-            <div class="live-item"><div class="live-num" id="players-online"><span>--</span></div><div class="live-lbl">Jogadores online</div></div>
-            <div class="live-item"><div class="live-num" id="total-accounts"><span>--</span></div><div class="live-lbl">Contas criadas</div></div>
-            <div class="live-item"><div class="live-num" id="countdown-timer">00:00:00</div><div class="live-lbl">Próximo PvP</div></div>
-        </div>
-    </section>
-
-    <main id="main-content">
-        <!-- FICHA DO SERVIDOR + PASSO A PASSO -->
-        <section class="sec start-sec" aria-labelledby="start-title">
-            <h2 id="start-title" class="sr-only">Como entrar no RagnaVerse</h2>
-            <div class="start-grid">
-                <div class="status-win reveal" role="region" aria-label="Ficha do servidor">
-                    <div class="status-bar"><span>Ficha do servidor</span><span class="status-live"><i class="dot"></i>Online 24h</span></div>
-                    <ul class="status-rows">
-                        <li><span>Modo</span><i></i><b>Renovação</b></li>
-                        <li><span>Experiência de base</span><i></i><b>1x</b></li>
-                        <li><span>Experiência de classe</span><i></i><b>1x</b></li>
-                        <li><span>Drop de itens</span><i></i><b>1x</b></li>
-                        <li><span>Cliente</span><i></i><b>2022-04-06</b></li>
-                        <li><span>Servidor</span><i></i><b>Brasil, 24 horas</b></li>
-                    </ul>
-                </div>
-                <ol class="steps">
-                    <li class="reveal">
-                        <span class="step-n" aria-hidden="true">1</span>
-                        <div><h3>Crie sua conta</h3><p>Leva um minuto. Escolha usuário e senha e já fica pronto para jogar.</p><a href="cadastro.html" class="btn hero-btn">Criar conta</a></div>
-                    </li>
-                    <li class="reveal">
-                        <span class="step-n" aria-hidden="true">2</span>
-                        <div><h3>Baixe o cliente</h3><p>Instale o cliente do RagnaVerse no seu computador.</p><a href="download.html" class="btn btn-outline">Baixar o jogo</a></div>
-                    </li>
-                    <li class="reveal">
-                        <span class="step-n" aria-hidden="true">3</span>
-                        <div><h3>Entre em Midgard</h3><p>Abra o jogo, faça login com a sua conta e escolha sua classe.</p></div>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <!-- SLIDER -->
-        <section class="slider-section sec reveal">
-            <div class="slider-container">
-                <div class="slider-slide active">
-                    <img src="assets/banner1.webp" width="2200" height="550" alt="Promoção de Lançamento">
-                    <div class="slider-caption glass"><h2>Promoção de Lançamento</h2><p>Ganhe itens exclusivos ao criar sua conta!</p></div>
-                </div>
-                <div class="slider-slide">
-                    <img src="assets/banner2.webp" loading="lazy" width="2200" height="550" alt="Evento PvP Semanal">
-                    <div class="slider-caption glass"><h2>Evento PvP Semanal</h2><p>Participe e concorra a prêmios incríveis.</p></div>
-                </div>
-                <div class="slider-slide">
-                    <img src="assets/banner3.webp" loading="lazy" width="2200" height="550" alt="Ranking e Prêmios">
-                    <div class="slider-caption glass"><h2>Ranking e Prêmios</h2><p>Os melhores jogadores ganham recompensas todo mês!</p></div>
-                </div>
-                <button class="slider-btn prev" aria-label="Anterior">&#10094;</button>
-                <button class="slider-btn next" aria-label="Próximo">&#10095;</button>
-            </div>
-        </section>
-
-        <!-- DIFERENCIAIS -->
-        <section class="sec">
-            <h2 class="sec-title reveal">Por que jogar no RagnaVerse?</h2>
-            <p class="sec-sub reveal">Tudo o que você procura em um servidor, em um só lugar.</p>
-            <div class="glow-grid">
-                <div class="glow-card reveal"><div class="glow-ico">⚔️</div><h3>Eventos Diários</h3><p>Participe de eventos únicos e ganhe prêmios exclusivos.</p></div>
-                <div class="glow-card reveal"><div class="glow-ico">🛡️</div><h3>Segurança Total</h3><p>Proteção avançada contra cheats e suporte 24h.</p></div>
-                <div class="glow-card reveal"><div class="glow-ico">👥</div><h3>Comunidade Ativa</h3><p>Discord, fórum e redes sociais para você interagir.</p></div>
-                <div class="glow-card reveal"><div class="glow-ico">🏆</div><h3>Prêmios Mensais</h3><p>Os melhores jogadores são reconhecidos e premiados.</p></div>
-            </div>
-        </section>
-
-        <!-- CLASSES -->
-        <section class="sec">
-            <h2 class="sec-title reveal">Escolha sua Classe</h2>
-            <p class="sec-sub reveal">Deslize para conhecer os caminhos de Midgard.</p>
-            <div class="classes-row reveal" role="region" aria-label="Classes do jogo, role para o lado" tabindex="0">
-                <div class="class-card" style="--c1:#b91c1c;--c2:#7f1d1d"><img class="class-art" src="assets/classe-cavaleiro.webp" alt="Cavaleiro" width="512" height="512" loading="lazy"><h3>Cavaleiro</h3><p>Linha de frente, vida alta e dano devastador.</p><small>Tank • Corpo a corpo</small></div>
-                <div class="class-card" style="--c1:#7c3aed;--c2:#4c1d95"><img class="class-art" src="assets/classe-mago.webp" alt="Mago" width="512" height="512" loading="lazy"><h3>Mago</h3><p>Magias em área capazes de limpar telas inteiras.</p><small>Dano mágico • Área</small></div>
-                <div class="class-card" style="--c1:#15803d;--c2:#14532d"><img class="class-art" src="assets/classe-cacador.webp" alt="Caçador" width="512" height="512" loading="lazy"><h3>Caçador</h3><p>Precisão à distância e armadilhas mortais.</p><small>À distância • Crítico</small></div>
-                <div class="class-card" style="--c1:#a16207;--c2:#713f12"><img class="class-art" src="assets/classe-sacerdote.webp" alt="Sacerdote" width="512" height="512" loading="lazy"><h3>Sacerdote</h3><p>Cura e suporte essenciais para a party e a WoE.</p><small>Suporte • Cura</small></div>
-                <div class="class-card" style="--c1:#0e7490;--c2:#164e63"><img class="class-art" src="assets/classe-assassino.webp" alt="Assassino" width="512" height="512" loading="lazy"><h3>Assassino</h3><p>Velocidade extrema e golpes críticos fulminantes.</p><small>Rápido • Crítico</small></div>
-                <div class="class-card" style="--c1:#be185d;--c2:#831843"><img class="class-art" src="assets/classe-ferreiro.webp" alt="Ferreiro" width="512" height="512" loading="lazy"><h3>Ferreiro</h3><p>Forje equipamentos e domine a economia do servidor.</p><small>Craft • Comércio</small></div>
-            </div>
-        </section>
-
-        <!-- GALERIA -->
-        <section class="sec">
-            <h2 class="sec-title reveal">Galeria RagnaVerse</h2>
-            <div class="gal-grid">
-                <a href="assets/galeria1.webp" class="galeria-item reveal" data-title="Evento PvP"><img src="assets/galeria1-thumb.webp" alt="Evento PvP" loading="lazy"></a>
-                <a href="assets/galeria2.webp" class="galeria-item reveal" data-title="WoE em Ação"><img src="assets/galeria2-thumb.webp" alt="WoE em Ação" loading="lazy"></a>
-                <a href="assets/galeria3.webp" class="galeria-item reveal" data-title="Comunidade reunida"><img src="assets/galeria3-thumb.webp" alt="Comunidade reunida" loading="lazy"></a>
-                <a href="https://www.youtube.com/embed/VIDEO_ID" class="galeria-item reveal" data-title="Trailer Oficial"><img src="assets/galeria4-thumb.webp" alt="Trailer Oficial" loading="lazy"><span class="play" aria-hidden="true">▶</span></a>
-            </div>
-            <p class="sec-sub" style="margin-top:18px">Envie sua screenshot para aparecer aqui!</p>
-        </section>
-
-        <!-- EVENTOS -->
-        <section class="sec">
-            <h2 class="sec-title reveal">Próximos Eventos</h2>
-            <div class="glow-grid">
-                <div class="ev-card reveal" style="--ev:#ec4899" data-dow="0" data-hour="20"><h3>WoE Especial</h3><p class="when"></p><span class="timer" data-date="">00:00:00</span><p class="desc">Premiação especial para o clã vencedor!</p></div>
-                <div class="ev-card reveal" style="--ev:#22d3ee" data-dow="6" data-hour="18"><h3>Evento PvP</h3><p class="when"></p><span class="timer" data-date="">00:00:00</span><p class="desc">Concorra a ROPs e visuais raros!</p></div>
-                <div class="ev-card reveal" style="--ev:#fbbf24" data-dow="3" data-hour="21"><h3>Caça ao MVP</h3><p class="when"></p><span class="timer" data-date="">00:00:00</span><p class="desc">Derrote MVPs e ganhe prêmios exclusivos!</p></div>
-            </div>
-            <p class="sec-sub" style="margin-top:18px">Calendário completo no <a href="#" class="discord-link" style="color:#22d3ee">Discord</a>!</p>
-        </section>
-
-        <!-- CONVITE FINAL -->
-        <section class="sec reveal" aria-labelledby="cta-title">
-            <div class="cta-final">
-                <div class="cta-copy">
-                    <h2 id="cta-title">Midgard espera por você</h2>
-                    <p>Crie sua conta, escolha uma classe e entre hoje no RagnaVerse.</p>
-                    <div class="cta-actions">
-                        <a href="cadastro.html" class="btn hero-btn">Criar conta grátis</a>
-                        <a href="download.html" class="btn btn-outline">Baixar o jogo</a>
+    <main id="conteudo">
+        <section class="hero" aria-labelledby="titulo">
+            <div class="wrap">
+                <div class="hero-copy">
+                    <h1 id="titulo">Ragnarok em Renovação, com eventos toda semana.</h1>
+                    <p class="hero-lead">Rates <strong>1x</strong>, cliente <strong>2022</strong> e comunidade em português. Crie sua conta grátis em um minuto e entre em Midgard.</p>
+                    <div class="hero-cta">
+                        <a href="cadastro.html" class="btn btn-primary">Criar conta grátis</a>
+                        <a href="download.html" class="btn btn-ghost">Baixar o cliente</a>
+                    </div>
+                    <div class="hero-live">
+                        <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span></span>
+                        <span class="pill"><b class="js-players">-</b> jogando agora</span>
+                        <span class="pill"><b class="js-accounts">-</b> contas criadas</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- DISCORD -->
-        <section class="sec reveal">
-            <div class="discord-box">
-                <div>
-                    <h3>Junte-se à comunidade</h3>
-                    <p style="color:#cbd5e1;margin-bottom:16px">Tire dúvidas, forme parties, acompanhe eventos e fale direto com a staff.</p>
-                    <a href="#" class="btn hero-btn discord-link">Entrar no Discord</a>
+        <section class="agenda" aria-labelledby="agenda-t">
+            <div class="wrap">
+                <div class="agenda-box">
+                    <div class="agenda-head"><h2 id="agenda-t">Próximos eventos</h2><span>Horário de Brasília</span></div>
+                    <ul class="agenda-list">
+                        <li data-dow="6" data-hour="18"><h3>Evento PvP</h3><p class="when"></p><p class="timer">--:--:--</p><p class="desc">Concorra a ROPs e visuais raros.</p></li>
+                        <li data-dow="0" data-hour="20"><h3>WoE especial</h3><p class="when"></p><p class="timer">--:--:--</p><p class="desc">Premiação para o clã vencedor.</p></li>
+                        <li data-dow="3" data-hour="21"><h3>Caça ao MVP</h3><p class="when"></p><p class="timer">--:--:--</p><p class="desc">Derrote MVPs e leve prêmios exclusivos.</p></li>
+                    </ul>
                 </div>
-                <iframe src="https://discord.com/widget?id=112233445566778899&theme=dark" title="Widget do Discord" loading="lazy" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
             </div>
         </section>
 
-        <!-- DOAÇÕES -->
-        <section class="sec reveal">
-            <div class="doa-wrap">
-                <h2 class="sec-title">Apoie o RagnaVerse</h2>
-                <p style="color:#e2e8f0">Sua doação mantém o servidor online e financia eventos.<br><strong>Receba benefícios VIP instantaneamente!</strong></p>
-                <div class="don-grid">
-                    <div class="don-card" style="--ev:#22d3ee"><img class="don-ico" src="assets/icon-pix.png" alt="" width="64" height="64" loading="lazy"><h3>PIX Instantâneo</h3><p>Chave: <b>ragna.verse@pix.com</b></p><button type="button" class="btn hero-btn" onclick="navigator.clipboard.writeText('ragna.verse@pix.com')">Copiar PIX</button></div>
-                    <div class="don-card" style="--ev:#ec4899"><img class="don-ico" src="assets/icon-card.png" alt="" width="64" height="64" loading="lazy"><h3>PagSeguro</h3><a href="doacoes.html" class="btn btn-outline">Doar com PagSeguro</a></div>
-                    <div class="don-card" style="--ev:#22d3ee"><img class="don-ico" src="assets/icon-globe.png" alt="" width="64" height="64" loading="lazy"><h3>PayPal</h3><a href="doacoes.html" class="btn btn-outline">Doar com PayPal</a></div>
+        <section class="section" id="ficha" aria-labelledby="ficha-t">
+            <div class="wrap">
+                <div class="section-head"><h2 id="ficha-t">Tudo o que você precisa saber, em um lugar</h2><p>Os números do servidor e o caminho mais curto para começar a jogar.</p></div>
+                <div class="start">
+                    <dl class="spec">
+                        <div><dt>Modo</dt><dd class="hl">Renovação</dd></div>
+                        <div><dt>Experiência de base</dt><dd class="hl">1x</dd></div>
+                        <div><dt>Experiência de classe</dt><dd class="hl">1x</dd></div>
+                        <div><dt>Drop de itens</dt><dd class="hl">1x</dd></div>
+                        <div><dt>Cliente</dt><dd>2022-04-06</dd></div>
+                        <div><dt>Servidor</dt><dd>Brasil, no ar 24 horas</dd></div>
+                    </dl>
+                    <ol class="steps">
+                        <li><div><h3>Crie sua conta</h3><p>Escolha usuário e senha. Leva um minuto.</p><a href="cadastro.html" class="btn btn-primary btn-sm">Criar conta</a></div></li>
+                        <li><div><h3>Baixe o cliente</h3><p>Instale o cliente do RagnaVerse no seu computador.</p><a href="download.html" class="btn btn-ghost btn-sm">Baixar o cliente</a></div></li>
+                        <li><div><h3>Entre em Midgard</h3><p>Abra o jogo, faça login e escolha sua classe.</p></div></li>
+                    </ol>
                 </div>
-                <ul>
-                    <li>VIP imediato: +30% EXP, +10% Drop, áreas exclusivas</li>
-                    <li>Tag de Apoiador no Discord e no jogo</li>
-                    <li>Sorteios mensais de ROPs e itens raros</li>
-                </ul>
-                <p style="color:#fffbe7;margin-top:18px">Dúvidas? Fale com a staff no <a href="#" class="discord-link" style="color:#22d3ee">Discord</a> ou em <b>suporte@ragnaverse.com</b>.</p>
+            </div>
+        </section>
+
+        <section class="section" id="classes" aria-labelledby="classes-t">
+            <div class="wrap">
+                <div class="section-head"><h2 id="classes-t">Escolha sua classe</h2><p>Deslize para o lado para ver todas.</p></div>
+                <div class="classes" role="region" aria-label="Classes do jogo, role para o lado" tabindex="0">
+                    <article class="class-card"><img src="assets/classe-cavaleiro.webp" alt="" width="512" height="512" loading="lazy"><div><h3>Cavaleiro</h3><p>Linha de frente, vida alta e dano devastador.</p></div></article>
+                    <article class="class-card"><img src="assets/classe-mago.webp" alt="" width="512" height="512" loading="lazy"><div><h3>Mago</h3><p>Magias em área capazes de limpar telas inteiras.</p></div></article>
+                    <article class="class-card"><img src="assets/classe-cacador.webp" alt="" width="512" height="512" loading="lazy"><div><h3>Caçador</h3><p>Precisão à distância e armadilhas mortais.</p></div></article>
+                    <article class="class-card"><img src="assets/classe-sacerdote.webp" alt="" width="512" height="512" loading="lazy"><div><h3>Sacerdote</h3><p>Cura e suporte essenciais para a party e a WoE.</p></div></article>
+                    <article class="class-card"><img src="assets/classe-assassino.webp" alt="" width="512" height="512" loading="lazy"><div><h3>Assassino</h3><p>Velocidade extrema e críticos fulminantes.</p></div></article>
+                    <article class="class-card"><img src="assets/classe-ferreiro.webp" alt="" width="512" height="512" loading="lazy"><div><h3>Ferreiro</h3><p>Forja, economia forte e dano com machado.</p></div></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="galeria-t">
+            <div class="wrap">
+                <div class="section-head"><h2 id="galeria-t">Galeria</h2><p>Momentos do servidor. Envie sua screenshot no Discord para aparecer aqui.</p></div>
+                <div class="gallery">
+                    <a href="assets/galeria1.webp" target="_blank" rel="noopener"><img src="assets/galeria1-thumb.webp" alt="Evento PvP" width="400" height="250" loading="lazy"><span>Evento PvP</span></a>
+                    <a href="assets/galeria2.webp" target="_blank" rel="noopener"><img src="assets/galeria2-thumb.webp" alt="WoE em ação" width="400" height="250" loading="lazy"><span>WoE em ação</span></a>
+                    <a href="assets/galeria3.webp" target="_blank" rel="noopener"><img src="assets/galeria3-thumb.webp" alt="Comunidade reunida" width="400" height="250" loading="lazy"><span>Comunidade reunida</span></a>
+                    <a href="assets/galeria4-thumb.webp" target="_blank" rel="noopener"><img src="assets/galeria4-thumb.webp" alt="Aventura em Midgard" width="400" height="250" loading="lazy"><span>Aventura em Midgard</span></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="apoie" aria-labelledby="apoie-t">
+            <div class="wrap">
+                <div class="support">
+                    <div>
+                        <h2 id="apoie-t">Apoie o RagnaVerse</h2>
+                        <p class="support-lead">Sua doação mantém o servidor no ar e financia os eventos. Os benefícios VIP chegam na hora.</p>
+                        <ul class="perks">
+                            <li>VIP imediato: +30% de EXP, +10% de drop e áreas exclusivas</li>
+                            <li>Tag de apoiador no Discord e no jogo</li>
+                            <li>Sorteios mensais de ROPs e itens raros</li>
+                        </ul>
+                    </div>
+                    <div class="pay">
+                        <div class="pay-card"><img src="assets/icon-pix.png" alt="" width="52" height="40" loading="lazy"><div><h3>PIX instantâneo</h3><p>Chave: ragna.verse@pix.com</p></div><button type="button" id="copy-pix" class="btn btn-primary btn-sm">Copiar chave</button></div>
+                        <div class="pay-card"><img src="assets/icon-card.png" alt="" width="52" height="40" loading="lazy"><div><h3>Cartão</h3><p>Pelo PagSeguro</p></div><a href="doacoes.html" class="btn btn-ghost btn-sm">Doar</a></div>
+                        <div class="pay-card"><img src="assets/icon-globe.png" alt="" width="52" height="40" loading="lazy"><div><h3>PayPal</h3><p>Para doações de fora do Brasil</p></div><a href="doacoes.html" class="btn btn-ghost btn-sm">Doar</a></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="discord-t">
+            <div class="wrap">
+                <div class="join">
+                    <div><h2 id="discord-t">Junte-se à comunidade</h2><p>Tire dúvidas, forme parties, acompanhe os eventos e fale direto com a equipe.</p></div>
+                    <a href="#" class="btn btn-primary js-discord">Entrar no Discord</a>
+                </div>
             </div>
         </section>
     </main>
 
-    <footer class="footer-expandido novo-footer">
-        <div class="footer-main container fade-in">
-            <div class="footer-col">
-                <img src="assets/logo.png" alt="Logo do RagnaVerse, Ragnarok Online, rodapé, PNG" class="footer-logo" width="180" height="39" loading="lazy">
-                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
-                <div class="footer-status">
-                    Servidor Online
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <img src="assets/logo.png" alt="RagnaVerse" width="156" height="34" loading="lazy">
+                    <p>Servidor brasileiro de Ragnarok Online em Renovação, feito para jogar todo dia.</p>
+                </div>
+                <div>
+                    <h3>Navegue</h3>
+                    <ul>
+                        <li><a href="cadastro.html">Criar conta</a></li>
+                        <li><a href="download.html">Download</a></li>
+                        <li><a href="noticias.html">Notícias</a></li>
+                        <li><a href="doacoes.html">Doações</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Contato</h3>
+                    <ul>
+                        <li><a href="#" class="js-discord">Discord</a></li>
+                        <li><a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a></li>
+                    </ul>
                 </div>
             </div>
-            <div class="footer-col">
-                <h4>Links Rápidos</h4>
-                <ul class="footer-quicklinks">
-                    <li><a href="cadastro.html"><span class="flink-ico">📝</span> Cadastro</a></li>
-                    <li><a href="download.html"><span class="flink-ico">⬇️</span> Download</a></li>
-                    <!-- <li><a href="ranking.html"><span class="flink-ico">🏆</span> Ranking</a></li> -->
-                    <li><a href="doacoes.html"><span class="flink-ico">💎</span> Doações</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Redes Sociais</h4>
-                <ul class="footer-social">
-                    <li><a href="#">💬 Discord</a></li>
-                    <li><a href="#">📷 Instagram</a></li>
-                    <li><a href="#">📘 Facebook</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-copy">
-            <div class="selo-seguranca" title="Site seguro, conexão protegida">
-                <span class="ico">🔒</span> Site 100% seguro &nbsp;|&nbsp; SSL Ativo
-            </div>
-            <div style="margin:10px 0 0 0;">
-                <a href="#" class="politica-privacidade" style="color:#ffd700;text-decoration:underline;font-size:0.98em;">Política de Privacidade</a> &nbsp;|&nbsp;
-                <a href="#" class="termos-uso" style="color:#ffd700;text-decoration:underline;font-size:0.98em;">Termos de Uso</a>
-            </div>
-            <p style="margin-top:10px;">&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
+            <p class="copy">© 2026 RagnaVerse. Todos os direitos reservados.</p>
         </div>
     </footer>
-    
-    <!-- Scripts principais -->
-    <script defer src="js/common.js"></script>
-    <script defer src="js/main.js"></script>
-    <script defer src="js/home.js"></script>
-    <script defer src="js/analytics.js"></script>
-    
-    <!-- Service Worker simples -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js').catch(() => {});
-        }
-    </script>
+
+    <script src="js/v2.js" defer></script>
 </body>
 </html>
