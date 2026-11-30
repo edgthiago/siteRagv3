@@ -307,3 +307,14 @@ body #loginbox .loginbox-admin-menu a:hover { border-color: var(--amber); color:
 #content .pages a:hover { border-color: var(--amber); color: var(--amber) !important; }
 #content .pages .current-page { background: var(--amber) !important; border-color: var(--amber); color: var(--amber-ink) !important; font-weight: 700; }
 #content .pages .page-prev, #content .pages .page-next { color: var(--amber) !important; }
+
+/* Tabelas ocupam a largura do cartão e rolam só quando precisam */
+.horizontal-table { display: block; max-width: 100%; overflow-x: auto; }
+.horizontal-table > tbody { display: table; width: 100%; }
+/* Scripts de itens */
+#content .script-line { display: flex; gap: 10px; margin: 2px 0 !important; background: none !important; padding: 0 !important; border: 0 !important; font-family: ui-monospace, Consolas, monospace; font-size: .88rem; }
+#content .script-line-num { background: none !important; color: var(--muted) !important; min-width: 1.4em; text-align: right; padding: 0 !important; border: 0 !important; }
+#content .script-line-code { background: none !important; color: var(--text) !important; padding: 0 !important; border: 0 !important; }
+#content .toggler, #content .toggler a { font-style: normal !important; }
+#content .toggler a { font-weight: 700; }
+#content .item-image, #content img[src*="/items/images/"] { background: transparent; border-radius: 8px; }

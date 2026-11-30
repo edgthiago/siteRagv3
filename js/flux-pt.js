@@ -1,8 +1,21 @@
-/* RagnaVerse — completa a tradução em português do painel FluxCP (só age se o painel já estiver em português) */
+/* RagnaVerse — acabamento do painel FluxCP: redireciona páginas-modelo para o site e completa a tradução em português */
 (function () {
   'use strict';
+  var q = location.search, SITE_REDIRECTS = [
+    [/module=service&action=tos/, '/termos.html'],
+    [/module=pages&action=content&path=rules/, '/termos.html'],
+    [/module=pages&action=content&path=downloads/, '/download.html'],
+    [/^\?module=news\/?$|^\?module=news&(?!action)/, '/noticias.html']
+  ];
+  for (var i = 0; i < SITE_REDIRECTS.length; i++) {
+    if (SITE_REDIRECTS[i][0].test(q)) { location.replace(SITE_REDIRECTS[i][1]); return; }
+  }
+  // Links para os Termos de Serviço do painel levam aos Termos do site
+  document.querySelectorAll('a[href*="module=service&action=tos"]').forEach(function (a) { a.href = '/termos.html'; a.target = '_blank'; a.rel = 'noopener'; });
+
   var side = document.getElementById('sidebar');
   if (!side || !/Registrar|Novidades|Informações do servidor/.test(side.textContent)) return;
+
   var MAP = {
     'Main Menu': 'Menu principal', 'Account': 'Conta', 'Information': 'Informações', 'Database': 'Banco de dados',
     'Home': 'Início', 'Rules': 'Regras', 'Item Database': 'Banco de itens', 'Mob Database': 'Banco de monstros',
@@ -11,18 +24,63 @@
     'Welcome to RagnaVerse!': 'Bem-vindo ao RagnaVerse!', 'Character Ranking': 'Ranking de personagens',
     'Characters': 'Personagens', 'Deaths': 'Mortes', 'Alchemists': 'Alquimistas', 'Blacksmiths': 'Ferreiros',
     'Homunculus': 'Homúnculos', 'Register': 'Registrar', 'Reset Password': 'Redefinir senha',
-    'Resend E-mail Confirmation': 'Reenviar confirmação por e-mail', 'Confirm E-mail Address': 'Confirmar e-mail', 'Log In': 'Entrar', 'Guilds': 'Guildas', 'Go back': 'Voltar', 'There are no characters.': 'Ainda não há personagens.'
+    'Resend E-mail Confirmation': 'Reenviar confirmação por e-mail', 'Confirm E-mail Address': 'Confirmar e-mail', 'Log In': 'Entrar',
+    'Guilds': 'Guildas', 'Go back': 'Voltar', 'There are no characters.': 'Ainda não há personagens.',
+    // Banco de itens
+    'List Items': 'Listar itens', 'Viewing Item': 'Item', 'Items': 'Itens', 'Item ID': 'ID do item', 'Item ID:': 'ID do item:',
+    'For Sale': 'À venda', 'For Sale:': 'À venda:', 'Identifier': 'Identificador', 'Credit Price': 'Preço em créditos',
+    'Name': 'Nome', 'Name:': 'Nome:', 'Type': 'Tipo', 'Type:': 'Tipo:', 'SubType': 'Subtipo',
+    'NPC Buy': 'Compra (NPC)', 'NPC Buy:': 'Compra (NPC):', 'NPC Sell': 'Venda (NPC)', 'NPC Sell:': 'Venda (NPC):',
+    'Weight': 'Peso', 'Weight:': 'Peso:', 'Weapon Level': 'Nível da arma', 'Range': 'Alcance', 'Range:': 'Alcance:',
+    'Defense': 'Defesa', 'Defense:': 'Defesa:', 'Slots:': 'Slots:', 'Refineable': 'Refinável', 'Refineable:': 'Refinável:',
+    'Attack': 'Ataque', 'Attack:': 'Ataque:', 'Min Equip Level': 'Nível mínimo', 'Max Equip Level': 'Nível máximo',
+    'Equip Locations': 'Local de equipar', 'Equip Locations:': 'Local de equipar:', 'Equip Upper': 'Classe superior',
+    'Equippable Jobs': 'Classes que equipam', 'Equip Gender': 'Gênero', 'Trade restriction': 'Restrição de troca',
+    'Item Use Script': 'Script de uso', 'Equip Script': 'Script ao equipar', 'Unequip Script': 'Script ao desequipar',
+    'Custom': 'Personalizado', 'Custom:': 'Personalizado:',
+    'is equal to': 'é igual a', 'is greater than': 'é maior que', 'is less than': 'é menor que',
+    // Banco de monstros
+    'Monsters': 'Monstros', 'Viewing Monster': 'Monstro', 'Monster ID': 'ID do monstro', 'Monster ID:': 'ID do monstro:',
+    'kRO Name': 'Nome (kRO)', 'iRO Name': 'Nome (iRO)', 'Level': 'Nível', 'Size': 'Tamanho', 'Size:': 'Tamanho:',
+    'Race': 'Raça', 'Race:': 'Raça:', 'Element': 'Elemento', 'Element:': 'Elemento:', 'Base EXP': 'EXP de base', 'Job EXP': 'EXP de classe',
+    'Speed': 'Velocidade', 'Experience': 'Experiência', 'Job Experience': 'EXP de classe', 'MVP Experience': 'EXP de MVP',
+    'Magic Defense': 'Defesa mágica', 'Attack Delay': 'Atraso de ataque', 'Attack Range': 'Alcance de ataque',
+    'Attack Motion': 'Movimento de ataque', 'Spell Range': 'Alcance de magia', 'Delay Motion': 'Atraso de movimento',
+    'Vision Range': 'Alcance de visão', 'Monster Mode': 'Modo do monstro', 'Monster Stats': 'Atributos',
+    'Item Name': 'Item', 'Drop Chance': 'Chance de drop', 'Can be stealed': 'Pode ser roubado',
+    // Busca, paginação e outras telas
+    'Search...': 'Pesquisar...', 'Search': 'Pesquisar', 'Reset': 'Limpar', 'Page Jump:': 'Ir para a página:',
+    'Next': 'Próxima', 'Previous': 'Anterior', 'Filter': 'Filtrar', 'Filter by monster:': 'Filtrar por monstro:',
+    'Guild Ranking': 'Ranking de guildas', 'Zeny Ranking': 'Ranking de zeny', 'MVP Ranking': 'Ranking de MVPs',
+    "Who's Online?": 'Quem está online?', 'Character Name:': 'Nome do personagem:', 'Job Class:': 'Classe:', 'Guild:': 'Guilda:',
+    'Latest News': 'Últimas notícias', 'Announcements': 'Avisos'
   };
+  var NOUNS = { 'Characters': 'personagens', 'Guilds': 'guildas', 'Alchemists': 'alquimistas', 'Blacksmiths': 'ferreiros' };
+  function tr(key, raw) {
+    var m;
+    if (MAP[key]) return raw.replace(key, MAP[key]);
+    if ((m = key.match(/^(.+?)\s*([\u25B2\u25BC])$/)) && MAP[m[1]]) return raw.replace(key, MAP[m[1]] + ' ' + m[2]);
+    if (/^Server Status for /.test(key)) return raw.replace(key, 'Status do servidor');
+    if ((m = key.match(/^Top (\d+) (.+?) on .*$/))) return raw.replace(key, 'Top ' + m[1] + ' ' + (NOUNS[m[2]] || m[2].toLowerCase()));
+    if ((m = key.match(/^(.+) Item Drops$/))) return raw.replace(key, 'Drops de ' + m[1]);
+    if (/^Showing players on-line/.test(key)) return raw.replace(key, 'Jogadores conectados agora.');
+    if (/^No characters found on /.test(key)) return raw.replace(key, 'Nenhum personagem online no momento.');
+    if (/No news articles have been found/.test(key)) {
+      return raw.replace(key, /module=news/.test(location.search)
+        ? 'Ainda não há novidades por aqui. Veja as notícias do servidor no topo do site.'
+        : 'Aqui você cria sua conta, vê seus personagens e acompanha o status do servidor.');
+    }
+    return null;
+  }
   function walk(root) {
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
     while ((n = w.nextNode())) list.push(n);
     list.forEach(function (t) {
       var raw = t.nodeValue, key = raw.trim();
-      if (MAP[key]) t.nodeValue = raw.replace(key, MAP[key]);
-      else if (/^Server Status for /.test(key)) t.nodeValue = raw.replace(key, 'Status do servidor');
-      else if (/^Top \d+ Characters on /.test(key)) t.nodeValue = raw.replace(key, key.replace(/^Top (\d+) Characters on .*/, 'Top $1 personagens'));
-      else if (/No news articles have been found/.test(key)) t.nodeValue = raw.replace(key, 'Aqui você cria sua conta, vê seus personagens e acompanha o status do servidor.');
+      if (!key) return;
+      var out = tr(key, raw); if (out !== null) t.nodeValue = out;
     });
+    root.querySelectorAll && root.querySelectorAll('input[type=submit],input[type=button]').forEach(function (b) { if (MAP[b.value]) b.value = MAP[b.value]; });
   }
   walk(side);
   // Regras de senha: cinco linhas viram uma
@@ -38,7 +96,7 @@
     if (/number|número/i.test(all)) parts.push('número');
     if (nums.length >= 2) {
       var txt = 'de ' + nums[0] + ' a ' + nums[1] + ' caracteres, com letra ' + parts.slice(0, 2).join(' e ') + (parts[2] ? ' e ' + parts[2] : '') + (/username|usuário/i.test(all) ? ', sem o nome de usuário.' : '.');
-      var np = document.createElement('p'); var st = document.createElement('strong');
+      var np = document.createElement('p'), st = document.createElement('strong');
       st.textContent = 'Senha:'; np.appendChild(st); np.appendChild(document.createTextNode(' ' + txt));
       notes[0].parentNode.insertBefore(np, notes[0]);
       notes.forEach(function (p) { p.remove(); });
