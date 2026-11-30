@@ -39,7 +39,7 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
-if ! command -v docker-compose &> /dev/null; then
+if ! docker compose version &> /dev/null; then
     log_error "Docker Compose não está instalado!"
     exit 1
 fi
@@ -87,9 +87,9 @@ fi
 log_info "Construindo containers..."
 
 # Build e deploy
-docker-compose down --remove-orphans
-docker-compose build --no-cache
-docker-compose up -d
+docker compose down --remove-orphans
+docker compose build --no-cache
+docker compose up -d
 
 log_info "Aguardando serviços ficarem online..."
 
@@ -97,11 +97,11 @@ log_info "Aguardando serviços ficarem online..."
 sleep 30
 
 # Verificar se serviços estão rodando
-if docker-compose ps | grep -q "Up"; then
+if docker compose ps | grep -q "Up"; then
     log_success "Containers iniciados com sucesso!"
 else
     log_error "Erro ao iniciar containers"
-    docker-compose logs
+    docker compose logs
     exit 1
 fi
 
@@ -128,7 +128,7 @@ docker image prune -f
 log_success "🎉 Deploy concluído com sucesso!"
 echo "================================================"
 echo "📊 Status dos serviços:"
-docker-compose ps
+docker compose ps
 
 echo ""
 echo "🌐 URLs de acesso:"
@@ -138,9 +138,9 @@ echo "   Nginx: http://localhost:8080"
 
 echo ""
 echo "🔧 Comandos úteis:"
-echo "   Ver logs: docker-compose logs -f"
-echo "   Parar: docker-compose down"
-echo "   Rebuild: docker-compose build --no-cache"
+echo "   Ver logs: docker compose logs -f"
+echo "   Parar: docker compose down"
+echo "   Rebuild: docker compose build --no-cache"
 
 echo ""
 echo "📝 Próximos passos:"

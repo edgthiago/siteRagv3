@@ -1,0 +1,11 @@
+# RagnaVerse - compose enxuto para VPS (site estático + PHP/API).
+# Sem MySQL/Redis expostos. Uso: docker compose -f docker-compose.vps.yml up -d
+services:
+  web:
+    image: php:8.2-apache
+    container_name: ragnaverse-web
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html:ro
+    restart: unless-stopped
