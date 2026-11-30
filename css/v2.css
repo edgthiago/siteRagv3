@@ -135,6 +135,9 @@ p { margin: 0; }
 
 /* Discord */
 .join { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(24px, 4vw, 40px); border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(110deg, var(--panel-2), var(--panel)); }
+.join { flex-wrap: nowrap; }
+.join-mascot { flex: none; width: 120px; height: auto; margin: -34px 0 -34px; filter: drop-shadow(0 12px 22px rgba(139, 124, 255, .35)); }
+.join-copy { flex: 1 1 auto; }
 .join h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; }
 .join p { margin-top: 8px; color: var(--muted); max-width: 52ch; }
 
@@ -174,6 +177,9 @@ p { margin: 0; }
   .section { padding-top: 68px; }
   .topbar .wrap { gap: 12px; }
   .topbar-end .btn-ghost { display: none; }
+  .join { flex-wrap: wrap; }
+  .join-mascot { width: 96px; margin: -44px 0 0; }
+  .join .btn { width: 100%; }
   .pay-card { grid-template-columns: 44px 1fr; }
   .pay-card .btn { grid-column: 1 / -1; }
   .footer-grid { grid-template-columns: 1fr; }
