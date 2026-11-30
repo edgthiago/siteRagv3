@@ -72,7 +72,7 @@ p { margin: 0; }
 .hero-live .pill { background: rgba(10, 15, 36, .55); backdrop-filter: blur(6px); }
 
 /* ---------- Agenda (sobrepõe o hero) ---------- */
-.agenda { position: relative; z-index: 2; margin-top: -96px; }
+.agenda { position: relative; z-index: 2; margin-top: 48px; padding-bottom: 8px; }
 .agenda-box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .5); overflow: hidden; }
 .agenda-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
 .agenda-head h2 { font-size: 1.2rem; }
@@ -309,3 +309,4 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
 .toc a:hover { color: var(--text); border-color: var(--amber); }
 .search-empty { color: var(--muted); }
 [hidden] { display: none !important; }
+.spec dt small { display: block; margin-top: 2px; font-size: .85rem; line-height: 1.4; color: var(--muted); opacity: .85; max-width: 34ch; }
