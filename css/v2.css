@@ -287,10 +287,13 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
   background:
     linear-gradient(90deg, var(--bg) 4%, rgba(10, 15, 36, .88) 34%, rgba(10, 15, 36, .2) 70%, rgba(10, 15, 36, .35) 100%),
     linear-gradient(0deg, var(--bg) 0%, rgba(10, 15, 36, 0) 32%),
-    var(--art) 74% 40% / cover no-repeat, var(--bg); }
+    var(--art) var(--art-pos, 74% 40%) / cover no-repeat, var(--bg); }
 .page-head-art .wrap { padding-bottom: 76px; }
 .page-head-art h1, .page-head-art p { text-shadow: 0 2px 18px rgba(10, 15, 36, .8); }
 .art-download { --art: url('../assets/banner-download.webp'); }
+.art-doacoes { --art: url('../assets/banner-doacoes.webp'); --art-pos: 74% 45%; }
+.art-noticias { --art: url('../assets/banner-noticias.webp'); --art-pos: 74% 50%; }
+.art-wiki { --art: url('../assets/banner-wiki.webp'); --art-pos: 74% 35%; }
 @media (max-width: 760px) {
   .page-head-art { padding-top: 220px;
     background:
