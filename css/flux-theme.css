@@ -28,7 +28,8 @@ td[bgcolor="#8ebceb"] a:hover { text-decoration: none; }
 /* ----- Conteúdo ----- */
 td[bgcolor="#f5f5f5"] { background: var(--panel) !important; }
 #content { border-collapse: separate; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-#content img { display: none !important; }
+#content img[src*="/themes/"][src*="/img/"] { display: none !important; }
+#content td img, #content a img { vertical-align: middle; }
 #content > tbody > tr:first-child, #content > tbody > tr:last-child { display: none; }
 #content > tbody > tr > td[bgcolor="#f5f5f5"]:nth-child(2) { padding: 22px 24px !important; }
 .message, .notice, .error, p.message, p.notice {
@@ -298,3 +299,11 @@ body #loginbox .loginbox-admin-menu a:hover { border-color: var(--amber); color:
   #content form.search-form label { margin-right: 0; flex: 0 0 auto; }
   body #loginbox { padding: 12px 14px 14px; }
 }
+
+/* Texto de total de registros e paginação */
+#content .info-text, #content p.info-text, #content .info-text-total, #content .info-text-results { background: none !important; color: var(--muted) !important; padding: 0 !important; margin: 14px 0 !important; border: 0 !important; font-size: .92rem !important; text-align: left; }
+#content .pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 20px !important; padding-top: 16px !important; border-top: 1px solid var(--line) !important; font-size: 0 !important; color: transparent !important; }
+#content .pages a, #content .pages .page-num { font-size: .9rem !important; min-width: 36px; padding: 6px 12px !important; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--text) !important; text-align: center; text-decoration: none; }
+#content .pages a:hover { border-color: var(--amber); color: var(--amber) !important; }
+#content .pages .current-page { background: var(--amber) !important; border-color: var(--amber); color: var(--amber-ink) !important; font-weight: 700; }
+#content .pages .page-prev, #content .pages .page-next { color: var(--amber) !important; }
