@@ -21,6 +21,7 @@ run() { echo; echo "=== $1"; bash "$S/$1"; }
 run fix-fluxcp-slash.sh      # /fluxcp sem barra
 run install-flux-theme.sh    # visual do painel
 run fix-rathena-sql.sh       # web.sql e dados da roleta
+run install-systems.sh      # comandos do jogador e VIP (reinicia o map-server so se algo mudou)
 run fix-db-tables.sh         # tabelas auxiliares de itens/monstros (vazias) para o painel nao dar erro
 run install-backup.sh        # backup diario + teste de restauracao
 

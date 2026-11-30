@@ -42,7 +42,8 @@ p { margin: 0; }
 /* ---------- Cabeçalho ---------- */
 .topbar { position: sticky; top: 0; z-index: 50; background: rgba(10, 15, 36, .86); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .topbar .wrap { display: flex; align-items: center; gap: 20px; height: 68px; }
-.brand img { height: 36px; width: auto; }
+.brand { flex: none; }
+.brand img { height: 36px; width: auto; max-width: none; }
 .nav { display: flex; gap: 4px; margin-left: 8px; }
 .nav a { white-space: nowrap; padding: 8px 12px; border-radius: 10px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: .98rem; }
 .nav a:hover, .nav a[aria-current] { color: var(--text); background: rgba(255, 255, 255, .06); }
@@ -153,7 +154,7 @@ p { margin: 0; }
 .copy { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
 
 /* ---------- Responsivo ---------- */
-@media (max-width: 1240px) { .topbar .pill { display: none; } }
+@media (max-width: 1360px) { .topbar .pill { display: none; } }
 @media (max-width: 1000px) {
   .nav { display: none; }
   .menu-btn { display: inline-grid; place-items: center; }
@@ -246,3 +247,17 @@ p { margin: 0; }
   .hero-card { grid-template-columns: 1fr; padding: 24px; }
   .hero-card .btn { width: 100%; }
 }
+
+/* ---------- Wiki ---------- */
+code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; color: var(--amber); white-space: nowrap; }
+.card-link { display: block; text-decoration: none; transition: transform .2s, border-color .2s; }
+.card-link:hover { transform: translateY(-3px); border-color: rgba(255, 178, 36, .55); }
+.card-link h3 { color: var(--text); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.cmd-table { width: 100%; border-collapse: collapse; min-width: 620px; }
+.cmd-table th { text-align: left; padding: 14px 18px; background: var(--panel-2); font-family: var(--font-display); font-size: 1rem; }
+.cmd-table td { padding: 13px 18px; border-top: 1px solid var(--line); vertical-align: top; color: #c5cfef; }
+.cmd-table td:first-child { white-space: nowrap; }
+.cmd-table .alias { display: block; margin-top: 4px; color: var(--muted); font-size: .85rem; }
+.cmd-table tr:hover td { background: rgba(255, 178, 36, .04); }
+.page-body > * { min-width: 0; }
