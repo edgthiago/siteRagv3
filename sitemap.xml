@@ -8,4 +8,6 @@
   <url><loc>https://ragnaverse.tech/wiki.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://ragnaverse.tech/wiki-comandos.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://ragnaverse.tech/wiki-vip.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ragnaverse.tech/privacidade.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://ragnaverse.tech/termos.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
