@@ -1,170 +1,126 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro - RagnaVerse | Crie sua Conta</title>
-    <meta name="description" content="Cadastre-se no RagnaVerse e ganhe kit iniciante, 10.000 zeny e equipamentos. Processo rápido e seguro.">
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Criar conta | RagnaVerse</title>
+    <meta name="description" content="Crie sua conta grátis no RagnaVerse, servidor brasileiro de Ragnarok Online em Renovação.">
+    <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://ragnaverse.tech/cadastro.html">
-    <meta name="theme-color" content="#181828">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="RagnaVerse">
-    <meta property="og:locale" content="pt_BR">
-    <meta property="og:title" content="Cadastro - RagnaVerse | Crie sua Conta">
-    <meta property="og:description" content="Cadastre-se no RagnaVerse e ganhe kit iniciante, 10.000 zeny e equipamentos. Processo rápido e seguro.">
-    <meta property="og:url" content="https://ragnaverse.tech/cadastro.html">
+    <meta property="og:title" content="Criar conta | RagnaVerse">
+    <meta property="og:description" content="Crie sua conta grátis no RagnaVerse, servidor brasileiro de Ragnarok Online em Renovação.">
     <meta property="og:image" content="https://ragnaverse.tech/assets/og-banner.jpg">
+    <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/common.css">
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
 </head>
 <body>
-    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
-    <!-- Header com glass effect -->
-    <header class="navbar glass">
-        <div class="container nav-flex">
-            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo" width="204" height="39"></a>
-            <nav aria-label="Menu principal">
-                <ul>
-                    <li><a href="index.html">Início</a></li>
-                    <li><a href="cadastro.html" class="active" aria-current="page">Cadastro</a></li>
-                    <li><a href="login.html">Login</a></li>
-                    <li><a href="download.html">Download</a></li>
-                    <li><a href="noticias.html">Notícias</a></li>
-                    <li><a href="doacoes.html">Doações</a></li>
-                </ul>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="index.html#ficha">Ficha do servidor</a>
+                <a href="index.html#classes">Classes</a>
+                <a href="wiki.html">Wiki</a>
+                <a href="download.html">Download</a>
+                <a href="noticias.html">Notícias</a>
+                <a href="doacoes.html">Doações</a>
             </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="cadastro.html" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- Hero Section para Cadastro -->
-    <section class="form-hero">
-        <div class="hero-overlay"></div>
-        <div class="container">
-            <div class="form-hero-content">
-                <h1><span aria-hidden="true">🎮</span> Crie sua Conta no RagnaVerse</h1>
-                <p>Junte-se à maior comunidade de Ragnarok do Brasil e ganhe <strong>bônus exclusivos</strong> ao se cadastrar!</p>
-                <div class="bonus-preview">
-                    <div class="bonus-item">
-                        <span class="bonus-icon">🎁</span>
-                        <span>Kit Iniciante</span>
-                    </div>
-                    <div class="bonus-item">
-                        <span class="bonus-icon">💰</span>
-                        <span>10.000 Zeny</span>
-                    </div>
-                    <div class="bonus-item">
-                        <span class="bonus-icon">⚔️</span>
-                        <span>Equipamentos</span>
-                    </div>
+    <main id="conteudo">
+        <section class="page-head"><div class="wrap">
+            <p class="eyebrow">Conta grátis</p>
+            <h1>Crie sua conta</h1>
+            <p>A conta é criada no painel do RagnaVerse e vale para o jogo e para o site. Leva um minuto.</p>
+        </div></section>
+
+        <div class="wrap page-body">
+            <section class="hero-card" aria-labelledby="cta-t">
+                <div>
+                    <h2 id="cta-t">Abrir o painel de contas</h2>
+                    <p>Você vai preencher usuário, senha e e-mail na página do painel. Confirme o e-mail se o painel pedir.</p>
                 </div>
-            </div>
-        </div>
-    </section>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary">Criar conta no painel</a>
+            </section>
 
-    <!-- Formulário Premium -->
-    <main id="main-content" class="form-main">
-        <div class="container">
-            <div class="form-container glass">
-                <div class="form-header">
-                    <h2>📝 Complete seu Cadastro</h2>
-                    <p>Preencha os dados abaixo e comece sua jornada épica!</p>
+            <section aria-labelledby="pp-t">
+                <h2 id="pp-t">Depois de criar a conta</h2>
+                <ol class="num-steps">
+                    <li><h3>Baixe o cliente</h3><p>Use a versão 2022-04-06, a mesma do servidor.</p></li>
+                    <li><h3>Faça login</h3><p>Entre no jogo com o usuário e a senha que você criou.</p></li>
+                    <li><h3>Escolha a classe</h3><p>Crie seu personagem e entre em Midgard.</p></li>
+                    <li><h3>Digite <code>@commands</code></h3><p>No chat, para ver os comandos disponíveis.</p></li>
+                </ol>
+                <p style="margin-top:20px"><a href="download.html" class="btn btn-ghost">Ir para o download</a></p>
+            </section>
+
+            <section aria-labelledby="seg-t">
+                <h2 id="seg-t">Segurança da conta</h2>
+                <div class="cols">
+                    <div class="card"><h3>Use uma senha só sua</h3><p>Não repita a senha de outros sites e não a compartilhe. A equipe nunca pede a sua senha.</p></div>
+                    <div class="card"><h3>Já tem conta?</h3><p>Entre pelo painel para ver seus personagens ou recuperar a senha.</p><a href="login.html" class="btn btn-ghost">Entrar</a></div>
                 </div>
-                
-                <form class="form-modern" method="post" action="#" id="registerForm">
-                    <div class="input-group">
-                        <label for="username">👤 Nome de Usuário</label>
-                        <input type="text" id="username" name="username" autocomplete="username" required 
-                               placeholder="Digite seu nome de usuário" 
-                               pattern="[a-zA-Z0-9_]{3,20}"
-                               title="3-20 caracteres, apenas letras, números e _">
-                        <small class="input-hint">Apenas letras, números e _ (3-20 caracteres)</small>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="email">📧 E-mail</label>
-                        <input type="email" id="email" name="email" autocomplete="email" required 
-                               placeholder="seu@email.com">
-                        <small class="input-hint">Será usado para recuperação de senha</small>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="password">🔒 Senha</label>
-                        <input type="password" id="password" name="password" autocomplete="new-password" required 
-                               placeholder="Crie uma senha forte"
-                               pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}"
-                               title="Mínimo 6 caracteres com letra maiúscula, minúscula e número">
-                        <small class="input-hint">Mín. 6 caracteres, 1 maiúscula, 1 minúscula e 1 número</small>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="confirmPassword">🔒 Confirmar Senha</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required 
-                               placeholder="Digite a senha novamente">
-                        <small class="input-hint">Repita a senha para confirmação</small>
-                    </div>
-
-                    <div class="form-terms">
-                        <label class="checkbox-container">
-                            <input type="checkbox" id="terms" name="terms" required>
-                            <span class="checkmark"></span>
-                            <span class="check-text">Aceito os <a href="#" class="link-accent">Termos de Uso</a> e <a href="#" class="link-accent">Política de Privacidade</a></span>
-                        </label>
-                    </div>
-
-                    <button type="submit" class="btn hero-btn form-submit">
-                        ✨ Cadastrar e Ganhar Bônus
-                    </button>
-                </form>
-
-                <div class="form-footer">
-                    <p>Já tem uma conta? <a href="login.html" class="link-accent">Entre aqui</a></p>
-                    <div class="security-info">
-                        <span class="security-icon">🔐</span>
-                        <span>Seus dados estão seguros conosco</span>
-                    </div>
-                </div>
-            </div>
+                <p class="note">Ao criar a conta você concorda com os <a href="termos.html" style="color:var(--amber)">Termos de uso</a> e a <a href="privacidade.html" style="color:var(--amber)">Política de privacidade</a>.</p>
+            </section>
         </div>
     </main>
-    <footer class="footer-expandido novo-footer">
-        <div class="footer-main container">
-            <div class="footer-col">
-                <img src="assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
-                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
-                <div class="footer-status">
-                    <span class="status-dot online"></span> Servidor Online
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                    <p>Servidor brasileiro de Ragnarok Online em Renovação, feito para jogar todo dia.</p>
+                </div>
+                <div>
+                    <h3>Navegue</h3>
+                    <ul>
+                        <li><a href="cadastro.html">Criar conta</a></li>
+                        <li><a href="wiki.html">Wiki</a></li>
+                        <li><a href="download.html">Download</a></li>
+                        <li><a href="noticias.html">Notícias</a></li>
+                        <li><a href="doacoes.html">Doações</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Contato</h3>
+                    <ul>
+                        <li><a href="#" class="js-discord">Discord</a></li>
+                        <li><a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a></li>
+                    </ul>
                 </div>
             </div>
-            <div class="footer-col">
-                <h4>Links Rápidos</h4>
-                <ul>
-                    <li><a href="cadastro.html">Cadastro</a></li>
-                    <li><a href="download.html">Download</a></li>
-                    <li><a href="doacoes.html">Doações</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Redes Sociais</h4>
-                <ul class="footer-social">
-                    <li><a href="#">💬 Discord</a></li>
-                    <li><a href="#">📷 Instagram</a></li>
-                    <li><a href="#">📘 Facebook</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-copy">
-            <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
+            <p class="copy">© 2026 RagnaVerse. Todos os direitos reservados. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
         </div>
     </footer>
-    <script src="js/common.js"></script>
-    <script src="js/main.js"></script>
+
+    <nav class="dock" aria-label="Ações rápidas">
+        <a href="cadastro.html" class="btn btn-primary btn-sm">Criar conta</a>
+        <a href="download.html" class="btn btn-ghost btn-sm">Baixar</a>
+        <a href="#" class="btn btn-ghost btn-sm js-discord">Discord</a>
+    </nav>
+
+    <script src="js/v2.js" defer></script>
 </body>
 </html>

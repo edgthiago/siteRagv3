@@ -341,3 +341,20 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
   .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(10, 15, 36, .94); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
   body { padding-bottom: 72px; }
 }
+
+/* ---------- Mesmo visual nas páginas internas ---------- */
+.page-head p.eyebrow { margin: 0 0 12px; max-width: none; color: var(--amber); font: 700 .85rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+.page-body h2 { position: relative; padding-left: 16px; }
+.page-body h2::before { content: ''; position: absolute; left: 0; top: .18em; bottom: .18em; width: 5px; border-radius: 3px; background: var(--amber); }
+.prose h2 { padding-left: 0; }
+.prose h2::before { display: none; }
+.card, .benefit, .news-item { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border-radius: 18px; }
+.benefit { padding: 24px 24px 26px; }
+.benefit h3 { font-size: 1.3rem; }
+.num-steps li { position: relative; border-radius: 20px; padding: 26px 24px 24px; background: var(--panel); }
+.num-steps li::before { width: auto; height: auto; display: block; place-items: unset; margin: 0 0 8px; background: none; border-radius: 0; color: var(--amber); font: 800 3rem/1 var(--font-display); letter-spacing: -.03em; content: counter(n, decimal-leading-zero); }
+.num-steps h3 { font-size: 1.25rem; }
+.page-body .kpis { margin-top: 0; }
+.cols-3 .card-link h3 { display: flex; align-items: center; gap: 8px; }
+.cols-3 .card-link h3::after { content: '\2192'; margin-left: auto; color: var(--amber); transition: transform .2s; }
+.cols-3 .card-link:hover h3::after { transform: translateX(4px); }
