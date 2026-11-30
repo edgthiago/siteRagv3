@@ -201,3 +201,10 @@ td[align=right] { padding-right: 16px; }
 @media (max-width: 760px) { #server_status, .horizontal-table { display: block; max-width: 100%; overflow-x: auto; } }
 @media (max-width: 760px) { td[align=right], td[align=right] * { white-space: normal !important; text-align: left; } body > table { max-width: 100vw; } }
 @media (max-width: 760px) { td[width="100%"] { max-width: calc(100vw - 24px); overflow-x: auto; } #content { table-layout: fixed; } }
+
+/* Menu lateral enxuto: some o que o servidor não usa (doações são pelo site) */
+#sidebar tr:has(a[href*="module=purchase"]), #sidebar tr:has(a[href*="module=donate"]),
+#sidebar tr:has(+ tr a[href*="module=purchase"]),
+#sidebar tr:has(a[href*="module=vending"]), #sidebar tr:has(a[href*="module=buyingstore"]),
+#sidebar tr:has(a[href*="module=woe"]), #sidebar tr:has(a[href*="module=castle"]),
+#sidebar tr:has(a[href*="action=mapstats"]) { display: none !important; }

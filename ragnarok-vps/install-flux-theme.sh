@@ -51,6 +51,23 @@ s = s.replace('href="./favicon.ico"', 'href="/assets/icon-32.png"')
 open(p, 'w', encoding='utf-8').write(s)
 PY
 
+# complemento de traducao em portugues (js/flux-pt.js): carregado no footer.php do painel
+FOOTER="$FLUX_DIR/themes/default/footer.php"
+if [ -f "$FOOTER" ] && ! grep -q 'flux-pt.js' "$FOOTER"; then
+  [ -f "$FOOTER.orig" ] || cp "$FOOTER" "$FOOTER.orig"
+  python3 - "$FOOTER" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+tag = '<script src="/js/flux-pt.js" defer></script>\n'
+if '</body>' in s:
+    s = s.replace('</body>', tag + '</body>', 1)
+else:
+    s += '\n' + tag
+open(p, 'w', encoding='utf-8').write(s)
+PY
+fi
+
 # titulo do painel
 if [ -f "$APPCONF" ]; then
   perl -0pi -e "s/('SiteTitle'\s*=>\s*)'[^']*'/\$1'RagnaVerse'/" "$APPCONF"
