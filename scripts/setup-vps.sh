@@ -1,38 +1,43 @@
 #!/usr/bin/env bash
 # Preparacao inicial da VPS (Ubuntu 24.04). Rodar UMA vez como root.
-# Uso: bash setup-vps.sh   (opcional: DEPLOY_PUBKEY="ssh-ed25519 ..." para login SSH do usuario deploy)
+# Modelo: o repositorio clonado em /opt/ragnaverse e a propria pasta de trabalho.
+#  - Nginx serve /opt/ragnaverse/site direto
+#  - rAthena usa links simbolicos para /opt/ragnaverse/server/* (ver scripts/link-rathena.sh)
+# Uso: bash setup-vps.sh   (opcional: DEV_PUBKEY="ssh-ed25519 ..." para login SSH do usuario dev)
 set -euo pipefail
 
 apt-get update && apt-get -y upgrade
-apt-get -y install ufw fail2ban nginx rsync git unattended-upgrades \
+apt-get -y install ufw fail2ban nginx git rsync unattended-upgrades \
   php-fpm php-mysql php-curl php-mbstring php-xml certbot python3-certbot-nginx
 
-id deploy &>/dev/null || adduser --disabled-password --gecos "" deploy
-install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
-if [ -n "${DEPLOY_PUBKEY:-}" ]; then
-  echo "$DEPLOY_PUBKEY" > /home/deploy/.ssh/authorized_keys
-  chown deploy:deploy /home/deploy/.ssh/authorized_keys; chmod 600 /home/deploy/.ssh/authorized_keys
+# Usuario de trabalho SEM root (e onde o Claude Code vai rodar)
+id dev &>/dev/null || adduser --disabled-password --gecos "" dev
+install -d -m 700 -o dev -g dev /home/dev/.ssh
+if [ -n "${DEV_PUBKEY:-}" ]; then
+  echo "$DEV_PUBKEY" > /home/dev/.ssh/authorized_keys
+  chown dev:dev /home/dev/.ssh/authorized_keys; chmod 600 /home/dev/.ssh/authorized_keys
 fi
+# Unico sudo permitido: recarregar servicos web
+cat > /etc/sudoers.d/dev-web <<'SUDO'
+dev ALL=(root) NOPASSWD: /usr/bin/systemctl reload nginx, /usr/bin/systemctl reload php8.3-fpm
+SUDO
+chmod 440 /etc/sudoers.d/dev-web; visudo -cf /etc/sudoers.d/dev-web
 
-# Chave SOMENTE LEITURA para a VPS puxar o repositorio do GitHub
-[ -f /home/deploy/.ssh/github_deploy ] || sudo -u deploy ssh-keygen -t ed25519 -N "" -f /home/deploy/.ssh/github_deploy -C "vps-deploy-readonly"
-sudo -u deploy bash -c 'ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null; printf "Host github.com\n  IdentityFile ~/.ssh/github_deploy\n  IdentitiesOnly yes\n" > ~/.ssh/config; chmod 600 ~/.ssh/config'
+# Chave do usuario dev para o GitHub (precisa de permissao de ESCRITA para o push)
+[ -f /home/dev/.ssh/github ] || sudo -u dev ssh-keygen -t ed25519 -N "" -f /home/dev/.ssh/github -C "vps-dev"
+sudo -u dev bash -c 'ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+printf "Host github.com\n  IdentityFile ~/.ssh/github\n  IdentitiesOnly yes\n" > ~/.ssh/config; chmod 600 ~/.ssh/config'
+sudo -u dev git config --global user.name "RagnaVerse VPS"
+sudo -u dev git config --global user.email "vps@ragnaverse.invalid"
 
-install -d -o deploy -g www-data -m 755 /var/www/ragnaverse /opt/ragnaverse
-cat > /etc/ragnaverse-deploy.env <<'ENV'
-REPO_DIR=/opt/ragnaverse
-SITE_PATH=/var/www/ragnaverse
-# Preencha quando o servidor rAthena estiver instalado, ex.: RATHENA_PATH=/home/rathena/rathena
-RATHENA_PATH=
-BRANCH=main
-ENV
+install -d -o dev -g dev -m 755 /opt/ragnaverse
 
-# Nginx (HTTP por enquanto; HTTPS com certbot depois de apontar o dominio)
+# Nginx: raiz = site/ dentro do repositorio (HTTP por enquanto; HTTPS via certbot depois)
 cat > /etc/nginx/sites-available/ragnaverse <<'NGINX'
 server {
     listen 80 default_server;
     server_name _;
-    root /var/www/ragnaverse;
+    root /opt/ragnaverse/site;
     index index.html index.php;
     location / { try_files $uri $uri/ =404; }
     location ~ ^/(config|includes)/ { deny all; }
@@ -47,26 +52,6 @@ ln -sf /etc/nginx/sites-available/ragnaverse /etc/nginx/sites-enabled/ragnaverse
 rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
 
-# Timer de deploy (a cada 1 min)
-cat > /etc/systemd/system/ragnaverse-deploy.service <<'UNIT'
-[Unit]
-Description=Deploy RagnaVerse a partir do GitHub
-[Service]
-Type=oneshot
-User=deploy
-ExecStart=/opt/ragnaverse/scripts/deploy-pull.sh
-UNIT
-cat > /etc/systemd/system/ragnaverse-deploy.timer <<'UNIT'
-[Unit]
-Description=Roda o deploy do RagnaVerse a cada minuto
-[Timer]
-OnBootSec=1min
-OnUnitActiveSec=1min
-[Install]
-WantedBy=timers.target
-UNIT
-systemctl daemon-reload
-
 # UFW por cima do firewall da Hostinger (que ja restringe o SSH ao seu IP)
 ufw default deny incoming; ufw default allow outgoing
 ufw allow 22/tcp; ufw allow 80/tcp; ufw allow 443/tcp
@@ -76,7 +61,9 @@ systemctl enable --now fail2ban
 
 echo
 echo "=== PROXIMOS PASSOS ==="
-echo "1) Cadastre esta chave como Deploy key (read-only) em GitHub > repo > Settings > Deploy keys:"
-cat /home/deploy/.ssh/github_deploy.pub
-echo "2) sudo -u deploy git clone git@github.com:edgthiago/siteRagv3.git /opt/ragnaverse   (depois do merge na main)"
-echo "3) systemctl enable --now ragnaverse-deploy.timer"
+echo "1) GitHub > repo siteRagv3 > Settings > Deploy keys > Add: marque 'Allow write access' e cole:"
+cat /home/dev/.ssh/github.pub
+echo "2) sudo -u dev git clone git@github.com:edgthiago/siteRagv3.git /opt/ragnaverse"
+echo "3) (se o PR ainda nao foi mesclado) cd /opt/ragnaverse && sudo -u dev git checkout claude/inspiring-euler-ceddtp"
+echo "4) Abra http://IP-DA-VPS no navegador"
+echo "5) Quando o rAthena estiver instalado: sudo -u <dono-do-rathena> bash /opt/ragnaverse/scripts/link-rathena.sh /caminho/rathena"
