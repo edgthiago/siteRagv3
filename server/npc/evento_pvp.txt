@@ -9,7 +9,8 @@
 //= rAthena com getunits() e OnPCDieEvent (versões 2020+).
 //= O mapa precisa existir em db/map_index.txt e no GRF/cliente.
 //===== Como funciona ========================================
-//= - Sábado 18:00 (igual ao card do site) abre as inscrições.
+//= - Sábado 18:00 de Brasília (igual ao card do site) abre as inscrições.
+//=   ATENÇÃO: a VPS roda em UTC, então o horário do script é 21:00 (OnSat2100).
 //= - Jogadores falam com o NPC em Prontera e se inscrevem.
 //= - Ao fechar, os inscritos online são levados ao mapa de PvP.
 //= - Quem morre é revivido e devolvido ao ponto de retorno.
@@ -59,7 +60,7 @@ prontera,150,185,5	script	Evento PvP#pvp	4_M_KNIGHT_GOLD,{
 		close;
 	default:
 		mes "Não há evento no momento.";
-		mes "Próximo: ^0000FFsábado às 18h^000000.";
+		mes "Próximo: ^0000FFsábado às 18h (Brasília)^000000.";
 		mes "Prêmio: ^FF0000" + .reward_amt + "x " + getitemname(.reward_id) + "^000000";
 		close;
 	}
@@ -77,8 +78,8 @@ OnInit:
 	$@pvp_state = 0;
 	end;
 
-// Agenda: sábado 18:00. Adicione outros horários, ex.: OnWed2100:
-OnSat1800:
+// Agenda: sábado 18:00 de Brasília = 21:00 UTC (a VPS usa UTC). Outros horários: some 3h ao horário de Brasília, ex.: quarta 21:00 BRT = OnThu0000:
+OnSat2100:
 OnStart:
 	if ($@pvp_state) end;
 	deletearray $@pvp_players;
