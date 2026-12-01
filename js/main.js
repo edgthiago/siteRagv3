@@ -414,56 +414,30 @@ function startDownload() {
     }, 500);
 }
 
-// Validação de formulários
+// Cadastro e login são feitos no FluxCP (única fonte de contas do servidor).
+// Ajuste a URL base abaixo (ou defina window.FLUXCP_URL antes deste script).
+const FLUXCP_URL = (window.FLUXCP_URL || '/fluxcp/').replace(/\/?$/, '/');
+const FLUXCP_LINKS = {
+    cadastro: FLUXCP_URL + '?module=account&action=create',
+    login: FLUXCP_URL + '?module=account&action=login'
+};
+
 document.addEventListener('DOMContentLoaded', function() {
-    const registerForm = document.getElementById('registerForm');
-    const loginForm = document.getElementById('loginForm');
-    
-    // Validação do cadastro
-    if (registerForm) {
-        registerForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
-            const terms = document.getElementById('terms').checked;
-            
-            if (password !== confirmPassword) {
-                showFormMessage('As senhas não coincidem!', 'error');
-                return;
-            }
-            
-            if (!terms) {
-                showFormMessage('Você deve aceitar os termos de uso!', 'error');
-                return;
-            }
-            
-            showFormMessage('Cadastro realizado com sucesso! Redirecionando...', 'success');
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 2000);
-        });
-    }
-    
-    // Validação do login
-    if (loginForm) {
-        loginForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            
-            if (!username || !password) {
-                showFormMessage('Preencha todos os campos!', 'error');
-                return;
-            }
-            
-            showFormMessage('Login realizado com sucesso! Redirecionando...', 'success');
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 2000);
-        });
-    }
+    // Todos os links "Cadastro"/"Login" do site apontam para o FluxCP
+    document.querySelectorAll('a[href="cadastro.html"]').forEach(a => a.href = FLUXCP_LINKS.cadastro);
+    document.querySelectorAll('a[href="login.html"]').forEach(a => a.href = FLUXCP_LINKS.login);
+
+    // Páginas locais de formulário: substitui o formulário falso por um redirecionamento
+    [['registerForm', 'cadastro', 'Criar conta'], ['loginForm', 'login', 'Entrar']].forEach(([id, key, label]) => {
+        const form = document.getElementById(id);
+        if (!form) return;
+        const box = document.createElement('div');
+        box.style.textAlign = 'center';
+        box.innerHTML = '<p>Você será redirecionado para o painel do servidor…</p>' +
+            '<a class="btn hero-btn form-submit" href="' + FLUXCP_LINKS[key] + '">' + label + ' no painel</a>';
+        form.replaceWith(box);
+        setTimeout(() => { window.location.href = FLUXCP_LINKS[key]; }, 1500);
+    });
 });
 
 // Função para mostrar mensagens nos formulários
