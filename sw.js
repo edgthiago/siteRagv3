@@ -5,7 +5,7 @@
  * Ao alterar assets, incremente CACHE_NAME.
  */
 
-const CACHE_NAME = 'ragnaverse-v3';
+const CACHE_NAME = 'ragnaverse-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -28,6 +28,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
+  if (new URL(req.url).pathname.startsWith('/api/')) return;
   const isCode = req.mode === 'navigate' || /\.(?:html|css|js)$/.test(new URL(req.url).pathname);
   if (isCode) {
     event.respondWith(

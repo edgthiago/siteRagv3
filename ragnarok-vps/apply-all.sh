@@ -3,7 +3,7 @@
 # Todos os passos podem ser repetidos sem problema. Rode como root:  bash apply-all.sh
 set -euo pipefail
 
-BRANCH="${BRANCH:-claude/funny-turing-jimsm4}"
+BRANCH="${BRANCH:-main}"
 SITE=/var/www/ragnaverse
 
 [ "$(id -u)" -eq 0 ] || { echo "Rode como root"; exit 1; }
@@ -23,6 +23,7 @@ run install-flux-theme.sh    # visual do painel
 run fix-rathena-sql.sh       # web.sql e dados da roleta
 run install-systems.sh      # comandos do jogador e VIP (reinicia o map-server so se algo mudou)
 run fix-db-tables.sh         # tabelas auxiliares de itens/monstros (vazias) para o painel nao dar erro
+run install-npcs.sh        # liga os NPCs de server/npc/ (nao reinicia nada)
 run install-backup.sh        # backup diario + teste de restauracao
 
 echo

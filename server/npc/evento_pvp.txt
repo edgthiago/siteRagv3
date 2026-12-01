@@ -1,0 +1,178 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Evento PvP (último sobrevivente) em mapa fixo
+//===== Instalação ===========================================
+//= Fica em server/npc/ do repositório (ligado ao rAthena por ragnarok-vps/install-npcs.sh).
+//= 1) Em server/npc/ativos.txt, tire o # da linha evento_pvp.txt
+//= 2) Na VPS (root):  bash /var/www/ragnaverse/ragnarok-vps/install-npcs.sh
+//= 3) No jogo, como GM:  @reloadscript
+//===== Requisitos ===========================================
+//= rAthena com getunits() e OnPCDieEvent (versões 2020+).
+//= O mapa precisa existir em db/map_index.txt e no GRF/cliente.
+//===== Como funciona ========================================
+//= - Sábado 18:00 (igual ao card do site) abre as inscrições.
+//= - Jogadores falam com o NPC em Prontera e se inscrevem.
+//= - Ao fechar, os inscritos online são levados ao mapa de PvP.
+//= - Quem morre é revivido e devolvido ao ponto de retorno.
+//= - O último em pé ganha o prêmio. Tempo máximo evita empate infinito.
+//= - GM pode abrir na hora com:  @donpcevent Evento PvP#pvp::OnStart
+//=   e cancelar com:             @donpcevent Evento PvP#pvp::OnCancel
+//============================================================
+
+// ---- Flags do mapa (ajuste o nome do mapa se usar outro) ----
+pvp_n_1-5	mapflag	pvp
+pvp_n_1-5	mapflag	pvp_noparty
+pvp_n_1-5	mapflag	pvp_noguild
+pvp_n_1-5	mapflag	nosave	SavePoint
+pvp_n_1-5	mapflag	noteleport
+pvp_n_1-5	mapflag	nowarp
+pvp_n_1-5	mapflag	nowarpto
+pvp_n_1-5	mapflag	nomemo
+pvp_n_1-5	mapflag	noreturn
+pvp_n_1-5	mapflag	nopenalty
+
+// ---- NPC ----
+prontera,150,185,5	script	Evento PvP#pvp	4_M_KNIGHT_GOLD,{
+	mes "[Evento PvP]";
+	switch ($@pvp_state) {
+	case 1:
+		mes "Inscrições abertas!";
+		mes "Tempo restante: ^0000FF" + (($@pvp_time / 60)) + "min " + ($@pvp_time % 60) + "s^000000";
+		mes "Inscritos: ^0000FF" + getarraysize($@pvp_players) + "^000000";
+		next;
+		if (select("Inscrever-me:Sair") == 2) close;
+		if (BaseLevel < .min_lvl) {
+			mes "[Evento PvP]";
+			mes "Nível mínimo: " + .min_lvl + ".";
+			close;
+		}
+		if (inarray($@pvp_players, getcharid(3)) >= 0) {
+			mes "[Evento PvP]";
+			mes "Você já está inscrito.";
+			close;
+		}
+		$@pvp_players[getarraysize($@pvp_players)] = getcharid(3);
+		mes "[Evento PvP]";
+		mes "Inscrição feita! Fique online: você será levado ao mapa quando as inscrições fecharem.";
+		close;
+	case 2:
+		mes "O evento está em andamento. Aguarde o próximo!";
+		close;
+	default:
+		mes "Não há evento no momento.";
+		mes "Próximo: ^0000FFsábado às 18h^000000.";
+		mes "Prêmio: ^FF0000" + .reward_amt + "x " + getitemname(.reward_id) + "^000000";
+		close;
+	}
+
+OnInit:
+	// ===== CONFIGURAÇÃO =====
+	.map$        = "pvp_n_1-5"; // mapa do evento
+	.reg_time    = 180;         // segundos de inscrição
+	.max_time    = 600;         // duração máxima do combate (segundos)
+	.min_players = 2;           // mínimo de inscritos online para começar
+	.min_lvl     = 50;          // nível mínimo
+	.reward_id   = 969;         // item do prêmio (969 = Gold)
+	.reward_amt  = 5;           // quantidade
+	// =========================
+	$@pvp_state = 0;
+	end;
+
+// Agenda: sábado 18:00. Adicione outros horários, ex.: OnWed2100:
+OnSat1800:
+OnStart:
+	if ($@pvp_state) end;
+	deletearray $@pvp_players;
+	$@pvp_state = 1;
+	$@pvp_time = .reg_time;
+	announce "[Evento PvP] Inscrições abertas! Fale com o NPC em Prontera (150,185). Prêmio: " + .reward_amt + "x " + getitemname(.reward_id) + ".", bc_all, 0x22D3EE;
+	initnpctimer;
+	end;
+
+OnCancel:
+	if (!$@pvp_state) end;
+	callsub S_Reset, 1;
+	announce "[Evento PvP] Evento cancelado.", bc_all, 0xFF5555;
+	end;
+
+// Tick de 1 segundo
+OnTimer1000:
+	if ($@pvp_state == 1) {
+		$@pvp_time--;
+		if ($@pvp_time == 60 || $@pvp_time == 30 || $@pvp_time == 10)
+			announce "[Evento PvP] Inscrições fecham em " + $@pvp_time + "s!", bc_all, 0x22D3EE;
+		if ($@pvp_time <= 0) callsub S_Begin;
+	} else if ($@pvp_state == 2) {
+		$@pvp_time--;
+		callsub S_Check;
+	}
+	if ($@pvp_state) initnpctimer;
+	end;
+
+// Morreu dentro do mapa durante o evento: revive e devolve
+OnPCDieEvent:
+	if ($@pvp_state != 2 || strcharinfo(3) != .map$) end;
+	sleep2 2000;
+	atcommand "@alive";
+	warp "SavePoint", 0, 0;
+	donpcevent "Evento PvP#pvp::OnCheck";
+	end;
+
+OnCheck:
+	if ($@pvp_state == 2) callsub S_Check;
+	end;
+
+// ---- Sub-rotinas ----
+S_Begin:
+	.@n = 0;
+	for (.@i = 0; .@i < getarraysize($@pvp_players); .@i++) {
+		.@aid = $@pvp_players[.@i];
+		if (!isloggedin(.@aid)) continue;
+		if (!attachrid(.@aid)) continue;
+		if (BaseLevel < .min_lvl || strcharinfo(3) == .map$) { detachrid; continue; }
+		percentheal 100, 100;
+		warp .map$, 0, 0;
+		.@n++;
+		detachrid;
+	}
+	if (.@n < .min_players) {
+		announce "[Evento PvP] Poucos participantes (" + .@n + "/" + .min_players + "). Evento cancelado.", bc_all, 0xFF5555;
+		callsub S_Reset, 1;
+		return;
+	}
+	$@pvp_state = 2;
+	$@pvp_time = .max_time;
+	announce "[Evento PvP] Começou com " + .@n + " jogadores! Último em pé vence!", bc_all, 0xFBBF24;
+	return;
+
+S_Check:
+	.@n = getunits(BL_PC, .@aid, false, .map$);
+	if (.@n == 1) {
+		if (attachrid(.@aid[0])) {
+			getitem .reward_id, .reward_amt;
+			announce "[Evento PvP] Vencedor: " + strcharinfo(0) + "! Parabéns!", bc_all, 0xFBBF24;
+			warp "SavePoint", 0, 0;
+			detachrid;
+		}
+		callsub S_Reset, 0;
+	} else if (.@n == 0) {
+		announce "[Evento PvP] Encerrado sem vencedor.", bc_all, 0xFF5555;
+		callsub S_Reset, 0;
+	} else if ($@pvp_time <= 0) {
+		announce "[Evento PvP] Tempo esgotado! Empate, sem prêmio.", bc_all, 0xFF5555;
+		callsub S_Reset, 1;
+	}
+	return;
+
+// S_Reset(<1 = tirar todos do mapa>)
+S_Reset:
+	if (getarg(0)) {
+		.@n = getunits(BL_PC, .@aid, false, .map$);
+		for (.@i = 0; .@i < .@n; .@i++) {
+			if (attachrid(.@aid[.@i])) { warp "SavePoint", 0, 0; detachrid; }
+		}
+	}
+	stopnpctimer;
+	$@pvp_state = 0;
+	deletearray $@pvp_players;
+	return;
+}

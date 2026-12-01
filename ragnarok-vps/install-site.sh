@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO="${REPO:-https://github.com/edgthiago/siteRagv3.git}"
-BRANCH="${BRANCH:-claude/funny-turing-jimsm4}"
+BRANCH="${BRANCH:-main}"
 SITE_HOST="${SITE_HOST:-srv2216329.hstgr.cloud}"
 SITE_DIR=/var/www/ragnaverse
 FLUX_DIR=/var/www/fluxcp
@@ -64,7 +64,7 @@ server {
     location = /login.html    { return 302 /fluxcp/?module=account&action=login; }
 
     # Arquivos que nao devem ser publicos
-    location ~ ^/(config|includes|ragnarok-vps|\.git|\.github)(/|$) { deny all; }
+    location ~ ^/(config|includes|ragnarok-vps|server|\.git|\.github)(/|$) { deny all; }
     location ~ ^/(Dockerfile|docker-compose\.yml|deploy\.sh|env\.example|README\.md|theme_fluxcp_.*)$ { deny all; }
 
     location / {
