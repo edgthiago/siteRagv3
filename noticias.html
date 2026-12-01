@@ -1,206 +1,87 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notícias - RagnaVerse | Updates e Eventos</title>
-    <meta name="description" content="Fique por dentro das atualizações, eventos e novidades do servidor RagnaVerse.">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://ragnaverse.com/noticias.html">
-    <meta name="theme-color" content="#181828">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Notícias | RagnaVerse</title>
+    <meta name="description" content="Novidades, eventos e atualizações do servidor RagnaVerse de Ragnarok Online.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://ragnaverse.tech/noticias.html">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:title" content="Notícias | RagnaVerse">
+    <meta property="og:description" content="Novidades, eventos e atualizações do servidor RagnaVerse de Ragnarok Online.">
+    <meta property="og:image" content="https://ragnaverse.tech/assets/og-banner.jpg">
     <meta property="og:locale" content="pt_BR">
-    <meta property="og:title" content="Notícias - RagnaVerse | Updates e Eventos">
-    <meta property="og:description" content="Fique por dentro das atualizações, eventos e novidades do servidor RagnaVerse.">
-    <meta property="og:url" content="https://ragnaverse.com/noticias.html">
-    <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/common.css">
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 </head>
 <body>
-    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
-    <header class="navbar">
-        <div class="container nav-flex">
-            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo"></a>
-            <nav aria-label="Menu principal">
-                <ul>
-                    <li><a href="index.html">Início</a></li>
-                    <li><a href="cadastro.html">Cadastro</a></li>
-                    <li><a href="login.html">Login</a></li>
-                    <li><a href="download.html">Download</a></li>
-                    <li><a href="noticias.html" class="active" aria-current="page">Notícias</a></li>
-                    <li><a href="doacoes.html">Doações</a></li>
-                </ul>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="index.html#ficha">Ficha do servidor</a>
+                <a href="index.html#classes">Classes</a>
+                <a href="wiki.html">Wiki</a>
+                <a href="download.html">Download</a>
+                <a href="noticias.html" aria-current="page">Notícias</a>
+                <a href="doacoes.html">Doações</a>
             </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
         </div>
     </header>
-    <main id="main-content">
-        <!-- Hero Section -->
-        <section class="form-hero">
-            <div class="form-hero-content">
-                <h1><span aria-hidden="true">📰</span> Notícias do RagnaVerse</h1>
-                <p>Fique por dentro de todas as novidades, eventos e atualizações do servidor</p>
-                <div class="hero-highlight">
-                    <span>🚀 Sempre em evolução</span>
-                </div>
-            </div>
-        </section>
 
-        <div class="container">
-            <!-- Notícias Principais -->
-            <section class="form-container wide" style="margin-top: 2rem;">
-                <h2 class="section-title">🔥 Últimas Notícias</h2>
-                
-                <div class="news-featured glass">
-                    <div class="news-tag">⭐ DESTAQUE</div>
-                    <h3>🎉 Grande Update: Nova Era do RagnaVerse!</h3>
-                    <p class="news-excerpt">Prepare-se para a maior atualização já lançada! Novas classes, mapas exclusivos, sistema de guildas reformulado e muito mais. A aventura nunca foi tão épica!</p>
-                    <div class="news-meta">
-                        <span class="news-date">📅 26/07/2025</span>
-                        <span class="news-author">👤 Equipe RagnaVerse</span>
-                    </div>
-                    <a href="#" class="btn btn-primary">Ler Mais</a>
-                </div>
+    <main id="conteudo">
+        <section class="page-head page-head-art art-noticias"><div class="wrap">
+            <h1>Notícias</h1>
+            <p>Novidades, eventos e atualizações do servidor.</p>
+        </div></section>
 
-                <div class="news-grid">
-                    <article class="news-card glass">
-                        <div class="news-image">
-                            <div class="news-category">Evento</div>
-                        </div>
-                        <div class="news-content">
-                            <h3>⚡ Evento EXP em Dobro - Weekend Especial!</h3>
-                            <p>Fim de semana com EXP duplicada! Aproveite para evoluir seus personagens mais rapidamente e alcançar novos patamares.</p>
-                            <div class="news-footer">
-                                <span class="news-date">📅 24/07/2025</span>
-                                <a href="#" class="news-link">Leia mais →</a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="news-card glass">
-                        <div class="news-image">
-                            <div class="news-category">Update</div>
-                        </div>
-                        <div class="news-content">
-                            <h3>🔄 Balanceamento de Classes - Patch 2.5.1</h3>
-                            <p>Ajustes importantes nas classes para melhor equilíbrio no PvP e PvM. Confira todas as mudanças e prepare suas estratégias!</p>
-                            <div class="news-footer">
-                                <span class="news-date">📅 22/07/2025</span>
-                                <a href="#" class="news-link">Leia mais →</a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="news-card glass">
-                        <div class="news-image">
-                            <div class="news-category">Servidor</div>
-                        </div>
-                        <div class="news-content">
-                            <h3>🛡️ Nova Infraestrutura - 100% Estável</h3>
-                            <p>Investimos em servidores de última geração para garantir máxima performance, estabilidade e segurança para todos os jogadores.</p>
-                            <div class="news-footer">
-                                <span class="news-date">📅 20/07/2025</span>
-                                <a href="#" class="news-link">Leia mais →</a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="news-card glass">
-                        <div class="news-image">
-                            <div class="news-category">Comunidade</div>
-                        </div>
-                        <div class="news-content">
-                            <h3>🏆 Torneio de Guildas - Inscrições Abertas!</h3>
-                            <p>O maior torneio PvP do servidor está chegando! Reúna sua guilda, treinem suas estratégias e disputem prêmios épicos.</p>
-                            <div class="news-footer">
-                                <span class="news-date">📅 18/07/2025</span>
-                                <a href="#" class="news-link">Leia mais →</a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="news-card glass">
-                        <div class="news-image">
-                            <div class="news-category">Novidade</div>
-                        </div>
-                        <div class="news-content">
-                            <h3>🎁 Sistema de Recompensas Diárias</h3>
-                            <p>Agora você ganha recompensas especiais apenas por logar todos os dias! Itens exclusivos, zeny bônus e muito mais!</p>
-                            <div class="news-footer">
-                                <span class="news-date">📅 16/07/2025</span>
-                                <a href="#" class="news-link">Leia mais →</a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="news-card glass">
-                        <div class="news-image">
-                            <div class="news-category">Manutenção</div>
-                        </div>
-                        <div class="news-content">
-                            <h3>⚙️ Manutenção Programada - Melhorias</h3>
-                            <p>Manutenção realizada com sucesso! Otimizações de performance, correções de bugs e implementação de novos recursos.</p>
-                            <div class="news-footer">
-                                <span class="news-date">📅 14/07/2025</span>
-                                <a href="#" class="news-link">Leia mais →</a>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-            </section>
-
-            <!-- Newsletter -->
-            <section class="newsletter-section">
-                <div class="newsletter-card glass">
-                    <h3>📧 Não perca nenhuma novidade!</h3>
-                    <p>Cadastre-se em nossa newsletter e receba todas as atualizações diretamente no seu email.</p>
-                    <div class="newsletter-form">
-                        <input type="email" placeholder="Digite seu email" class="newsletter-input" aria-label="Seu e-mail" autocomplete="email">
-                        <button class="btn btn-primary">Inscrever-se</button>
-                    </div>
+        <div class="wrap page-body">
+            <section aria-labelledby="ult-t">
+                <h2 id="ult-t">Últimas novidades</h2>
+                <div class="news-list" id="news-list" aria-live="polite">
+                    <article class="news-item"><h3>Bem-vindo ao RagnaVerse</h3><p class="meta">Equipe RagnaVerse</p><p>O servidor está no ar, em Renovação, com rates 1x e cliente 2022-04-06. Crie sua conta, baixe o cliente e entre em Midgard. Os eventos da semana aparecem na página inicial.</p></article>
                 </div>
             </section>
         </div>
     </main>
-    <footer class="footer-expandido novo-footer">
-        <div class="footer-main container">
-            <div class="footer-col">
-                <img src="assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
-                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
-                <div class="footer-status">
-                    <span class="status-dot online"></span> Servidor Online
-                </div>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-row">
+                <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="wiki.html">Wiki</a>
+                    <a href="download.html">Download</a>
+                    <a href="noticias.html">Notícias</a>
+                    <a href="doacoes.html">Doações</a>
+                    <a href="#" class="js-discord">Discord</a>
+                    <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
+                </nav>
             </div>
-            <div class="footer-col">
-                <h4>Links Rápidos</h4>
-                <ul>
-                    <li><a href="cadastro.html">Cadastro</a></li>
-                    <li><a href="download.html">Download</a></li>
-                    <li><a href="doacoes.html">Doações</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Redes Sociais</h4>
-                <ul class="footer-social">
-                    <li><a href="#">💬 Discord</a></li>
-                    <li><a href="#">📷 Instagram</a></li>
-                    <li><a href="#">📘 Facebook</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-copy">
-            <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
         </div>
     </footer>
-    <script src="js/common.js"></script>
-    <script src="js/main.js"></script>
+
+    <script src="js/v2.js" defer></script>
 </body>
 </html>

@@ -1,194 +1,113 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doações - RagnaVerse | Apoie e Receba VIP</title>
-    <meta name="description" content="Apoie o RagnaVerse via PIX, PagSeguro ou PayPal e receba benefícios VIP instantaneamente.">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://ragnaverse.com/doacoes.html">
-    <meta name="theme-color" content="#181828">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Apoie o RagnaVerse | Doações e VIP</title>
+    <meta name="description" content="Apoie o RagnaVerse: doe por PIX e receba benefícios VIP como bônus de EXP e drop.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://ragnaverse.tech/doacoes.html">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:title" content="Apoie o RagnaVerse | Doações e VIP">
+    <meta property="og:description" content="Apoie o RagnaVerse: doe por PIX e receba benefícios VIP como bônus de EXP e drop.">
+    <meta property="og:image" content="https://ragnaverse.tech/assets/og-banner.jpg">
     <meta property="og:locale" content="pt_BR">
-    <meta property="og:title" content="Doações - RagnaVerse | Apoie e Receba VIP">
-    <meta property="og:description" content="Apoie o RagnaVerse via PIX, PagSeguro ou PayPal e receba benefícios VIP instantaneamente.">
-    <meta property="og:url" content="https://ragnaverse.com/doacoes.html">
-    <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/common.css">
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 </head>
 <body>
-    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
-    <header class="navbar">
-        <div class="container nav-flex">
-            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo"></a>
-            <nav aria-label="Menu principal">
-                <ul>
-                    <li><a href="index.html">Início</a></li>
-                    <li><a href="cadastro.html">Cadastro</a></li>
-                    <li><a href="login.html">Login</a></li>
-                    <li><a href="download.html">Download</a></li>
-                    <li><a href="noticias.html">Notícias</a></li>
-                    <li><a href="doacoes.html" class="active" aria-current="page">Doações</a></li>
-                </ul>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="index.html#ficha">Ficha do servidor</a>
+                <a href="index.html#classes">Classes</a>
+                <a href="wiki.html">Wiki</a>
+                <a href="download.html">Download</a>
+                <a href="noticias.html">Notícias</a>
+                <a href="doacoes.html" aria-current="page">Doações</a>
             </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
         </div>
     </header>
-    <main id="main-content">
-        <!-- Hero Section -->
-        <section class="form-hero">
-            <div class="form-hero-content">
-                <h1><span aria-hidden="true">💎</span> Apoie o RagnaVerse</h1>
-                <p>Sua doação mantém o servidor online, financia eventos exclusivos e garante novidades para toda a comunidade</p>
-                <div class="hero-highlight">
-                    <span>⚡ Benefícios VIP Instantâneos</span>
-                </div>
-            </div>
-        </section>
 
-        <div class="container">
-            <!-- Cards de Doação -->
-            <section class="form-container wide" style="margin-top: 2rem;">
-                <h2 class="section-title">💳 Métodos de Doação</h2>
-                <div class="payment-methods">
-                    <div class="payment-card glass">
-                        <div class="payment-icon">
-                            <img src="assets/icon-pix.png" alt="" height="56" loading="lazy">
-                        </div>
-                        <h3>PIX Instantâneo</h3>
-                        <p class="payment-key">ragna.verse@pix.com</p>
-                        <button onclick="RagnaVerse.copyToClipboard('ragna.verse@pix.com', 'Chave PIX copiada!')" class="btn btn-primary">
-                            📋 Copiar Chave PIX
-                        </button>
-                        <small class="payment-note">Envie o comprovante no Discord para receber os benefícios</small>
-                    </div>
+    <main id="conteudo">
+        <section class="page-head page-head-art art-doacoes"><div class="wrap">
+            <h1>Apoie o RagnaVerse</h1>
+            <p>Sua doação mantém o servidor no ar e financia os eventos. Os benefícios VIP são para quem quiser apoiar, jogar é sempre grátis.</p>
+        </div></section>
 
-                    <div class="payment-card glass">
-                        <div class="payment-icon">
-                            <img src="assets/icon-card.png" alt="" height="56" loading="lazy">
-                        </div>
-                        <h3>PagSeguro</h3>
-                        <p class="payment-desc">Pague com cartão, boleto ou PIX</p>
-                        <a href="#" class="btn btn-outline">
-                            💳 Doar via PagSeguro
-                        </a>
-                        <small class="payment-note">Redirecionamento seguro</small>
+        <div class="wrap page-body">
+            <section aria-labelledby="met-t">
+                <h2 id="met-t">Como doar</h2>
+                <div class="hero-card">
+                    <div>
+                        <h3>PIX</h3>
+                        <p>Chave: <strong style="color:var(--text)">ragna.verse@pix.com</strong></p>
+                        <p class="note">Depois de pagar, envie o comprovante no Discord com seu usuário. Cartão e PayPal chegam em breve.</p>
                     </div>
-
-                    <div class="payment-card glass">
-                        <div class="payment-icon">
-                            <img src="assets/icon-globe.png" alt="" height="56" loading="lazy">
-                        </div>
-                        <h3>PayPal Internacional</h3>
-                        <p class="payment-desc">Para jogadores do exterior</p>
-                        <a href="#" class="btn btn-outline">
-                            🌍 Doar via PayPal
-                        </a>
-                        <small class="payment-note">Suporte global</small>
-                    </div>
+                    <button type="button" id="copy-pix" class="btn btn-primary">Copiar chave</button>
                 </div>
             </section>
 
-            <!-- Benefícios VIP -->
-            <section class="vip-benefits">
-                <h2 class="section-title">🏆 Benefícios Exclusivos VIP</h2>
-                <div class="benefits-grid">
-                    <div class="benefit-card glass">
-                        <div class="benefit-icon">⚡</div>
-                        <h4>EXP Boost +30%</h4>
-                        <p>Evolua mais rápido com bônus permanente de experiência</p>
-                    </div>
-                    <div class="benefit-card glass">
-                        <div class="benefit-icon">💎</div>
-                        <h4>Drop Rate +10%</h4>
-                        <p>Maior chance de conseguir itens raros e valiosos</p>
-                    </div>
-                    <div class="benefit-card glass">
-                        <div class="benefit-icon">🗝️</div>
-                        <h4>Áreas Exclusivas</h4>
-                        <p>Acesso a mapas e dungeons reservados para VIPs</p>
-                    </div>
-                    <div class="benefit-card glass">
-                        <div class="benefit-icon">👑</div>
-                        <h4>Tag Especial</h4>
-                        <p>Destaque-se com tag de apoiador no jogo e Discord</p>
-                    </div>
-                    <div class="benefit-card glass">
-                        <div class="benefit-icon">🎁</div>
-                        <h4>Sorteios Mensais</h4>
-                        <p>Participe de sorteios exclusivos de ROPs e itens</p>
-                    </div>
-                    <div class="benefit-card glass">
-                        <div class="benefit-icon">🛡️</div>
-                        <h4>Suporte Prioritário</h4>
-                        <p>Atendimento diferenciado e canal VIP no Discord</p>
-                    </div>
+            <section aria-labelledby="vip-t">
+                <h2 id="vip-t">O que o VIP dá</h2>
+                <div class="benefits">
+                    <div class="benefit"><h3>+30% de EXP</h3><p>Evolua mais rápido com bônus de experiência.</p></div>
+                    <div class="benefit"><h3>+10% de drop</h3><p>Mais chance de conseguir itens raros.</p></div>
+                    <div class="benefit"><h3>Áreas exclusivas</h3><p>Mapas e dungeons reservados para VIPs.</p></div>
+                    <div class="benefit"><h3>Tag de apoiador</h3><p>Destaque no jogo e no Discord.</p></div>
+                    <div class="benefit"><h3>Sorteios mensais</h3><p>ROPs e itens raros para os apoiadores.</p></div>
+                    <div class="benefit"><h3>Suporte prioritário</h3><p>Canal VIP no Discord.</p></div>
                 </div>
             </section>
 
-            <!-- FAQ Doações -->
-            <section class="donation-faq">
-                <h2 class="section-title">❓ Perguntas Frequentes</h2>
-                <div class="faq-grid">
-                    <div class="faq-item glass">
-                        <h4>Como recebo os benefícios?</h4>
-                        <p>Após a doação, envie o comprovante no Discord com seu nome de usuário. Os benefícios são ativados em até 24h.</p>
-                    </div>
-                    <div class="faq-item glass">
-                        <h4>Os benefícios são permanentes?</h4>
-                        <p>Sim! Uma vez doador, sempre VIP. Seus benefícios nunca expiram enquanto o servidor estiver ativo.</p>
-                    </div>
-                    <div class="faq-item glass">
-                        <h4>Posso doar qualquer valor?</h4>
-                        <p>Claro! Qualquer valor é bem-vindo. Valores maiores recebem benefícios proporcionais adicionais.</p>
-                    </div>
-                    <div class="faq-item glass">
-                        <h4>Como entro em contato?</h4>
-                        <p>Use nosso Discord oficial ou envie email para <strong>suporte@ragnaverse.com</strong> com dúvidas.</p>
-                    </div>
+            <section aria-labelledby="faq-t">
+                <h2 id="faq-t">Perguntas frequentes</h2>
+                <div class="faq">
+                    <details><summary>Como recebo os benefícios?</summary><p>Depois de doar, envie o comprovante no Discord com o seu usuário do jogo. A equipe ativa os benefícios em até 24 horas.</p></details>
+                    <details><summary>Posso doar qualquer valor?</summary><p>Sim. Qualquer valor ajuda o servidor.</p></details>
+                    <details><summary>Com quem falo sobre doações?</summary><p>No Discord ou por e-mail em suporte@ragnaverse.com.</p></details>
                 </div>
             </section>
         </div>
     </main>
-    <footer class="footer-expandido novo-footer">
-        <div class="footer-main container">
-            <div class="footer-col">
-                <img src="assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
-                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
-                <div class="footer-status">
-                    <span class="status-dot online"></span> Servidor Online
-                </div>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-row">
+                <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="wiki.html">Wiki</a>
+                    <a href="download.html">Download</a>
+                    <a href="noticias.html">Notícias</a>
+                    <a href="doacoes.html">Doações</a>
+                    <a href="#" class="js-discord">Discord</a>
+                    <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
+                </nav>
             </div>
-            <div class="footer-col">
-                <h4>Links Rápidos</h4>
-                <ul>
-                    <li><a href="cadastro.html">Cadastro</a></li>
-                    <li><a href="download.html">Download</a></li>
-                    <li><a href="doacoes.html">Doações</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Redes Sociais</h4>
-                <ul class="footer-social">
-                    <li><a href="#">💬 Discord</a></li>
-                    <li><a href="#">📷 Instagram</a></li>
-                    <li><a href="#">📘 Facebook</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-copy">
-            <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
         </div>
     </footer>
-    <script src="js/common.js"></script>
-    <script src="js/main.js"></script>
+
+    <script src="js/v2.js" defer></script>
 </body>
 </html>

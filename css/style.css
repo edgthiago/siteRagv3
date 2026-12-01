@@ -1093,12 +1093,8 @@ nav a:hover {
 }
 
 /* Lazy loading */
+/* Imagens lazy ficam visiveis por padrao (nenhum JS adicionava .loaded) */
 img[loading="lazy"] {
-    opacity: 0;
-    transition: opacity var(--transition-medium);
-}
-
-img[loading="lazy"].loaded {
     opacity: 1;
 }
 

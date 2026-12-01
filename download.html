@@ -1,283 +1,126 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Download - RagnaVerse | Baixe o Cliente</title>
-    <meta name="description" content="Baixe o cliente do RagnaVerse e comece a jogar. Instalação rápida, requisitos e links alternativos.">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://ragnaverse.com/download.html">
-    <meta name="theme-color" content="#181828">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Baixar o cliente | RagnaVerse</title>
+    <meta name="description" content="Baixe o cliente do RagnaVerse, servidor brasileiro de Ragnarok Online em Renovação, e veja como instalar.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://ragnaverse.tech/download.html">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="RagnaVerse">
+    <meta property="og:title" content="Baixar o cliente | RagnaVerse">
+    <meta property="og:description" content="Baixe o cliente do RagnaVerse, servidor brasileiro de Ragnarok Online em Renovação, e veja como instalar.">
+    <meta property="og:image" content="https://ragnaverse.tech/assets/og-banner.jpg">
     <meta property="og:locale" content="pt_BR">
-    <meta property="og:title" content="Download - RagnaVerse | Baixe o Cliente">
-    <meta property="og:description" content="Baixe o cliente do RagnaVerse e comece a jogar. Instalação rápida, requisitos e links alternativos.">
-    <meta property="og:url" content="https://ragnaverse.com/download.html">
-    <meta property="og:image" content="https://ragnaverse.com/assets/og-banner.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/common.css">
-    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 </head>
 <body>
-    <a href="#main-content" class="skip-nav">Pular para conteúdo</a>
-    <!-- Header Premium -->
-    <header class="navbar glass">
-        <div class="container nav-flex">
-            <a href="index.html" class="nav-logo-link" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="Logo do RagnaVerse" class="logo nav-logo" width="180" height="39"></a>
-            <nav aria-label="Menu principal">
-                <ul>
-                    <li><a href="index.html">Início</a></li>
-                    <li><a href="cadastro.html">Cadastro</a></li>
-                    <li><a href="login.html">Login</a></li>
-                    <li><a href="download.html" class="active" aria-current="page">Download</a></li>
-                    <li><a href="noticias.html">Notícias</a></li>
-                    <li><a href="doacoes.html">Doações</a></li>
-                </ul>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="index.html#ficha">Ficha do servidor</a>
+                <a href="index.html#classes">Classes</a>
+                <a href="wiki.html">Wiki</a>
+                <a href="download.html" aria-current="page">Download</a>
+                <a href="noticias.html">Notícias</a>
+                <a href="doacoes.html">Doações</a>
             </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- Hero Section Download -->
-    <section class="download-hero">
-        <div class="hero-overlay"></div>
-        <div class="container">
-            <div class="download-hero-content">
-                <h1><span aria-hidden="true">⬇️</span> Baixe o Cliente RagnaVerse</h1>
-                <p>Cliente oficial <strong>100% seguro</strong> e otimizado para a melhor experiência de jogo!</p>
-                <div class="download-stats">
-                    <div class="stat-item">
-                        <span class="stat-number">50K+</span>
-                        <span>Downloads</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number">1.2GB</span>
-                        <span>Tamanho</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number">v2.1</span>
-                        <span>Versão Atual</span>
-                    </div>
+    <main id="conteudo">
+        <section class="page-head page-head-art art-download"><div class="wrap">
+            <h1>Baixe o cliente</h1>
+            <p>Use o cliente da versão 2022-04-06, a mesma do servidor. Em quatro passos você está jogando.</p>
+        </div></section>
+
+        <div class="wrap page-body">
+            <section class="hero-card" aria-labelledby="cli-t">
+                <div>
+                    <h2 id="cli-t">Cliente do RagnaVerse</h2>
+                    <p>Cliente compatível com o servidor Renovação, versão 2022-04-06.</p>
+                    <p class="note" id="client-note">O link do cliente ainda não foi publicado. Peça no <a href="#" class="js-discord" style="color:var(--amber)">Discord</a> que a equipe envia.</p>
                 </div>
-            </div>
-        </div>
-    </section>
+                <a href="#" id="client-link" class="btn btn-primary" aria-disabled="true">Baixar o cliente</a>
+            </section>
 
-    <!-- Downloads Section -->
-    <main id="main-content" class="download-main">
-        <div class="container">
-            <!-- Download Principal -->
-            <section class="download-primary">
-                <div class="download-card glass">
-                    <div class="download-header">
-                        <h2>🎮 Cliente Completo</h2>
-                        <div class="download-version">Versão 2.1 • Atualizada em 25/07/2025</div>
-                    </div>
-                    
-                    <div class="download-features">
-                        <div class="feature-item">
-                            <span class="feature-icon">✅</span>
-                            <span>Patcher automático integrado</span>
-                        </div>
-                        <div class="feature-item">
-                            <span class="feature-icon">🚀</span>
-                            <span>Otimizado para Windows 11</span>
-                        </div>
-                        <div class="feature-item">
-                            <span class="feature-icon">🔐</span>
-                            <span>Antivírus verificado</span>
-                        </div>
-                        <div class="feature-item">
-                            <span class="feature-icon">🎨</span>
-                            <span>Interface customizada</span>
-                        </div>
-                    </div>
+            <section aria-labelledby="inst-t">
+                <h2 id="inst-t">Como instalar</h2>
+                <ol class="num-steps">
+                    <li><h3>Baixe</h3><p>Baixe o arquivo do cliente pelo botão acima.</p></li>
+                    <li><h3>Extraia</h3><p>Descompacte em uma pasta de sua escolha, de preferência fora de &ldquo;Arquivos de Programas&rdquo;.</p></li>
+                    <li><h3>Abra o jogo</h3><p>Execute o programa do cliente. Se o Windows pedir, permita o acesso.</p></li>
+                    <li><h3>Entre</h3><p>Faça login com a conta criada no site e escolha sua classe.</p></li>
+                </ol>
+            </section>
 
-                    <div class="download-actions">
-                        <a href="#" class="btn hero-btn download-btn" onclick="startDownload()">
-                            ⬇️ Download Completo (1.2GB)
-                        </a>
-                        <div class="download-progress" style="display: none;">
-                            <div class="progress-bar">
-                                <div class="progress-fill"></div>
-                            </div>
-                            <span class="progress-text">Preparando download...</span>
-                        </div>
-                    </div>
+            <section id="hash-sec" aria-labelledby="hash-t" hidden>
+                <h2 id="hash-t">Confira o arquivo</h2>
+                <p class="note">Depois de baixar, compare o código SHA-256 do arquivo com o abaixo. Se for diferente, não abra e avise a equipe.</p>
+                <p><code id="client-hash"></code></p>
+                <p class="note">No Windows, use no PowerShell: <code>Get-FileHash caminho\do\arquivo -Algorithm SHA256</code></p>
+            </section>
+
+            <section aria-labelledby="req-t">
+                <h2 id="req-t">Requisitos do computador</h2>
+                <div class="cols">
+                    <div class="card"><h3>Mínimo</h3><ul><li>Windows 7 ou mais novo</li><li>Processador de 2 núcleos</li><li>2 GB de memória</li><li>Placa de vídeo com DirectX 9</li></ul></div>
+                    <div class="card"><h3>Recomendado</h3><ul><li>Windows 10 ou 11</li><li>Processador de 4 núcleos</li><li>4 GB de memória</li><li>Placa de vídeo com DirectX 11</li></ul></div>
                 </div>
             </section>
 
-            <!-- Downloads Alternativos -->
-            <section class="download-alternatives">
-                <h3>📦 Downloads Alternativos</h3>
-                <div class="alternatives-grid">
-                    <div class="alt-download glass">
-                        <h4>🔧 Patcher Apenas</h4>
-                        <p>Para quem já tem o cliente base</p>
-                        <span class="file-size">45MB</span>
-                        <a href="#" class="btn btn-outline">Download</a>
-                    </div>
-                    <div class="alt-download glass">
-                        <h4>📱 Cliente Mobile</h4>
-                        <p>Versão experimental para Android</p>
-                        <span class="file-size">890MB</span>
-                        <a href="#" class="btn btn-outline">Download</a>
-                    </div>
-                    <div class="alt-download glass">
-                        <h4>🍎 macOS Client</h4>
-                        <p>Para usuários Mac (Beta)</p>
-                        <span class="file-size">1.1GB</span>
-                        <a href="#" class="btn btn-outline">Download</a>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Informações Técnicas -->
-            <div class="download-info-grid">
-                <div class="info-section glass">
-                    <h3>💻 Requisitos do Sistema</h3>
-                    <div class="requirements">
-                        <div class="req-category">
-                            <h4>Mínimo</h4>
-                            <ul>
-                                <li>Windows 7/8/10/11</li>
-                                <li>Processador Dual Core 2.0GHz</li>
-                                <li>2GB de RAM</li>
-                                <li>Placa de vídeo DirectX 9</li>
-                                <li>2GB de espaço livre</li>
-                            </ul>
-                        </div>
-                        <div class="req-category">
-                            <h4>Recomendado</h4>
-                            <ul>
-                                <li>Windows 10/11</li>
-                                <li>Processador Quad Core 3.0GHz</li>
-                                <li>4GB de RAM</li>
-                                <li>Placa de vídeo DirectX 11</li>
-                                <li>5GB de espaço livre</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="info-section glass">
-                    <h3>🔧 Guia de Instalação</h3>
-                    <div class="installation-steps">
-                        <div class="step">
-                            <span class="step-number">1</span>
-                            <div>
-                                <h4>Download</h4>
-                                <p>Baixe o cliente oficial acima</p>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-number">2</span>
-                            <div>
-                                <h4>Extrair</h4>
-                                <p>Descompacte em uma pasta de sua escolha</p>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-number">3</span>
-                            <div>
-                                <h4>Executar</h4>
-                                <p>Abra o <strong>RagnaVerse.exe</strong></p>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-number">4</span>
-                            <div>
-                                <h4>Jogar</h4>
-                                <p>Faça login e comece sua aventura!</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Suporte e FAQ -->
-            <section class="download-support glass">
-                <h3>❓ Precisa de Ajuda?</h3>
-                <div class="support-options">
-                    <a href="#" class="support-option">
-                        <span class="support-icon">💬</span>
-                        <div>
-                            <h4>Discord</h4>
-                            <p>Suporte em tempo real</p>
-                        </div>
-                    </a>
-                    <a href="#" class="support-option">
-                        <span class="support-icon">📖</span>
-                        <div>
-                            <h4>Guia Completo</h4>
-                            <p>Tutorial passo a passo</p>
-                        </div>
-                    </a>
-                    <a href="#" class="support-option">
-                        <span class="support-icon">🎥</span>
-                        <div>
-                            <h4>Vídeo Tutorial</h4>
-                            <p>Instalação em vídeo</p>
-                        </div>
-                    </a>
-                </div>
-                
-                <div class="faq-quick">
-                    <h4>❓ Perguntas Frequentes</h4>
-                    <details class="faq-item">
-                        <summary>O antivírus está bloqueando o download</summary>
-                        <p>Isso é normal. Adicione o cliente às exceções do seu antivírus. Nosso cliente é 100% seguro e verificado.</p>
-                    </details>
-                    <details class="faq-item">
-                        <summary>Erro ao conectar no servidor</summary>
-                        <p>Verifique sua conexão com a internet e se o firewall não está bloqueando o cliente.</p>
-                    </details>
-                    <details class="faq-item">
-                        <summary>Como atualizar o cliente?</summary>
-                        <p>O patcher automático cuida de tudo. Se não funcionar, baixe a versão mais recente.</p>
-                    </details>
+            <section aria-labelledby="faq-t">
+                <h2 id="faq-t">Perguntas frequentes</h2>
+                <div class="faq">
+                    <details><summary>Qual versão do cliente devo usar?</summary><p>A 2022-04-06. O servidor só aceita essa versão, então um cliente de outra data não conecta.</p></details>
+                    <details><summary>O jogo não conecta no servidor.</summary><p>Confira se o cliente é o do RagnaVerse e se a conta foi criada no site. Se continuar, chame a equipe no Discord com a mensagem de erro que aparece.</p></details>
+                    <details><summary>Aparece erro de DLL ausente (msvcp140, vcruntime140).</summary><p>Instale o pacote &ldquo;Microsoft Visual C++ Redistributable&rdquo; mais recente (x86 e x64) no site da Microsoft e abra o jogo de novo.</p></details>
+                    <details><summary>A tela fica preta ou branca, ou o jogo fecha ao abrir.</summary><p>Clique com o botão direito no programa do cliente, abra Propriedades, Compatibilidade e marque &ldquo;Executar como administrador&rdquo;. Se persistir, atualize o driver da placa de vídeo.</p></details>
+                    <details><summary>O antivírus bloqueou o arquivo.</summary><p>Clientes de Ragnarok costumam gerar alertas falsos por serem programas pequenos e sem assinatura. Se tiver dúvida, pergunte no Discord antes de liberar.</p></details>
+                    <details><summary>Preciso pagar para jogar?</summary><p>Não. Criar conta e jogar é grátis. As doações são opcionais e ajudam a manter o servidor.</p></details>
                 </div>
             </section>
         </div>
     </main>
-    <footer class="footer-expandido novo-footer">
-        <div class="footer-main container">
-            <div class="footer-col">
-                <img src="assets/logo.png" alt="RagnaVerse Logo" class="footer-logo">
-                <p>O RagnaVerse é o servidor mais inovador do Brasil, com foco em diversão, equilíbrio e comunidade.</p>
-                <div class="footer-status">
-                    <span class="status-dot online"></span> Servidor Online
-                </div>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-row">
+                <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="wiki.html">Wiki</a>
+                    <a href="download.html">Download</a>
+                    <a href="noticias.html">Notícias</a>
+                    <a href="doacoes.html">Doações</a>
+                    <a href="#" class="js-discord">Discord</a>
+                    <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
+                </nav>
             </div>
-            <div class="footer-col">
-                <h4>Links Rápidos</h4>
-                <ul>
-                    <li><a href="cadastro.html">Cadastro</a></li>
-                    <li><a href="download.html">Download</a></li>
-                    <li><a href="doacoes.html">Doações</a></li>
-                    <li><a href="noticias.html">Notícias</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Redes Sociais</h4>
-                <ul class="footer-social">
-                    <li><a href="#">💬 Discord</a></li>
-                    <li><a href="#">📷 Instagram</a></li>
-                    <li><a href="#">📘 Facebook</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-copy">
-            <p>&copy; 2025 RagnaVerse. Todos os direitos reservados.</p>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
         </div>
     </footer>
-    <script src="js/common.js"></script>
-    <script src="js/main.js"></script>
+
+    <script src="js/v2.js" defer></script>
 </body>
 </html>
