@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala um servidor de Ragnarok Online (rAthena, renovacao, cliente 2022-04-06)
+# Instala um servidor de Ragnarok Online (rAthena, PRE-RENOVACAO classico 99/70, cliente 2022-04-06)
 # em Ubuntu 24.04. Rode como root:  bash install-rathena.sh
 set -euo pipefail
 
@@ -56,7 +56,7 @@ if [ ! -d "$RA_DIR" ]; then
 fi
 
 echo "==> Compilando (pode levar alguns minutos)"
-sudo -u "$RA_USER" bash -c "cd $RA_DIR && ./configure --enable-packetver=$PACKETVER && make clean && make server -j\$(nproc)"
+sudo -u "$RA_USER" bash -c "cd $RA_DIR && ./configure --enable-prere=yes --enable-packetver=$PACKETVER && make clean && make server -j\$(nproc)"
 
 echo "==> Tabelas do banco"
 if [ "$(mariadb -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB_NAME' AND table_name='login'")" = "0" ]; then
