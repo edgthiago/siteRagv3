@@ -1,11 +1,10 @@
 # server/
 
-Customizações do rAthena, versionadas aqui. Na VPS, estas pastas são ligadas por
-link simbólico ao rAthena (`scripts/link-rathena.sh`), então editar aqui = editar o servidor.
+Customizações do rAthena. Mantenha tudo em pastas de override para não conflitar
+com atualizações do servidor base:
 
-- `npc/custom/`  -> NPCs, eventos, warps (liste em `npc/scripts_custom.conf` do rAthena)
-- `conf/import/` -> overrides de configuração (SEM senhas)
+- `npc/custom/`  -> scripts de NPC, eventos, warps (carregue via `npc/scripts_custom.conf`)
+- `conf/import/` -> overrides de configuração (sem senhas)
 - `db/import/`   -> overrides de itens, mobs, skills etc.
 
-Fluxo: editar -> `@reloadscript` no jogo -> testar -> `git commit` + `git push`.
-Antes de mudanças grandes: snapshot da VPS no hPanel.
+O deploy copia estas pastas para o diretório do rAthena na VPS (variável `RATHENA_PATH`).
