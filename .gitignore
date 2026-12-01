@@ -1,0 +1,15 @@
+# Segredos: nunca versionar
+.env
+*.env
+!env.example
+!*.example
+site/config/local.php
+server/conf/import/*_conf.local
+*.pem
+*.key
+id_*
+# Backups e logs
+backups/
+logs/
+*.sql.gz
+*.log

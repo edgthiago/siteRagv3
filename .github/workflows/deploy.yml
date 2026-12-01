@@ -1,0 +1,37 @@
+name: Deploy VPS
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'server/**']
+  workflow_dispatch:
+
+concurrency: deploy-vps
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy do site
+        run: |
+          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy" \
+            --exclude 'config/local.php' --exclude '.env' \
+            site/ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:${{ vars.SITE_PATH }}/"
+
+      - name: Deploy do servidor (NPC/conf/db)
+        if: ${{ vars.RATHENA_PATH != '' }}
+        run: |
+          for d in npc/custom conf/import db/import; do
+            rsync -az -e "ssh -i ~/.ssh/id_deploy" \
+              "server/$d/" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:${{ vars.RATHENA_PATH }}/$d/"
+          done
+          # Recarregar scripts sem derrubar o servidor: envie @reloadscript pelo console/ferramenta de admin.
