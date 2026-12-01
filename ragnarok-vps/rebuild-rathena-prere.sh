@@ -28,7 +28,9 @@ BINS="login-server char-server map-server"
 # shellcheck disable=SC1090
 . "$CRED"
 
-is_prere() { strings "$RA_DIR/map-server" 2>/dev/null | grep -q 'db/pre-re/'; }
+# ATENCAO: nao usar 'grep -q' aqui. Com 'set -o pipefail' o grep -q fecha o pipe cedo, o strings
+# recebe SIGPIPE (status 141) e a conferencia falha mesmo com o texto presente num binario grande.
+is_prere() { local n; n=$(strings "$RA_DIR/map-server" 2>/dev/null | grep -c 'db/pre-re/' || true); [ "${n:-0}" -gt 0 ]; }
 
 COMPILING=0
 restore_bins() {

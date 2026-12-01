@@ -15,7 +15,9 @@ CRED=/root/rathena-credentials.txt
 . "$CRED"
 
 # Modo do servidor compilado: renovacao usa tabelas *_re; pre-renovacao usa as sem sufixo
-if strings "$RA_DIR/map-server" 2>/dev/null | grep -q 'db/pre-re/'; then SUF=""; MODO="pre-renovacao"; else SUF="_re"; MODO="renovacao"; fi
+# (sem 'grep -q': com pipefail ele faz o strings receber SIGPIPE e a deteccao falha num binario grande)
+npre=$(strings "$RA_DIR/map-server" 2>/dev/null | grep -c 'db/pre-re/' || true)
+if [ "${npre:-0}" -gt 0 ]; then SUF=""; MODO="pre-renovacao"; else SUF="_re"; MODO="renovacao"; fi
 echo "==> Modo do servidor: $MODO (tabelas item_db${SUF} e mob_db${SUF})"
 
 echo "==> Compilando o yaml2sql (pode levar alguns minutos)"
