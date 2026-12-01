@@ -5,21 +5,15 @@
  * Ao alterar assets, incremente CACHE_NAME.
  */
 
-const CACHE_NAME = 'ragnaverse-v2';
+const CACHE_NAME = 'ragnaverse-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
-  '/css/style.css',
-  '/css/common.css',
-  '/css/home.css',
-  '/js/common.js',
-  '/js/main.js',
-  '/js/home.js',
+  '/css/v2.css',
+  '/js/v2.js',
   '/assets/logo.png',
-  '/assets/hero-bg.webp',
-  '/assets/banner1.webp',
-  '/assets/banner2.webp',
-  '/assets/banner3.webp'
+  '/assets/cta-midgard.webp',
+  '/assets/slime.webp'
 ];
 
 self.addEventListener('install', event => {
@@ -34,6 +28,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
+  if (new URL(req.url).pathname.startsWith('/api/')) return;
   const isCode = req.mode === 'navigate' || /\.(?:html|css|js)$/.test(new URL(req.url).pathname);
   if (isCode) {
     event.respondWith(
