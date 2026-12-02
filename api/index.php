@@ -61,11 +61,11 @@ try {
     
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     
-} catch (Exception $e) {
+} catch (Throwable $e) {
+    error_log("API index (" . ($endpoint ?? '-') . "): " . $e->getMessage());
     http_response_code(500);
     echo json_encode([
-        'error' => 'Erro interno do servidor',
-        'message' => $e->getMessage()
+        'error' => 'Erro interno do servidor'
     ], JSON_UNESCAPED_UNICODE);
 }
 ?>

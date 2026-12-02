@@ -234,9 +234,10 @@ function handleSendNotification($pdo) {
                 
             } catch (Exception $e) {
                 $failed++;
+                error_log("Push send error (sub {$subscription['id']}): " . $e->getMessage());
                 $errors[] = [
                     'subscription_id' => $subscription['id'],
-                    'error' => $e->getMessage()
+                    'error' => 'Falha ao enviar'
                 ];
             }
         }
@@ -355,7 +356,8 @@ function sendPushNotification($subscription, $payload) {
         }
         
     } catch (Exception $e) {
-        return ['success' => false, 'error' => $e->getMessage()];
+        error_log("sendPushNotification: " . $e->getMessage());
+        return ['success' => false, 'should_remove' => false, 'error' => 'Falha ao enviar'];
     }
 }
 

@@ -51,13 +51,15 @@ class RagnaDatabase {
                 'last_update' => date('Y-m-d H:i:s')
             ];
         } catch (Exception $e) {
+            // Detalhe só no log do servidor; nunca expor SQL/estrutura ao cliente
+            error_log("getServerStatus: " . $e->getMessage());
             return [
                 'online' => false,
                 'players_online' => 0,
                 'total_accounts' => 0,
                 'total_characters' => 0,
                 'last_update' => date('Y-m-d H:i:s'),
-                'error' => $e->getMessage()
+                'error' => 'Status indisponível no momento'
             ];
         }
     }
@@ -153,9 +155,12 @@ class RagnaDatabase {
             $stmt->execute([$username, $hashedPassword, $email, $sex]);
             return $this->pdo->lastInsertId();
             
-        } catch (Exception $e) {
-            throw new Exception("Erro ao criar conta: " . $e->getMessage());
+        } catch (PDOException $e) {
+            // Erro de banco: registra no log e devolve mensagem genérica
+            error_log("createAccount: " . $e->getMessage());
+            throw new Exception("Erro ao criar conta. Tente novamente mais tarde.");
         }
+        // Outras Exception (ex.: "Usuário ou email já cadastrado") seguem com a mensagem original
     }
     
     private function updateLastLogin($accountId) {
