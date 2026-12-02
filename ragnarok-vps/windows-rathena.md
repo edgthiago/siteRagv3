@@ -94,3 +94,5 @@ precisa do endereco escrito nas meta tags, entao ao trocar de dominio altere tam
 - Menu admin: `Account`/`Character` viraram as chaves `AdminAccountLabel`/`AdminCharacterLabel` (as originais tambem rotulam o menu do jogador).
 - Reativar Doacoes: remova o comentario `DOACOES` do menu nas paginas `.html`, restaure o bloco `DonationsLabel` (backup `application.php.pre-rankings`), `AcceptDonations => true`
   e o link em `themes\default\header.php` (procure `REATIVAR`). Reativar Re-Install: `REATIVAR Re-Install` em `config\application.php`.
+- Passada final de traducao (mesmo `install-flux-fase3.ps1`, tabela `$Subs`): titulos e textos fixos de Quem esta online, Estatisticas de mapa, Rankings, Castelos, Lojas/Compradores,
+  Banco de itens/monstros (Sim/Nao, "Nao esta a venda"), "Voltar", rodape e status do servidor. Cada arquivo tocado ganha backup `*.pre-fase3`; nomes de itens/monstros (dados do jogo) seguem em ingles.

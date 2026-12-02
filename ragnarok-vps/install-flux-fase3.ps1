@@ -23,6 +23,52 @@ $files = @(
     'themes\default\main\loginbox.php', 'themes\default\header.php', 'themes\default\footer.php'
 ) + (Get-ChildItem (Join-Path $FluxDir 'lang') -Filter *.php | ForEach-Object { 'lang\' + $_.Name })
 
+
+# Textos fixos em ingles de paginas de jogador (arquivo => pares antigo/novo, troca literal e idempotente)
+$Subs = [ordered]@{
+  'modules\character\online.php'   = @("`$title = ""Who's Online"";", "`$title = 'Quem está online';")
+  'modules\character\mapstats.php' = @("`$title = 'Map Statistics';", "`$title = 'Estatísticas de mapa';")
+  'modules\ranking\alchemist.php'  = @("'Alchemist Ranking'", "'Ranking de alquimistas'")
+  'modules\ranking\blacksmith.php' = @("'Blacksmith Ranking'", "'Ranking de ferreiros'")
+  'modules\ranking\character.php'  = @("'Character Ranking'", "'Ranking de personagens'")
+  'modules\ranking\death.php'      = @("'Death Ranking'", "'Ranking de mortes'")
+  'modules\ranking\guild.php'      = @("'Guild Ranking'", "'Ranking de guildas'")
+  'modules\ranking\homunculus.php' = @("'Homunculus Ranking'", "'Ranking de homúnculos'")
+  'modules\ranking\mvp.php'        = @("'MVP Ranking'", "'Ranking de MVPs'")
+  'modules\ranking\zeny.php'       = @("'Zeny Ranking'", "'Ranking de zeny'")
+  'modules\castle\index.php'       = @("`$title = 'Castles';", "`$title = 'Castelos';")
+  'modules\vending\index.php'      = @("`$title = 'Vendors';", "`$title = 'Lojas abertas';")
+  'modules\buyingstore\index.php'  = @("`$title = 'Buyers';", "`$title = 'Compradores';")
+  'modules\monster\index.php'      = @("'List Monsters'", "'Listar monstros'")
+  'modules\monster\view.php'       = @("'Viewing Monster'", "'Monstro'", '"Viewing Monster (', '"Monstro (')
+  'modules\item\index.php'         = @("'List Items'", "'Listar itens'")
+  'modules\item\iteminfo.php'      = @("'Item Info'", "'Informações do item'")
+  'modules\item\view.php'          = @("'Viewing Item'", "'Item'", '"Viewing Item (', '"Item (')
+  'themes\default\character\online.php'   = @("Who's Online?</h2>", 'Quem está online?</h2>', 'Showing players on-line ', 'Jogadores conectados em ', 'No characters found on ', 'Nenhum personagem online em ')
+  'themes\default\character\mapstats.php' = @('<h2>Map Statistics</h2>', '<h2>Estatísticas de mapa</h2>', 'No players found on any maps.', 'Nenhum jogador em nenhum mapa.')
+  'themes\default\character\index.php'    = @('No characters found.', 'Nenhum personagem encontrado.')
+  'themes\default\castle\index.php'       = @('This page shows what castles are activated and which guilds own them.', 'Esta página mostra quais castelos estão ativos e quais guildas os dominam.', 'No castles found.', 'Nenhum castelo encontrado.')
+  'themes\default\guild\index.php'        = @('No guilds found.', 'Nenhuma guilda encontrada.')
+  'themes\default\item\index.php'         = @('No items found.', 'Nenhum item encontrado.')
+  'themes\default\buyingstore\index.php'  = @('No Buyers found.', 'Nenhum comprador encontrado.')
+  'themes\default\item\view.php'          = @('Not For Sale', 'Não está à venda', 'Both (Male and Female)', 'Ambos (masculino e feminino)')
+  'themes\default\monster\view.php'       = @('Monster Skills for “', 'Habilidades de “', 'No skills found for ', 'Nenhuma habilidade encontrada para ')
+  'themes\default\footer.php'             = @('Page generated in', 'Página gerada em', 'second(s).', 'segundo(s).', 'Number of queries executed:', 'Consultas executadas:', 'Gzip Compression: <strong>Enabled</strong>', 'Compressão Gzip: <strong>ativada</strong>')
+}
+foreach ($rk in 'ranking\alchemist','ranking\blacksmith','ranking\character','ranking\death','ranking\guild','ranking\homunculus','ranking\mvp','ranking\zeny') {
+  $nm = @{ alchemist='Alchemist Ranking|Ranking de alquimistas'; blacksmith='Blacksmith Ranking|Ranking de ferreiros'; character='Character Ranking|Ranking de personagens'; death='Death Ranking|Ranking de mortes'; guild='Guild Ranking|Ranking de guildas'; homunculus='Homunculus Ranking|Ranking de homúnculos'; mvp='MVP Ranking|Ranking de MVPs'; zeny='Zeny Ranking|Ranking de zeny' }[$rk.Split('\')[1]].Split('|')
+  $Subs["themes\default\$rk.php"] = @("<h2>$($nm[0])</h2>", "<h2>$($nm[1])</h2>")
+}
+foreach ($r in 'themes\default\item\index.php', 'themes\default\item\view.php', 'themes\default\monster\view.php', 'themes\default\monster\index.php') {
+  if (-not $Subs.Contains($r)) { $Subs[$r] = @() }
+  $Subs[$r] = @($Subs[$r]) + @('>Yes</', '>Sim</', '>No</', '>Não</', 'Go to Item Shop', 'Ir para a loja de itens')
+}
+$Subs['themes\default\castle\index.php'] = @($Subs['themes\default\castle\index.php']) + @('<h2>Castles</h2>', '<h2>Castelos</h2>')
+# "Go back" -> "Voltar" nas paginas de jogador
+$goBackDirs = 'character','castle','guild','item','monster','vending','buyingstore','ranking'
+foreach ($d in $goBackDirs) { Get-ChildItem (Join-Path $FluxDir "themes\default\$d") -Filter *.php | ForEach-Object {
+  $r = "themes\default\$d\" + $_.Name; if (-not $Subs.Contains($r)) { $Subs[$r] = @() }; $Subs[$r] = @($Subs[$r]) + @('>Go back</a>', '>Voltar</a>') } }
+$files = @($files) + @($Subs.Keys | Where-Object { $files -notcontains $_ })
 function Get-Bk($rel) { Join-Path $bk (($rel -replace '[\\/]', '__') + '.pre-fase3') }
 
 if ($Restaurar) {
@@ -79,7 +125,8 @@ try {
         WCTitleLabel = 'Comandos web'; FluxAdminLabel = 'Administração'
         MainMenuLabel = 'Menu principal'; HomeLabel = 'Início'; RulesLabel = 'Regras'; InformationLabel = 'Informações'; DatabaseLabel = 'Banco de dados'
         ItemDatabaseLabel = 'Banco de itens'; MobDatabaseLabel = 'Banco de monstros'; MapStaticsLabel = 'Estatísticas de mapa'; WhosOnlineLabel = 'Quem está online'
-        AccountCreateHeading = 'Registrar'; ResetPassTitle = 'Redefinir senha'; ResetPwTitle = 'Redefinir senha'; EmailConfirmTitle = 'Confirmar e-mail' }
+        AccountCreateHeading = 'Registrar'; ResetPassTitle = 'Redefinir senha'; ResetPwTitle = 'Redefinir senha'; EmailConfirmTitle = 'Confirmar e-mail'
+        ServerStatusLoginLabel = 'Servidor de login'; ServerStatusCharLabel = 'Servidor de personagens'; ServerStatusMapLabel = 'Servidor de mapas'; MVPLogNotFound = 'Nenhum registro de MVP encontrado.' }
     $en = [ordered]@{ AdminAccountLabel = 'Accounts'; AdminCharacterLabel = 'Characters' }
     foreach ($l in Get-ChildItem (Join-Path $FluxDir 'lang') -Filter *.php) {
         $rel = 'lang\' + $l.Name; $t = Read-F $rel
@@ -114,6 +161,15 @@ try {
         $h = $h.Replace('<a href="/doacoes.html">Doações</a></nav>', '<?php /* REATIVAR Doações quando abertas: <a href="/doacoes.html">Doações</a> */ ?></nav>')
     }
     Write-F 'themes\default\header.php' $h
+
+    # 8) Textos fixos de paginas de jogador
+    foreach ($rel in $Subs.Keys) {
+        $pairs = @($Subs[$rel]); if (-not $pairs.Count) { continue }
+        $x = Read-F $rel; $o = $x
+        for ($i = 0; $i -lt $pairs.Count; $i += 2) { $x = $x.Replace($pairs[$i], $pairs[$i + 1]) }
+        if ($rel -match 'item\\(index|view)\.php$') { $x = [regex]::Replace($x, '(?m)^(\s*)No(\s*)$', '${1}Não${2}'); $x = [regex]::Replace($x, '(?m)^(\s*)Yes(\s*)$', '${1}Sim${2}') }
+        if ($x -ne $o) { Write-F $rel $x }
+    }
 
     Write-Host 'Fase 3 aplicada. Recarregue o painel com Ctrl+F5.'
 }
