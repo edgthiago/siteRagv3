@@ -56,6 +56,10 @@ try {
            "`t`t`t'death'`t`t`t=> 'Mortes',`n`t`t`t'mvp'`t`t`t=> 'MVPs',`n`t`t`t'alchemist'`t`t=> 'Alquimistas',`n" +
            "`t`t`t'blacksmith'`t=> 'Ferreiros',`n`t`t`t'homunculus'`t=> 'Homúnculos'`n`t`t),"
     $c = [regex]::Replace($c, "(?s)'ranking'\s*=>\s*array\(\s*'character'\s*=>\s*'[^']*',.*?\),", { param($m) $sub }, 1)
+    # 3b) menu Donations (Purchase/Donate) oculto enquanto as doacoes nao estao abertas.
+    #     Para reativar: restaure o bloco do backup (application.php.pre-rankings) ou rode -Restaurar.
+    $c = [regex]::Replace($c, "(?s)[ \t]*'DonationsLabel'\s*=>\s*array\(.*?\),\r?\n\t\t\),\r?\n",
+        "`t`t// Menu Donations oculto: as doacoes ainda nao estao abertas (bloco removido por install-flux-rankings.ps1).`n")
     [IO.File]::WriteAllText($app, $c, $utf8)
 
     # 4) rotulos nos arquivos de idioma (portugues no pt_br; ingles nos demais)
