@@ -85,3 +85,12 @@ precisa do endereco escrito nas meta tags, entao ao trocar de dominio altere tam
 - Log de drops: hoje `log_filter: 1` grava TODO item em `picklog`. `ragnarok-vps/enable-drop-log.ps1` (nao executado automaticamente) reduz a cartas + `mvplog`; exige reiniciar o map-server.
 - Verificado no rAthena: `VIP_ENABLE` esta comentado em `src/config/core.hpp` => VIP inativo (os numeros de `player.conf` nao valem); `@vip` nao existe.
   Jogador comum (grupo 0, `conf/groups.yml`) so tem `@changedress` e `@resurrect`; os demais comandos da wiki sao do grupo 1 "Super Player".
+
+## Fase 3 (site + FluxCP)
+- `ragnarok-vps/install-flux-fase3.ps1` (backup `*.pre-fase3` em `C:\fluxcp\backup-wiki\fase3` e `-Restaurar`): servidor `FluxRO` -> `RagnaVerse`
+  (`config\servers.php`, so o valor; as senhas do arquivo nao sao tocadas), menu admin e caixa de login em portugues, Re-Install e Doacoes ocultos, rodape em portugues.
+- Os marcadores de schema do FluxCP vivem em `data\logs\schemas\<db>\<ServerName>\`: ao renomear o servidor o script copia os marcadores para o nome novo.
+  Sem isso todas as paginas caem no instalador (Requirement Checks). Linhas de tabelas `cp_*` ja gravadas com o nome antigo (logs do painel, tickets) continuam com `FluxRO`.
+- Menu admin: `Account`/`Character` viraram as chaves `AdminAccountLabel`/`AdminCharacterLabel` (as originais tambem rotulam o menu do jogador).
+- Reativar Doacoes: remova o comentario `DOACOES` do menu nas paginas `.html`, restaure o bloco `DonationsLabel` (backup `application.php.pre-rankings`), `AcceptDonations => true`
+  e o link em `themes\default\header.php` (procure `REATIVAR`). Reativar Re-Install: `REATIVAR Re-Install` em `config\application.php`.

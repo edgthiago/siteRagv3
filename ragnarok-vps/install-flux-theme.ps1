@@ -80,7 +80,7 @@ try {
 
     if ($s -notmatch 'site-nav') {
         $nav = '<nav class="site-nav" aria-label="Site"><a href="/">Início</a><a href="/wiki.html">Wiki</a>' +
-               '<a href="/download.html">Download</a><a href="/noticias.html">Notícias</a><a href="/doacoes.html">Doações</a></nav>'
+               '<a href="/download.html">Download</a><a href="/noticias.html">Notícias</a></nav>'
         $m = [regex]::Match($s, '(<img src="/assets/logo\.png" id="logo"[^>]*/>\s*</a>)')
         if (-not $m.Success) { throw 'Nao encontrei o logo para inserir a barra do site' }
         $s = $s.Remove($m.Index, $m.Length).Insert($m.Index, $m.Value + "`r`n`t`t`t`t`t" + $nav)
