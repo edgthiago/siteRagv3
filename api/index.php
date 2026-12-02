@@ -10,6 +10,7 @@ header('Access-Control-Allow-Headers: Content-Type');
 
 require_once '../config/config.php';
 require_once '../includes/database.php';
+require_once '../includes/live.php';
 
 // Tratamento de CORS
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -19,13 +20,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 try {
     $config = include '../config/config.php';
-    $db = new RagnaDatabase($config);
-    
     $endpoint = $_GET['endpoint'] ?? '';
+    $live = new RagnaLive($config);
+    // status e top usam a RagnaLive (trata a falha do banco sozinha); os demais usam o banco direto
+    $db = in_array($endpoint, ['status', 'top', 'drops'], true) ? null : new RagnaDatabase($config);
     
     switch ($endpoint) {
         case 'status':
-            $data = $db->getServerStatus();
+            $data = $live->status();
+            break;
+
+        case 'top':
+            $data = $live->top();
+            break;
+
+        case 'drops':
+            $data = $live->drops((int)($_GET['limit'] ?? 5));
             break;
             
         case 'ranking':
@@ -40,7 +50,7 @@ try {
             break;
             
         case 'online-count':
-            $status = $db->getServerStatus();
+            $status = $live->status();
             $data = [
                 'online_players' => $status['players_online'],
                 'timestamp' => time()
@@ -55,17 +65,18 @@ try {
     
     // Cache headers
     if (!isset($data['error'])) {
-        header('Cache-Control: public, max-age=60'); // Cache por 1 minuto
+        $ttl = in_array($endpoint, ['status', 'top', 'drops'], true) ? (int) $config['live']['cache_ttl'] : 60;
+        header('Cache-Control: public, max-age=' . $ttl);
         header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
     }
     
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     
-} catch (Exception $e) {
+} catch (Throwable $e) {
+    error_log("API index (" . ($endpoint ?? '-') . "): " . $e->getMessage());
     http_response_code(500);
     echo json_encode([
-        'error' => 'Erro interno do servidor',
-        'message' => $e->getMessage()
+        'error' => 'Erro interno do servidor'
     ], JSON_UNESCAPED_UNICODE);
 }
 ?>

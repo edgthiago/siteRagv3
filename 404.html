@@ -6,11 +6,11 @@
     <title>Página não encontrada | RagnaVerse</title>
     <meta name="description" content="Página não encontrada.">
     <meta name="robots" content="noindex">
-    <link rel="canonical" href="https://ragnaverse.tech/404.html">
+    <link rel="canonical" href="http://177.155.199.116/404.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Página não encontrada | RagnaVerse">
     <meta property="og:description" content="Página não encontrada.">
-    <meta property="og:image" content="https://ragnaverse.tech/assets/og-banner.jpg">
+    <meta property="og:image" content="http://177.155.199.116/assets/og-banner.jpg">
     <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0a0f24">
@@ -27,9 +27,11 @@
                 <a href="/#ficha">Ficha do servidor</a>
                 <a href="/#classes">Classes</a>
                 <a href="/wiki.html">Wiki</a>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
                 <a href="/download.html">Download</a>
                 <a href="/noticias.html">Notícias</a>
-                <a href="/doacoes.html">Doações</a>
+                <a href="/roadmap.html">Roadmap</a>
+                <!-- DOACOES: link do menu oculto enquanto as doacoes nao estiverem abertas. Para reativar, remova o comentario: <a href="/doacoes.html">Doações</a> -->
             </nav>
             <div class="topbar-end">
                 <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
@@ -66,8 +68,9 @@
                     <a href="/wiki.html">Wiki</a>
                     <a href="/download.html">Download</a>
                     <a href="/noticias.html">Notícias</a>
-                    <a href="/doacoes.html">Doações</a>
-                    <a href="#" class="js-discord">Discord</a>
+                    <a href="/roadmap.html">Roadmap</a>
+                    <!-- DOACOES: link do menu oculto enquanto as doacoes nao estiverem abertas. Para reativar, remova o comentario: <a href="/doacoes.html">Doações</a> -->
+                    <a href="#" class="js-discord" hidden>Discord</a>
                     <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
                 </nav>
             </div>
@@ -75,6 +78,7 @@
         </div>
     </footer>
 
+    <script src="/js/site-config.js"></script>
     <script src="/js/v2.js" defer></script>
 </body>
 </html>

@@ -94,9 +94,10 @@ try {
             $processed++;
             
         } catch (Exception $e) {
+            error_log("Analytics event error: " . $e->getMessage());
             $errors[] = [
-                'event' => $event,
-                'error' => $e->getMessage()
+                'event' => $event['type'] ?? null,
+                'error' => 'Falha ao registrar evento'
             ];
         }
     }
@@ -127,8 +128,7 @@ try {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => 'Internal server error',
-        'message' => $e->getMessage()
+        'error' => 'Internal server error'
     ]);
 }
 

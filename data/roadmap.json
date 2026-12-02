@@ -1,0 +1,15 @@
+{
+  "_como_editar": "Edite so este arquivo. Cada item tem: mes (AAAA-MM, ou null para 'Sem data'), titulo, descricao e status ('concluido', 'andamento' ou 'planejado'). Salve e recarregue /roadmap.html: nao precisa mexer em codigo.",
+  "itens": [
+    { "mes": "2026-12", "status": "concluido", "titulo": "Servidor no ar", "descricao": "Servidor Pré-Renovação (nível 99/70) com login, personagens e mapas funcionando, cliente 2022-04-06." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Painel de contas (FluxCP)", "descricao": "Criação de conta, login e painel do jogador em português, com o visual do RagnaVerse." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Rankings", "descricao": "Rankings de jogadores, guildas, zeny, mortes e MVPs, e o Top 5 na página inicial." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Wiki", "descricao": "Guia do servidor, lista de comandos e página do VIP, no site e no painel." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Banco de dados", "descricao": "Busca de itens e monstros da Pré-Renovação e lista de mapas com os monstros de cada um." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Mercado", "descricao": "Busca de itens à venda nas lojas abertas pelos jogadores." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Drops raros", "descricao": "Página com os últimos itens de MVP e cartas conseguidos pelos jogadores (aparece conforme os drops forem registrados)." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Roadmap", "descricao": "Esta página, alimentada por um único arquivo que a equipe edita." },
+    { "mes": null, "status": "planejado", "titulo": "Novidade planejada 1", "descricao": "Edite este item em data/roadmap.json: troque o título, a descrição e, se quiser, o mês." },
+    { "mes": null, "status": "planejado", "titulo": "Novidade planejada 2", "descricao": "Edite este item em data/roadmap.json: troque o título, a descrição e, se quiser, o mês." }
+  ]
+}

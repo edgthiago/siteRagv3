@@ -1,0 +1,33 @@
+/* RagnaVerse - paginas da Wiki dentro do FluxCP (usa as cores do flux-theme.css) */
+.wiki { max-width: 980px; }
+.wiki-nav { margin: 0 0 14px; color: var(--muted); }
+.wiki-lead { color: var(--muted); margin: 0 0 18px; }
+.wiki h2 { margin-top: 18px; }
+.wiki code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--amber-hi); font-family: Consolas, monospace !important; font-size: 13px !important; }
+.wiki .alias { color: var(--muted); font-size: 13px; }
+.wiki .note { color: var(--muted); margin-top: 12px; }
+.wiki .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.wiki [hidden] { display: none !important; }
+.wiki .search { width: 100%; max-width: 460px; padding: 9px 12px; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; margin: 6px 0 12px; }
+.wiki .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 10px 0 18px; }
+.wiki .card { display: block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.wiki .card h3 { border: 0 !important; margin: 0 0 6px; padding: 0 !important; }
+.wiki .card p, .wiki .num-steps p, .wiki .kpi-d { margin: 0; color: var(--muted); }
+.wiki .num-steps { padding-left: 22px; }
+.wiki .num-steps li { margin: 0 0 12px; }
+.wiki .num-steps h3 { border: 0 !important; margin: 0 0 2px; padding: 0 !important; font-size: 1.05rem !important; }
+.wiki .faq details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 8px; }
+.wiki .faq summary { cursor: pointer; font-weight: 700; }
+.wiki .faq details p { margin: 8px 0 0; color: var(--muted); }
+.wiki .table-wrap { overflow-x: auto; }
+.wiki .cmd-table { border-collapse: collapse; width: 100%; }
+.wiki .cmd-table th { text-align: left; color: var(--amber); border-bottom: 1px solid var(--line); padding: 8px 10px; }
+.wiki .cmd-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.wiki .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 10px 0; }
+.wiki .kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.wiki .kpi dt { color: var(--muted); }
+.wiki .kpi dd { margin: 0; font-size: 1.6rem; font-weight: 800; color: var(--amber-hi); }
+.wiki .kpi dd.kpi-d { font-size: 14px; font-weight: 400; color: var(--muted); }
+.wiki .kpi-foot { color: var(--muted); }
+.wiki .btn { display: inline-block; background: var(--amber); color: var(--amber-ink) !important; font-weight: 700; padding: 9px 16px; border-radius: 10px; }
+.wiki .btn:hover { background: var(--amber-hi); text-decoration: none; }

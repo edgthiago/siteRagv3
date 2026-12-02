@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
-    <title>Apoie o RagnaVerse | Doações e VIP</title>
-    <meta name="description" content="Apoie o RagnaVerse: doe por PIX e receba benefícios VIP como bônus de EXP e drop.">
+    <title>Doações | RagnaVerse</title>
+    <meta name="description" content="As doações do RagnaVerse ainda não estão abertas.">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://ragnaverse.tech/doacoes.html">
+    <link rel="canonical" href="http://177.155.199.116/doacoes.html">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Apoie o RagnaVerse | Doações e VIP">
-    <meta property="og:description" content="Apoie o RagnaVerse: doe por PIX e receba benefícios VIP como bônus de EXP e drop.">
-    <meta property="og:image" content="https://ragnaverse.tech/assets/og-banner.jpg">
+    <meta property="og:title" content="Doações | RagnaVerse">
+    <meta property="og:description" content="As doações do RagnaVerse ainda não estão abertas.">
+    <meta property="og:image" content="http://177.155.199.116/assets/og-banner.jpg">
     <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
@@ -33,8 +33,10 @@
                 <a href="index.html#ficha">Ficha do servidor</a>
                 <a href="index.html#classes">Classes</a>
                 <a href="wiki.html">Wiki</a>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
                 <a href="download.html">Download</a>
                 <a href="noticias.html">Notícias</a>
+                <a href="/roadmap.html">Roadmap</a>
                 <a href="doacoes.html" aria-current="page">Doações</a>
             </nav>
             <div class="topbar-end">
@@ -50,45 +52,23 @@
 
     <main id="conteudo">
         <section class="page-head page-head-art art-doacoes"><div class="wrap">
-            <h1>Apoie o RagnaVerse</h1>
-            <p>Sua doação mantém o servidor no ar e financia os eventos. Os benefícios VIP são para quem quiser apoiar, jogar é sempre grátis.</p>
+            <h1>Doações</h1>
+            <p>Jogar no RagnaVerse é grátis.</p>
         </div></section>
 
         <div class="wrap page-body">
-            <section aria-labelledby="met-t">
-                <h2 id="met-t">Como doar</h2>
+            <section aria-labelledby="aviso-t">
+                <h2 id="aviso-t">Doações ainda não estão abertas</h2>
                 <div class="hero-card">
                     <div>
-                        <h3>PIX</h3>
-                        <p>Chave: <strong style="color:var(--text)">ragna.verse@pix.com</strong></p>
-                        <p class="note">Depois de pagar, envie o comprovante no Discord com seu usuário. Cartão e PayPal chegam em breve.</p>
+                        <p>Ainda não estamos recebendo doações. Quando elas forem abertas, as instruções vão aparecer aqui.</p>
+                        <p class="note">Nenhum pagamento é necessário para criar conta ou jogar.</p>
                     </div>
-                    <button type="button" id="copy-pix" class="btn btn-primary">Copiar chave</button>
-                </div>
-            </section>
-
-            <section aria-labelledby="vip-t">
-                <h2 id="vip-t">O que o VIP dá</h2>
-                <div class="benefits">
-                    <div class="benefit"><h3>+30% de EXP</h3><p>Evolua mais rápido com bônus de experiência.</p></div>
-                    <div class="benefit"><h3>+10% de drop</h3><p>Mais chance de conseguir itens raros.</p></div>
-                    <div class="benefit"><h3>Áreas exclusivas</h3><p>Mapas e dungeons reservados para VIPs.</p></div>
-                    <div class="benefit"><h3>Tag de apoiador</h3><p>Destaque no jogo e no Discord.</p></div>
-                    <div class="benefit"><h3>Sorteios mensais</h3><p>ROPs e itens raros para os apoiadores.</p></div>
-                    <div class="benefit"><h3>Suporte prioritário</h3><p>Canal VIP no Discord.</p></div>
-                </div>
-            </section>
-
-            <section aria-labelledby="faq-t">
-                <h2 id="faq-t">Perguntas frequentes</h2>
-                <div class="faq">
-                    <details><summary>Como recebo os benefícios?</summary><p>Depois de doar, envie o comprovante no Discord com o seu usuário do jogo. A equipe ativa os benefícios em até 24 horas.</p></details>
-                    <details><summary>Posso doar qualquer valor?</summary><p>Sim. Qualquer valor ajuda o servidor.</p></details>
-                    <details><summary>Com quem falo sobre doações?</summary><p>No Discord ou por e-mail em suporte@ragnaverse.com.</p></details>
                 </div>
             </section>
         </div>
     </main>
+
 
     <footer class="footer">
         <div class="wrap">
@@ -99,8 +79,9 @@
                     <a href="wiki.html">Wiki</a>
                     <a href="download.html">Download</a>
                     <a href="noticias.html">Notícias</a>
-                    <a href="doacoes.html">Doações</a>
-                    <a href="#" class="js-discord">Discord</a>
+                    <a href="/roadmap.html">Roadmap</a>
+                <!-- DOACOES: link do menu oculto enquanto as doacoes nao estiverem abertas. Para reativar, remova o comentario: <a href="doacoes.html">Doações</a> -->
+                    <a href="#" class="js-discord" hidden>Discord</a>
                     <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
                 </nav>
             </div>
@@ -108,6 +89,7 @@
         </div>
     </footer>
 
+    <script src="js/site-config.js"></script>
     <script src="js/v2.js" defer></script>
 </body>
 </html>

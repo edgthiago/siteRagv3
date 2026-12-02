@@ -40,7 +40,7 @@ if n != 1 and '/assets/logo.png' not in s:
 # 3) barra de navegacao do site ao lado do logo (e o logo leva ao site)
 if 'site-nav' not in s:
     nav = ('<nav class="site-nav" aria-label="Site"><a href="/">Início</a><a href="/wiki.html">Wiki</a>'
-           '<a href="/download.html">Download</a><a href="/noticias.html">Notícias</a><a href="/doacoes.html">Doações</a></nav>')
+           '<a href="/download.html">Download</a><a href="/noticias.html">Notícias</a></nav>')
     s, n = re.subn(r'(<img src="/assets/logo\.png" id="logo"[^>]*/>\s*</a>)', lambda m: m.group(1) + '\n\t\t\t\t\t' + nav, s, count=1)
     if n != 1:
         sys.exit('Nao encontrei o logo para inserir a barra do site')

@@ -1,0 +1,259 @@
+<?php
+/**
+ * Dados ao vivo para a home: status dos servicos, contadores, recorde de online,
+ * rates reais (lidas do rAthena) e top 5. Somente leitura.
+ *
+ * - Nunca expõe erro de banco: detalhes vao so para o log (error_log).
+ * - Cache em arquivo por alguns segundos (config live.cache_ttl).
+ * - O recorde de online e o cache ficam em live.data_dir, FORA do repositorio.
+ */
+require_once __DIR__ . '/jobs.php';
+
+class RagnaLive {
+    private $cfg;
+    private $db;
+
+    public function __construct(array $config) {
+        $this->cfg = $config['live'];
+        $this->db  = $config['db'];
+    }
+
+    /* ---------- infraestrutura ---------- */
+
+    private function dataDir() {
+        $dir = $this->cfg['data_dir'];
+        if (!is_dir($dir)) { @mkdir($dir, 0775, true); }
+        return is_dir($dir) && is_writable($dir) ? $dir : null;
+    }
+
+    /** Cache em arquivo: devolve o valor guardado se tiver menos de cache_ttl segundos. */
+    private function cached($key, callable $fn) {
+        $dir = $this->dataDir();
+        $file = $dir ? $dir . DIRECTORY_SEPARATOR . 'cache-' . $key . '.json' : null;
+        $ttl = (int) $this->cfg['cache_ttl'];
+        if ($file && is_readable($file) && (time() - (int) @filemtime($file)) < $ttl) {
+            $c = json_decode((string) @file_get_contents($file), true);
+            if (is_array($c)) { return $c; }
+        }
+        $data = $fn();
+        if ($file) {
+            $tmp = $file . '.' . getmypid() . '.tmp';
+            if (@file_put_contents($tmp, json_encode($data, JSON_UNESCAPED_UNICODE)) !== false) {
+                if (!@rename($tmp, $file)) { @unlink($tmp); }
+            }
+        }
+        return $data;
+    }
+
+    private function pdo() {
+        $c = $this->db;
+        $dsn = "mysql:host={$c['host']};port={$c['port']};dbname={$c['main_db']};charset={$c['charset']}";
+        return new PDO($dsn, $c['username'], $c['password'], [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_TIMEOUT => 3,
+        ]);
+    }
+
+    /* ---------- servicos (login / char / map) ---------- */
+
+    private function services() {
+        $out = [];
+        foreach ($this->cfg['ports'] as $name => $port) {
+            $s = @fsockopen($this->cfg['host'], (int) $port, $errno, $errstr, 0.5);
+            $out[$name] = $s !== false;
+            if ($s) { fclose($s); }
+        }
+        return $out;
+    }
+
+    /* ---------- recorde de online ---------- */
+
+    private function peak($now) {
+        $dir = $this->dataDir();
+        if (!$dir) { return ['peak' => (int) $now, 'at' => null]; }
+        $fh = @fopen($dir . DIRECTORY_SEPARATOR . 'online-peak.json', 'c+');
+        if (!$fh) { return ['peak' => (int) $now, 'at' => null]; }
+        flock($fh, LOCK_EX);
+        $d = json_decode((string) stream_get_contents($fh), true);
+        if (!is_array($d) || !isset($d['peak'])) { $d = ['peak' => 0, 'at' => null]; }
+        if ($now > $d['peak']) {
+            $d = ['peak' => (int) $now, 'at' => date('c')];
+            ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($d));
+        }
+        flock($fh, LOCK_UN); fclose($fh);
+        return ['peak' => (int) $d['peak'], 'at' => $d['at']];
+    }
+
+    /* ---------- rates reais (conf do rAthena) ---------- */
+
+    private function readConf($file, array &$into) {
+        if (!is_readable($file)) { return false; }
+        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            $line = trim($line);
+            if ($line === '' || strpos($line, '//') === 0) { continue; }
+            if (preg_match('/^([a-z_0-9]+)\s*:\s*(-?\d+)/i', $line, $m)) { $into[strtolower($m[1])] = (int) $m[2]; }
+        }
+        return true;
+    }
+
+    /** Rates como multiplicador (100 = 1x). null se nao der para ler os arquivos. */
+    private function rates() {
+        $base = rtrim($this->cfg['rathena_dir'], '\\/') . DIRECTORY_SEPARATOR . 'conf' . DIRECTORY_SEPARATOR;
+        $v = [];
+        $ok = $this->readConf($base . 'battle' . DIRECTORY_SEPARATOR . 'exp.conf', $v)
+            & $this->readConf($base . 'battle' . DIRECTORY_SEPARATOR . 'drops.conf', $v);
+        $this->readConf($base . 'import' . DIRECTORY_SEPARATOR . 'battle_conf.txt', $v); // sobrescreve
+        if (!$ok || !isset($v['base_exp_rate'], $v['job_exp_rate'])) { return null; }
+        $drops = [];
+        foreach (['item_rate_common', 'item_rate_heal', 'item_rate_use', 'item_rate_equip', 'item_rate_card'] as $k) {
+            if (isset($v[$k])) { $drops[] = $v[$k]; }
+        }
+        $dropSame = $drops && count(array_unique($drops)) === 1;
+        return [
+            'base' => $v['base_exp_rate'] / 100,
+            'job'  => $v['job_exp_rate'] / 100,
+            'drop' => $dropSame ? $drops[0] / 100 : null,   // null = varia por tipo de item
+        ];
+    }
+
+    /* ---------- endpoints ---------- */
+
+    public function status() {
+        return $this->cached('status', function () {
+            $svc = $this->services();
+            $up = !in_array(false, $svc, true);
+            $out = [
+                'online' => $up,
+                'services' => $svc,
+                'db_ok' => false,
+                'players_online' => 0,
+                'total_accounts' => 0,
+                'total_characters' => 0,
+                'total_guilds' => 0,
+                'peak_online' => 0,
+                'peak_at' => null,
+                'rates' => $this->rates(),
+                'server_time' => date('c'),
+                'timezone' => date_default_timezone_get(),
+            ];
+            try {
+                $row = $this->pdo()->query(
+                    "SELECT (SELECT COUNT(*) FROM `char` WHERE `online` = 1) AS o,
+                            (SELECT COUNT(*) FROM `login` WHERE `sex` <> 'S') AS a,
+                            (SELECT COUNT(*) FROM `char`) AS c,
+                            (SELECT COUNT(*) FROM `guild`) AS g"
+                )->fetch();
+                $out['db_ok'] = true;
+                $out['players_online'] = $up ? (int) $row['o'] : 0; // se o jogo caiu, flags 'online' podem estar velhas
+                $out['total_accounts'] = (int) $row['a'];
+                $out['total_characters'] = (int) $row['c'];
+                $out['total_guilds'] = (int) $row['g'];
+                $p = $this->peak($out['players_online']);
+                $out['peak_online'] = $p['peak'];
+                $out['peak_at'] = $p['at'];
+            } catch (Throwable $e) {
+                error_log('RagnaLive::status: ' . $e->getMessage()); // detalhe so no log
+            }
+            return $out;
+        });
+    }
+
+    /** Top 5 jogadores e guildas: so nomes de personagens/guildas, classe e nivel. */
+    public function top() {
+        return $this->cached('top', function () {
+            $out = ['available' => false, 'players' => [], 'guilds' => []];
+            try {
+                $pdo = $this->pdo();
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $rows = $pdo->query(
+                    "SELECT c.`name`, c.`class`, c.`base_level`, c.`job_level`
+                       FROM `char` c JOIN `login` l ON l.`account_id` = c.`account_id`
+                      WHERE l.`state` = 0 AND l.`group_id` NOT IN ($hidden)
+                        AND c.`base_level` > 1 AND (c.`delete_date` IS NULL OR c.`delete_date` = 0)
+                      ORDER BY c.`base_level` DESC, c.`base_exp` DESC, c.`job_level` DESC
+                      LIMIT 5"
+                )->fetchAll();
+                foreach ($rows as $r) {
+                    $out['players'][] = [
+                        'name' => $r['name'],
+                        'class' => rv_job_name($r['class']),
+                        'level' => (int) $r['base_level'],
+                        'job_level' => (int) $r['job_level'],
+                    ];
+                }
+                $rows = $pdo->query(
+                    "SELECT g.`name`, g.`guild_lv`,
+                            (SELECT COUNT(*) FROM `char` c WHERE c.`guild_id` = g.`guild_id`) AS members
+                       FROM `guild` g
+                      ORDER BY g.`guild_lv` DESC, g.`exp` DESC
+                      LIMIT 5"
+                )->fetchAll();
+                foreach ($rows as $r) {
+                    $out['guilds'][] = ['name' => $r['name'], 'level' => (int) $r['guild_lv'], 'members' => (int) $r['members']];
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::top: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+    /**
+     * Ultimos drops raros (itens de MVP e cartas): so personagem, item, monstro e data.
+     * Nunca devolve conta, IP ou grupo. Equipe fica de fora (live.hidden_groups).
+     * MVP: tabela mvplog (exata). Cartas: picklog 'P' (jogador pegou) ligada ao 'M' (monstro soltou) do
+     * mesmo item e mapa, ate 120 s antes. Vazio enquanto o rAthena nao tiver registrado nada.
+     */
+    public function drops($limit = 5) {
+        $limit = max(1, min(20, (int) $limit));
+        return $this->cached('drops' . $limit, function () use ($limit) {
+            $out = ['available' => false, 'drops' => []];
+            try {
+                $pdo = $this->pdo();
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $rows = $pdo->query(
+                    "SELECT m.`mvp_date` AS dt, c.`name` AS char_name, i.`name_english` AS item_name, mo.`name_english` AS mob_name, 'MVP' AS kind
+                       FROM `mvplog` m
+                       JOIN `char` c ON c.`char_id` = m.`kill_char_id`
+                       JOIN `login` l ON l.`account_id` = c.`account_id`
+                       JOIN `item_db` i ON i.`id` = m.`prize`
+                       LEFT JOIN `mob_db` mo ON mo.`id` = m.`monster_id`
+                      WHERE m.`prize` > 0 AND l.`group_id` NOT IN ($hidden)
+                      ORDER BY m.`mvp_date` DESC LIMIT $limit"
+                )->fetchAll();
+                $cards = $pdo->query(
+                    "SELECT p.`time` AS dt, c.`name` AS char_name, i.`name_english` AS item_name,
+                            (SELECT mo.`name_english` FROM `picklog` d JOIN `mob_db` mo ON mo.`id` = d.`char_id`
+                              WHERE d.`type` = 'M' AND d.`nameid` = p.`nameid` AND d.`map` = p.`map`
+                                AND d.`time` <= p.`time` AND d.`time` >= p.`time` - INTERVAL 120 SECOND
+                              ORDER BY d.`time` DESC LIMIT 1) AS mob_name,
+                            'Carta' AS kind
+                       FROM `picklog` p
+                       JOIN `item_db` i ON i.`id` = p.`nameid` AND i.`type` = 'Card'
+                       JOIN `char` c ON c.`char_id` = p.`char_id`
+                       JOIN `login` l ON l.`account_id` = c.`account_id`
+                      WHERE p.`type` = 'P' AND p.`amount` > 0 AND l.`group_id` NOT IN ($hidden)
+                      ORDER BY p.`time` DESC LIMIT $limit"
+                )->fetchAll();
+                foreach ($cards as $r) { if ($r['mob_name']) { $rows[] = $r; } }   // so quando da para saber o monstro
+                usort($rows, function ($a, $b) { return strcmp($b['dt'], $a['dt']); });
+                foreach (array_slice($rows, 0, $limit) as $r) {
+                    $out['drops'][] = [
+                        'character' => $r['char_name'],
+                        'item' => $r['item_name'],
+                        'monster' => $r['mob_name'],
+                        'kind' => $r['kind'],
+                        'at' => date('c', strtotime($r['dt'])),
+                    ];
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::drops: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
+}

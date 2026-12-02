@@ -1,0 +1,55 @@
+<?php if (!defined('FLUX_ROOT')) exit; ?>
+<link rel="stylesheet" href="/css/flux-wiki.css" type="text/css" />
+<div class="wiki">
+<p class="wiki-nav"><a href="<?php echo $this->url('wiki') ?>">Guia do servidor</a> · <a href="<?php echo $this->url('wiki','comandos') ?>">Comandos</a> · <a href="<?php echo $this->url('wiki','vip') ?>">VIP</a></p>
+<h2>Guia do servidor</h2>
+<p class="wiki-lead">Guias para começar a jogar e aproveitar o servidor. Tudo aqui descreve o que o servidor realmente tem.</p>
+<div class="wiki-tools">
+                <label class="sr-only" for="wiki-q">Buscar na Wiki</label>
+                <input class="search" id="wiki-q" type="search" placeholder="Buscar na Wiki: comando, VIP, rates..." autocomplete="off" data-filter=".f-item" data-sections=".f-sec" data-empty="wiki-empty">
+                <p class="search-empty" id="wiki-empty" role="status" hidden>Nada encontrado. Tente outra palavra.</p>
+            </div>
+
+            <section class="f-sec" aria-labelledby="guias-t">
+                <h2 id="guias-t">Guias</h2>
+                <div class="cols cols-3">
+                    <a class="card card-link f-item" href="<?php echo $this->url('wiki','comandos') ?>"><h3>Comandos do jogador</h3><p>Os comandos do chat: o que todo jogador pode usar e o que é exclusivo de contas Super Player.</p></a>
+                    <a class="card card-link f-item" href="<?php echo $this->url('wiki','vip') ?>"><h3>VIP</h3><p>Situação do VIP no servidor.</p></a>
+                    <a class="card card-link f-item" href="/#ficha"><h3>Ficha do servidor</h3><p>Modo, rates e versão do cliente. Tudo em uma tabela.</p></a>
+                </div>
+            </section>
+
+            <section class="f-sec" aria-labelledby="pp-t">
+                <h2 id="pp-t">Primeiros passos</h2>
+                <ol class="num-steps">
+                    <li class="f-item"><h3>Crie a conta</h3><p>Pelo site, com usuário, senha e e-mail.</p></li>
+                    <li class="f-item"><h3>Instale o cliente</h3><p>Use a versão 2022-04-06. Veja a página de download.</p></li>
+                    <li class="f-item"><h3>Escolha a classe</h3><p>Crie seu personagem e entre em Midgard.</p></li>
+                    <li class="f-item"><h3>Veja os comandos</h3><p>A lista de comandos mostra o que cada tipo de conta pode usar no chat do jogo.</p></li>
+                </ol>
+            </section>
+
+            <section class="f-sec" aria-labelledby="faq-t">
+                <h2 id="faq-t">Perguntas frequentes</h2>
+                <div class="faq">
+                    <details class="f-item"><summary>Como vejo as rates do servidor?</summary><p>As rates em vigor aparecem na Ficha do servidor, na página inicial (lidas direto do servidor). Contas Super Player também veem com <code>@rates</code> no chat.</p></details>
+                    <details class="f-item"><summary>Como recebo os itens direto na mochila?</summary><p>Contas Super Player usam <code>@autoloot on</code>. Com <code>@alootid +ID</code> escolhem itens específicos.</p></details>
+                    <details class="f-item"><summary>Como descubro de qual monstro vem um item?</summary><p>Pelo site, use o Banco de itens e o Banco de monstros (menu Banco de dados do painel). No jogo, contas Super Player têm <code>@whodrops nome do item</code> e <code>@mobinfo nome do monstro</code>.</p></details>
+                    <details class="f-item"><summary>Como sei onde um monstro aparece?</summary><p>Pelo site, veja a página de Mapas do painel (Banco de dados) ou abra o monstro no Banco de monstros. No jogo, contas Super Player têm <code>@whereis nome do monstro</code>.</p></details>
+                    <details class="f-item"><summary>O personagem travou ou ficou fora de posição.</summary><p>Contas Super Player podem digitar <code>@refresh</code> para sincronizar a posição e o estado com o servidor. Para as demais, relogar resolve.</p></details>
+                    <details class="f-item"><summary>Preciso falar com a equipe dentro do jogo.</summary><p>Contas Super Player usam <code>@request sua mensagem</code>, que chega para todos os GMs conectados. Para as demais contas, fale com a equipe quando ela estiver no ar.</p></details>
+                </div>
+            </section>
+</div>
+<script>
+(function () {
+  var q = document.querySelector('.wiki .search'); if (!q) return;
+  var items = document.querySelectorAll(q.getAttribute('data-filter')), secs = q.getAttribute('data-sections') ? document.querySelectorAll(q.getAttribute('data-sections')) : [], empty = document.getElementById(q.getAttribute('data-empty'));
+  q.addEventListener('input', function () {
+    var v = q.value.trim().toLowerCase(), n = 0;
+    items.forEach(function (el) { var ok = !v || el.textContent.toLowerCase().indexOf(v) > -1; el.hidden = !ok; if (ok) n++; });
+    secs.forEach(function (s) { s.hidden = !!v && !s.querySelector('.f-item:not([hidden])'); });
+    if (empty) empty.hidden = n > 0;
+  });
+})();
+</script>
