@@ -200,4 +200,60 @@ class RagnaLive {
             return $out;
         });
     }
+    /**
+     * Ultimos drops raros (itens de MVP e cartas): so personagem, item, monstro e data.
+     * Nunca devolve conta, IP ou grupo. Equipe fica de fora (live.hidden_groups).
+     * MVP: tabela mvplog (exata). Cartas: picklog 'P' (jogador pegou) ligada ao 'M' (monstro soltou) do
+     * mesmo item e mapa, ate 120 s antes. Vazio enquanto o rAthena nao tiver registrado nada.
+     */
+    public function drops($limit = 5) {
+        $limit = max(1, min(20, (int) $limit));
+        return $this->cached('drops' . $limit, function () use ($limit) {
+            $out = ['available' => false, 'drops' => []];
+            try {
+                $pdo = $this->pdo();
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $rows = $pdo->query(
+                    "SELECT m.`mvp_date` AS dt, c.`name` AS char_name, i.`name_english` AS item_name, mo.`name_english` AS mob_name, 'MVP' AS kind
+                       FROM `mvplog` m
+                       JOIN `char` c ON c.`char_id` = m.`kill_char_id`
+                       JOIN `login` l ON l.`account_id` = c.`account_id`
+                       JOIN `item_db` i ON i.`id` = m.`prize`
+                       LEFT JOIN `mob_db` mo ON mo.`id` = m.`monster_id`
+                      WHERE m.`prize` > 0 AND l.`group_id` NOT IN ($hidden)
+                      ORDER BY m.`mvp_date` DESC LIMIT $limit"
+                )->fetchAll();
+                $cards = $pdo->query(
+                    "SELECT p.`time` AS dt, c.`name` AS char_name, i.`name_english` AS item_name,
+                            (SELECT mo.`name_english` FROM `picklog` d JOIN `mob_db` mo ON mo.`id` = d.`char_id`
+                              WHERE d.`type` = 'M' AND d.`nameid` = p.`nameid` AND d.`map` = p.`map`
+                                AND d.`time` <= p.`time` AND d.`time` >= p.`time` - INTERVAL 120 SECOND
+                              ORDER BY d.`time` DESC LIMIT 1) AS mob_name,
+                            'Carta' AS kind
+                       FROM `picklog` p
+                       JOIN `item_db` i ON i.`id` = p.`nameid` AND i.`type` = 'Card'
+                       JOIN `char` c ON c.`char_id` = p.`char_id`
+                       JOIN `login` l ON l.`account_id` = c.`account_id`
+                      WHERE p.`type` = 'P' AND p.`amount` > 0 AND l.`group_id` NOT IN ($hidden)
+                      ORDER BY p.`time` DESC LIMIT $limit"
+                )->fetchAll();
+                foreach ($cards as $r) { if ($r['mob_name']) { $rows[] = $r; } }   // so quando da para saber o monstro
+                usort($rows, function ($a, $b) { return strcmp($b['dt'], $a['dt']); });
+                foreach (array_slice($rows, 0, $limit) as $r) {
+                    $out['drops'][] = [
+                        'character' => $r['char_name'],
+                        'item' => $r['item_name'],
+                        'monster' => $r['mob_name'],
+                        'kind' => $r['kind'],
+                        'at' => date('c', strtotime($r['dt'])),
+                    ];
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::drops: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
 }

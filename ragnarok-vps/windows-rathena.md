@@ -75,3 +75,13 @@ precisa do endereco escrito nas meta tags, entao ao trocar de dominio altere tam
 - Dados de runtime FORA do repo, em `C:\ragnaverse\data` (`RAGNAVERSE_DATA`): `online-peak.json` (recorde) e `cache-*.json` (cache de 10 s).
 - Rates: lidas de `C:\rathena\conf\battle\exp.conf`, `drops.conf` e `conf\import\battle_conf.txt` (`RATHENA_DIR`).
 - O top 5 oculta contas da equipe (`live.hidden_groups`) e mostra so nome do personagem/guilda, classe e nivel.
+
+## Fase 2 (site + FluxCP)
+- `ragnarok-vps/install-flux-fase2.ps1` (com backup `*.pre-fase2` em `C:\fluxcp\backup-wiki\config` e `-Restaurar`): modulos `map` (Mapas),
+  `mercado` (busca de itens a venda em vendings) e `drops` (Drops raros) + menus (Banco de dados > Mapas; grupo Mercado; Rankings > Drops raros; Roadmap).
+  Mapas le `C:\rathena\npc\pre-re\scripts_monsters.conf` (so os spawns carregados) e `db\map_index.txt`; cache em `C:\fluxcp\data\tmp`.
+- Roadmap: unico arquivo editavel `data/roadmap.json` (mes, titulo, descricao, status concluido/andamento/planejado), lido por `roadmap.html` e pelo bloco da home.
+- API: `/api/?endpoint=drops&limit=5` (so personagem, item, monstro e data; equipe oculta).
+- Log de drops: hoje `log_filter: 1` grava TODO item em `picklog`. `ragnarok-vps/enable-drop-log.ps1` (nao executado automaticamente) reduz a cartas + `mvplog`; exige reiniciar o map-server.
+- Verificado no rAthena: `VIP_ENABLE` esta comentado em `src/config/core.hpp` => VIP inativo (os numeros de `player.conf` nao valem); `@vip` nao existe.
+  Jogador comum (grupo 0, `conf/groups.yml`) so tem `@changedress` e `@resurrect`; os demais comandos da wiki sao do grupo 1 "Super Player".

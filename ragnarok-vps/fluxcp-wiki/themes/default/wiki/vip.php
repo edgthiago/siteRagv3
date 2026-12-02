@@ -3,22 +3,10 @@
 <div class="wiki">
 <p class="wiki-nav"><a href="<?php echo $this->url('wiki') ?>">Guia do servidor</a> · <a href="<?php echo $this->url('wiki','comandos') ?>">Comandos</a> · <a href="<?php echo $this->url('wiki','vip') ?>">VIP</a></p>
 <h2>VIP</h2>
-<p class="wiki-lead">O VIP é opcional e dá bônus a quem apoia o servidor. Jogar continua grátis.</p>
-<section aria-labelledby="bonus-t">
-                <h2 id="bonus-t">O que o VIP dá</h2>
-                <dl class="kpis">
-                    <div class="kpi"><dt>EXP de base</dt><dd>+50%</dd><dd class="kpi-d">Soma à rate do servidor.</dd></div>
-                    <div class="kpi"><dt>EXP de classe</dt><dd>+50%</dd><dd class="kpi-d">Soma à rate do servidor.</dd></div>
-                    <div class="kpi"><dt>Drop de itens</dt><dd>+50%</dd><dd class="kpi-d">Chance extra de drop.</dd></div>
-                    <div class="kpi"><dt>Armazém</dt><dd>+300</dd><dd class="kpi-d">Espaços a mais para guardar itens.</dd></div>
-                </dl>
-                <p class="kpi-foot"><span>Mostra as rates ao entrar <b>Sim</b></span></p>
-                <p class="note">Os bônus de experiência e de drop se somam às rates do servidor. Use <code>@rates</code> no jogo para ver os valores em vigor.</p>
-            </section>
-
-            <section aria-labelledby="como-t">
-                <h2 id="como-t">Como ativar</h2>
-                <p class="note">O VIP ainda não está disponível: as doações ainda não estão abertas. Quando abrirmos, o passo a passo aparece aqui.</p>
+<p class="wiki-lead">O VIP ainda não está ativo no servidor. Jogar é grátis.</p>
+<section aria-labelledby="sit-t">
+                <h2 id="sit-t">Situação do VIP</h2>
+                <p class="note">O sistema de VIP ainda não foi ativado neste servidor: nenhuma conta recebe bônus de VIP e não há como ativá-lo hoje. Se isso mudar, avisamos nas Notícias e esta página passa a mostrar o que o VIP dá e como ativar.</p>
             </section>
 </div>
 <script>

@@ -23,7 +23,7 @@ try {
     $endpoint = $_GET['endpoint'] ?? '';
     $live = new RagnaLive($config);
     // status e top usam a RagnaLive (trata a falha do banco sozinha); os demais usam o banco direto
-    $db = in_array($endpoint, ['status', 'top'], true) ? null : new RagnaDatabase($config);
+    $db = in_array($endpoint, ['status', 'top', 'drops'], true) ? null : new RagnaDatabase($config);
     
     switch ($endpoint) {
         case 'status':
@@ -32,6 +32,10 @@ try {
 
         case 'top':
             $data = $live->top();
+            break;
+
+        case 'drops':
+            $data = $live->drops((int)($_GET['limit'] ?? 5));
             break;
             
         case 'ranking':
@@ -61,7 +65,7 @@ try {
     
     // Cache headers
     if (!isset($data['error'])) {
-        $ttl = in_array($endpoint, ['status', 'top'], true) ? (int) $config['live']['cache_ttl'] : 60;
+        $ttl = in_array($endpoint, ['status', 'top', 'drops'], true) ? (int) $config['live']['cache_ttl'] : 60;
         header('Cache-Control: public, max-age=' . $ttl);
         header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
     }

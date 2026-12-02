@@ -61,7 +61,11 @@
     'Guild Level': 'Nível da guilda', 'Castles Owned': 'Castelos', 'Members': 'Membros', 'Average Level': 'Nível médio',
     'Fame Points': 'Pontos de fama', 'Owner Name': 'Dono', 'Intimacy': 'Intimidade', 'Kills': 'Abates', 'All': 'Todas',
     'Filter by job class:': 'Filtrar por classe:', 'Filter by class:': 'Filtrar por classe:',
-    'No guilds found.': 'Nenhuma guilda encontrada.', 'There are no homunculi.': 'Ainda não há homúnculos.'
+    'No guilds found.': 'Nenhuma guilda encontrada.', 'There are no homunculi.': 'Ainda não há homúnculos.',
+    // Lojas (vendedores/compradores), Mapas e Mercado
+    'Vendors': 'Lojas abertas', 'Vendor ID': 'ID da loja', 'Vendor Name': 'Vendedor', 'Buyers': 'Compradores', 'Buyer ID': 'ID do comprador',
+    'Buyer Name': 'Comprador', 'Title': 'Título', 'Gender': 'Sexo', 'Map': 'Mapa', 'Amount': 'Quantidade', 'Price': 'Preço', 'Refine': 'Refino',
+    'Slots': 'Slots', 'None': 'Nenhum', 'ID': 'ID', 'No Vendors found.': 'Nenhuma loja aberta no momento.', 'No Buyers found.': 'Nenhum comprador no momento.'
   };
   var TOPNOUNS = { 'Characters': 'jogadores', 'Guilds': 'guildas', 'Richest Characters': 'mais ricos', 'Most Killed Characters': 'que mais morreram', 'Alchemist Characters': 'alquimistas', 'Blacksmith Characters': 'ferreiros', 'Homunculi': 'homúnculos' };
   var NOUNS = { 'Characters': 'personagens', 'Guilds': 'guildas', 'Alchemists': 'alquimistas', 'Blacksmiths': 'ferreiros' };

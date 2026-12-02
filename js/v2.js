@@ -91,13 +91,82 @@
       function (item, g) { item.appendChild(span('top-name', g.name)); item.appendChild(span('top-meta', 'Nv ' + g.level + ' · ' + g.members + (g.members === 1 ? ' membro' : ' membros'))); });
   }
 
-  function getJSON(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  // ---------- Drops raros (ultimos 5, via API) ----------
+  function fmtDate(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: C.timezone || 'America/Sao_Paulo' });
+  }
+  function setDrops(d) {
+    var ok = d && d.available;
+    fillList('home-drops', ok ? d.drops : null,
+      ok ? 'Ainda não há drops raros registrados. Assim que alguém conseguir uma carta ou um item de MVP, ele aparece aqui.' : 'Drops raros indisponíveis no momento.',
+      function (item, r) {
+        var w = span('drop-item', ''); var b = document.createElement('b'); b.textContent = r.character;
+        w.appendChild(b); w.appendChild(document.createTextNode(' conseguiu ' + r.item));
+        var s = document.createElement('small'); s.textContent = (r.monster ? 'de ' + r.monster + ' · ' : '') + fmtDate(r.at);
+        w.appendChild(s); item.appendChild(w);
+      });
+  }
+
+  // ---------- Roadmap (arquivo unico: /data/roadmap.json) ----------
+  var RM_TAG = { concluido: 'Concluído', andamento: 'Em andamento', planejado: 'Planejado' };
+  function rmClass(s) { return 'rm-tag ' + (RM_TAG[s] ? s : 'planejado'); }
+  function rmItem(it) {
+    var box = document.createElement('div'); box.className = 'rm-item';
+    var h = document.createElement('h3'); h.appendChild(document.createTextNode(it.titulo || ''));
+    h.appendChild(span(rmClass(it.status), RM_TAG[it.status] || RM_TAG.planejado));
+    box.appendChild(h);
+    if (it.descricao) { var p = document.createElement('p'); p.textContent = it.descricao; box.appendChild(p); }
+    return box;
+  }
+  function monthLabel(m) {
+    var x = /^(\d{4})-(\d{2})$/.exec(m || ''); if (!x) return 'Sem data definida';
+    var s = new Date(+x[1], +x[2] - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function setRoadmapPage(d) {
+    var box = document.getElementById('roadmap-list'); if (!box) return;
+    box.textContent = '';
+    var items = d && d.itens ? d.itens : [];
+    if (!items.length) {
+      var n = document.createElement('p'); n.className = 'note';
+      n.textContent = d ? 'O roadmap ainda não foi preenchido.' : 'Não foi possível carregar o roadmap agora. Tente de novo em alguns minutos.';
+      box.appendChild(n); return;
+    }
+    var months = [];
+    items.forEach(function (it) { var m = it.mes || ''; if (months.indexOf(m) < 0) months.push(m); });
+    months.sort(function (a, b) { return a === '' ? 1 : b === '' ? -1 : (a < b ? 1 : -1); });   // mais recente primeiro; sem data por ultimo
+    months.forEach(function (m) {
+      var h = document.createElement('h3'); h.className = 'rm-month'; h.textContent = monthLabel(m); box.appendChild(h);
+      var g = document.createElement('div'); g.className = 'rm-group';
+      items.filter(function (it) { return (it.mes || '') === m; }).forEach(function (it) { g.appendChild(rmItem(it)); });
+      box.appendChild(g);
+    });
+  }
+  function setRoadmapHome(d) {
+    var ul = document.getElementById('home-roadmap'); if (!ul) return;
+    ul.textContent = '';
+    var items = d && d.itens ? d.itens : [];
+    if (!items.length) { var e = li('top-empty'); e.textContent = d ? 'O roadmap ainda não foi preenchido.' : 'Roadmap indisponível no momento.'; ul.appendChild(e); return; }
+    var next = items.filter(function (i) { return i.status === 'andamento' || i.status === 'planejado'; }).slice(0, 3);
+    var done = items.filter(function (i) { return i.status === 'concluido'; }).slice(0, 5 - next.length);
+    next.concat(done).forEach(function (it) {
+      var item = li(); item.appendChild(span('top-name', it.titulo || ''));
+      item.appendChild(span(rmClass(it.status), RM_TAG[it.status] || RM_TAG.planejado));
+      ul.appendChild(item);
+    });
+  }
+
+  function getJSON(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function load() {
     getJSON('/api/?endpoint=status').then(setStatus);
     if (document.getElementById('top-players')) getJSON('/api/?endpoint=top').then(setTop);
+    if (document.getElementById('home-drops')) getJSON('/api/?endpoint=drops&limit=5').then(setDrops);
   }
   setState('loading');
   load(); setInterval(load, 30000);
+  if (document.getElementById('home-roadmap')) getJSON('/data/roadmap.json').then(setRoadmapHome);
+  if (document.getElementById('roadmap-list')) getJSON('/data/roadmap.json').then(setRoadmapPage);
 
   // ---------- Hora do servidor (rodape) ----------
   var copy = document.querySelector('.footer .copy');
