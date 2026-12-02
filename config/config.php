@@ -53,7 +53,7 @@ $config = [
     // Configurações do servidor
     'server' => [
         'name' => 'RagnaVerse',
-        'url' => rv_env('SERVER_URL', 'https://ragnaverse.tech'),
+        'url' => rv_env('SERVER_URL', 'http://177.155.199.116'),
         'api_key' => rv_env('API_KEY', ''),
         'salt' => rv_env('PASSWORD_SALT', 'RagnaVerse2025'),
         'timezone' => 'America/Sao_Paulo'

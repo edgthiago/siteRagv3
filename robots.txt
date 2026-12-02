@@ -4,4 +4,4 @@ Disallow: /api/
 Disallow: /config/
 Disallow: /includes/
 
-Sitemap: https://ragnaverse.tech/sitemap.xml
+Sitemap: http://177.155.199.116/sitemap.xml
