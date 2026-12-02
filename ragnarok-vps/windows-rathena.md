@@ -96,3 +96,6 @@ precisa do endereco escrito nas meta tags, entao ao trocar de dominio altere tam
   e o link em `themes\default\header.php` (procure `REATIVAR`). Reativar Re-Install: `REATIVAR Re-Install` em `config\application.php`.
 - Passada final de traducao (mesmo `install-flux-fase3.ps1`, tabela `$Subs`): titulos e textos fixos de Quem esta online, Estatisticas de mapa, Rankings, Castelos, Lojas/Compradores,
   Banco de itens/monstros (Sim/Nao, "Nao esta a venda"), "Voltar", rodape e status do servidor. Cada arquivo tocado ganha backup `*.pre-fase3`; nomes de itens/monstros (dados do jogo) seguem em ingles.
+- Passada logada (contas `teste` e `admin`, senhas em `C:\ragnaverse-secrets.txt`): submenus do painel, Conta, Historico, Tickets, Personagem (`view`/`prefs`), Loja de itens/carrinho/resgates e Doacoes
+  em portugues pelo mesmo `install-flux-fase3.ps1`. Categorias de ticket (dados do banco) traduzidas em `js/flux-pt.js`. Cookie de sessao do FluxCP e emitido para `ServerAddress`
+  (`177.155.199.116`), entao testes logados precisam usar esse endereco, nao `localhost`. Nao ha personagens no banco, entao `character/view` foi traduzido pelo codigo, sem teste visual.

@@ -65,6 +65,7 @@
     // Lojas (vendedores/compradores), Mapas e Mercado
     'Vendors': 'Lojas abertas', 'Vendor ID': 'ID da loja', 'Vendor Name': 'Vendedor', 'Buyers': 'Compradores', 'Buyer ID': 'ID do comprador',
     'Buyer Name': 'Comprador', 'Title': 'Título', 'Gender': 'Sexo', 'Map': 'Mapa', 'Amount': 'Quantidade', 'Price': 'Preço', 'Refine': 'Refino',
+    'Technical Support': 'Suporte técnico', 'General Support': 'Suporte geral', 'Report an Abuse': 'Denunciar abuso',
     'Slots': 'Slots', 'None': 'Nenhum', 'ID': 'ID', 'No Vendors found.': 'Nenhuma loja aberta no momento.', 'No Buyers found.': 'Nenhum comprador no momento.'
   };
   var TOPNOUNS = { 'Characters': 'jogadores', 'Guilds': 'guildas', 'Richest Characters': 'mais ricos', 'Most Killed Characters': 'que mais morreram', 'Alchemist Characters': 'alquimistas', 'Blacksmith Characters': 'ferreiros', 'Homunculi': 'homúnculos' };
