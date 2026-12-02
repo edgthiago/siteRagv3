@@ -255,6 +255,34 @@ try {
             Write-F $rel $lt
         }
     }
+    # 8d) Creditos de doacao escondidos (menus da conta/loja, saldo na conta e no cabecalho) enquanto as doacoes nao abrem.
+    #     Para reativar: procure "REATIVAR creditos" em application.php, account\view.php e header.php.
+    $c = Read-F 'config\application.php'
+    if ($c -notmatch 'REATIVAR creditos') {
+        $i = $c.IndexOf("'SubMenuItems'")
+        $head = $c.Substring(0, $i); $tail = $c.Substring($i)
+        foreach ($k in 'transfer', 'xferlog') { $tail = [regex]::Replace($tail, "(?m)^([ \t]*)('$k'\s*=>\s*'[^']*',?)[ \t]*\r?$", '$1//$2', 1) }
+        $tail = [regex]::Replace($tail, "(?s)('account'\s*=>\s*array\(.*?)(\r?\n[ \t]*)('cart'\s*=>\s*'[^']*',)", '$1$2//$3', 1)
+        foreach ($blkName in 'purchase', 'donate') {
+            $tail = [regex]::Replace($tail, "(?s)(\r?\n)([ \t]*)('$blkName'\s*=>\s*array\(.*?\r?\n[ \t]*\),)", { param($m)
+                $lines = ($m.Groups[2].Value + $m.Groups[3].Value) -split "\r?\n"
+                $m.Groups[1].Value + (($lines | ForEach-Object { '//' + $_ }) -join "`n") }, 1)
+        }
+        $c = $head + $tail
+        $c = $c.Replace("'SubMenuItems'", "// REATIVAR creditos: remova as barras // dos itens transfer/xferlog/cart (account) e dos blocos purchase/donate.`n`t'SubMenuItems'")
+        Write-F 'config\application.php' $c
+    }
+    $av = Read-F 'themes\default\account\view.php'
+    if ($av -notmatch 'REATIVAR creditos') {
+        $av = [regex]::Replace($av, "(?s)([ \t]*)(<th><\?php echo htmlspecialchars\(Flux::message\('CreditBalanceLabel'\)\) \?></th>.*?</td>)",
+            { param($m) $m.Groups[1].Value + "<?php if (false): /* REATIVAR creditos de doacao: troque false por true */ ?>`n" + $m.Value + "`n" + $m.Groups[1].Value + "<?php endif ?>" }, 1)
+        Write-F 'themes\default\account\view.php' $av
+    }
+    $hd = Read-F 'themes\default\header.php'
+    if ($hd -notmatch 'REATIVAR creditos') {
+        $hd = $hd.Replace("<?php if (in_array(`$params->get('module'), array('donate', 'purchase'))) include", "<?php /* REATIVAR creditos de doacao: remova o 'false &&' */ if (false && in_array(`$params->get('module'), array('donate', 'purchase'))) include")
+        Write-F 'themes\default\header.php' $hd
+    }
     Write-Host 'Fase 3 aplicada. Recarregue o painel com Ctrl+F5.'
 }
 catch {

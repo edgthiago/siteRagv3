@@ -99,3 +99,5 @@ precisa do endereco escrito nas meta tags, entao ao trocar de dominio altere tam
 - Passada logada (contas `teste` e `admin`, senhas em `C:\ragnaverse-secrets.txt`): submenus do painel, Conta, Historico, Tickets, Personagem (`view`/`prefs`), Loja de itens/carrinho/resgates e Doacoes
   em portugues pelo mesmo `install-flux-fase3.ps1`. Categorias de ticket (dados do banco) traduzidas em `js/flux-pt.js`. Cookie de sessao do FluxCP e emitido para `ServerAddress`
   (`177.155.199.116`), entao testes logados precisam usar esse endereco, nao `localhost`. Nao ha personagens no banco, entao `character/view` foi traduzido pelo codigo, sem teste visual.
+- Creditos de doacao ocultos (submenu da conta: Transferir creditos/Historico/Carrinho; submenus `purchase` e `donate`; linha "Balanco de Credito" em `account\view.php`; saldo no `header.php`).
+  Reativar: procure `REATIVAR creditos` em `config\application.php`, `themes\default\account\view.php` e `themes\default\header.php`. As paginas `purchase`/`donate` continuam acessiveis por URL (a de doacao mostra o aviso de fechada).
