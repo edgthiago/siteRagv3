@@ -55,3 +55,23 @@ Reiniciar o servico `MySQL` derruba os 3 servicos `RagnaVerse-RA-*` (dependem de
       file_server
   }
   ```
+
+## Dominio (onde ele aparece hoje)
+Configuracao central: `js/site-config.js` (`siteUrl`, `contactEmail`) e `config/config.php` (`SERVER_URL`). O HTML estatico
+precisa do endereco escrito nas meta tags, entao ao trocar de dominio altere tambem:
+- **IP `177.155.199.116`** (URL do site): `canonical`, `og:url`, `og:image`, `twitter:image` e JSON-LD em `index.html` (9 linhas) e
+  `canonical`/`og:url`/`og:image` em `404.html`, `doacoes.html`, `download.html`, `noticias.html`, `privacidade.html`, `termos.html`,
+  `wiki.html`, `wiki-comandos.html`, `wiki-vip.html` (2 linhas cada); `login.html` e `cadastro.html` (1 cada);
+  `sitemap.xml` (10 URLs); `robots.txt` (Sitemap); `config/config.php` (`SERVER_URL`); `js/site-config.js`.
+- **`suporte@ragnaverse.com`** (mailto no rodape): `index.html`, `404.html`, `doacoes.html`, `download.html`, `noticias.html`,
+  `privacidade.html`, `termos.html`, `wiki*.html`, `README.md`, `js/site-config.js`. O dominio `ragnaverse.com` NAO aponta para esta VPS.
+- **`admin@ragnaverse.com`**: `api/notifications/index.php`. **`ragnaverse.com` / `ragnaverse.tech`**: `docker-compose.yml`,
+  `ragnarok-vps/install-ssl.sh`, `ragnarok-vps/apply-all.sh` (scripts do Linux; nao usados no Windows).
+- Fora do repo: `C:\ragnaverse\Caddyfile` (trocar `:80` pelo dominio e remover `auto_https off`) e, no FluxCP,
+  `ServerAddress`/`BaseURL` e `ForceHTTPS => true` em `C:\fluxcp\config\application.php` (hoje `false`, pois so ha HTTP).
+
+## API ao vivo (`/api/?endpoint=status` e `top`)
+- Codigo: `includes/live.php` (+ `includes/jobs.php`); configuracao em `config/config.php`, bloco `live`.
+- Dados de runtime FORA do repo, em `C:\ragnaverse\data` (`RAGNAVERSE_DATA`): `online-peak.json` (recorde) e `cache-*.json` (cache de 10 s).
+- Rates: lidas de `C:\rathena\conf\battle\exp.conf`, `drops.conf` e `conf\import\battle_conf.txt` (`RATHENA_DIR`).
+- O top 5 oculta contas da equipe (`live.hidden_groups`) e mostra so nome do personagem/guilda, classe e nivel.

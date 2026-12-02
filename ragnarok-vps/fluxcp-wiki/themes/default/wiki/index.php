@@ -7,7 +7,7 @@
 <div class="wiki-tools">
                 <label class="sr-only" for="wiki-q">Buscar na Wiki</label>
                 <input class="search" id="wiki-q" type="search" placeholder="Buscar na Wiki: comando, VIP, rates..." autocomplete="off" data-filter=".f-item" data-sections=".f-sec" data-empty="wiki-empty">
-                <p class="search-empty" id="wiki-empty" role="status" hidden>Nada encontrado. Tente outra palavra ou veja as perguntas no Discord.</p>
+                <p class="search-empty" id="wiki-empty" role="status" hidden>Nada encontrado. Tente outra palavra.</p>
             </div>
 
             <section class="f-sec" aria-labelledby="guias-t">
@@ -37,7 +37,7 @@
                     <details class="f-item"><summary>Como descubro de qual monstro vem um item?</summary><p>Digite <code>@whodrops nome do item</code>. Para ver os status e os drops de um monstro, use <code>@mobinfo nome do monstro</code>.</p></details>
                     <details class="f-item"><summary>Como sei onde um monstro aparece?</summary><p>Use <code>@whereis nome do monstro</code>: o servidor lista os mapas onde ele nasce.</p></details>
                     <details class="f-item"><summary>O personagem travou ou ficou fora de posição.</summary><p>Digite <code>@refresh</code> para sincronizar a posição e o estado com o servidor.</p></details>
-                    <details class="f-item"><summary>Preciso falar com a equipe dentro do jogo.</summary><p>Use <code>@request sua mensagem</code>. Ela chega para todos os GMs conectados. Se não houver ninguém online, chame no Discord.</p></details>
+                    <details class="f-item"><summary>Preciso falar com a equipe dentro do jogo.</summary><p>Use <code>@request sua mensagem</code>. Ela chega para todos os GMs conectados. Se não houver ninguém online, fale com a equipe quando ela estiver no ar.</p></details>
                 </div>
             </section>
 </div>

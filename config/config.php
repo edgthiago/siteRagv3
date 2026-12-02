@@ -68,6 +68,16 @@ $config = [
         'force_https' => true
     ],
     
+    // API ao vivo (status, rates, top 5). Dados de runtime ficam FORA do repositório.
+    'live' => [
+        'data_dir'      => rv_env('RAGNAVERSE_DATA', DIRECTORY_SEPARATOR === '\\' ? 'C:\\ragnaverse\\data' : '/var/lib/ragnaverse'),
+        'rathena_dir'   => rv_env('RATHENA_DIR', DIRECTORY_SEPARATOR === '\\' ? 'C:\\rathena' : '/home/ragnarok/rathena'),
+        'host'          => '127.0.0.1',
+        'ports'         => ['login' => 6900, 'char' => 6121, 'map' => 5121],
+        'cache_ttl'     => 10,                  // segundos
+        'hidden_groups' => [2, 3, 4, 10, 99],   // grupos da equipe: nao aparecem no top 5
+    ],
+
     // Configurações do FluxCP
     'fluxcp' => [
         'path' => rv_env('FLUXCP_PATH', '/var/www/html/fluxcp'),

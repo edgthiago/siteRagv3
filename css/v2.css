@@ -367,3 +367,23 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
 .footer-links a:hover { color: var(--amber); }
 .copy { margin-top: 24px; }
 @media (max-width: 760px) { .footer-links { gap: 10px 18px; } }
+
+/* ---------- Fase 1: numeros ao vivo, meta de contas, top 5, hora do servidor ---------- */
+#ao-vivo { margin-top: 28px; }
+.goal { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+.goal-head { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .95rem; margin-bottom: 10px; }
+.goal-head b { color: var(--text); font-variant-numeric: tabular-nums; }
+.goal-bar { height: 10px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+.goal-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--amber), var(--amber-hi)); transition: width .6s ease; }
+.tops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.top-box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+.top-box h3 { margin: 0 0 12px; font: 800 1.15rem var(--font-display); }
+.top-list { list-style: none; margin: 0; padding: 0; }
+.top-list li { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.top-list li:first-child { border-top: 0; }
+.top-pos { flex: none; width: 1.6em; color: var(--amber); font: 800 1.05rem var(--font-display); }
+.top-name { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.top-meta { margin-left: auto; color: var(--muted); font-size: .9rem; text-align: right; white-space: nowrap; }
+.top-list li.top-empty { display: block; color: var(--muted); border-top: 0; padding: 4px 0; }
+.srv-time { margin: 10px 0 0; color: var(--muted); font-size: .82rem; opacity: .85; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .tops { grid-template-columns: 1fr; } }

@@ -53,15 +53,28 @@
     'Next': 'Próxima', 'Previous': 'Anterior', 'Filter': 'Filtrar', 'Filter by monster:': 'Filtrar por monstro:',
     'Guild Ranking': 'Ranking de guildas', 'Zeny Ranking': 'Ranking de zeny', 'MVP Ranking': 'Ranking de MVPs',
     "Who's Online?": 'Quem está online?', 'Character Name:': 'Nome do personagem:', 'Job Class:': 'Classe:', 'Guild:': 'Guilda:',
-    'Latest News': 'Últimas notícias', 'Announcements': 'Avisos'
+    'Latest News': 'Últimas notícias', 'Announcements': 'Avisos',
+    // Rankings
+    'Death Ranking': 'Ranking de mortes', 'Alchemist Ranking': 'Ranking de alquimistas', 'Blacksmith Ranking': 'Ranking de ferreiros',
+    'Homunculus Ranking': 'Ranking de homúnculos', 'Rank': 'Pos.', 'Character Name': 'Personagem', 'Job Class': 'Classe',
+    'Guild Name': 'Guilda', 'Base Level': 'Nível de base', 'Job Level': 'Nível de classe', 'Base Experience': 'EXP de base',
+    'Guild Level': 'Nível da guilda', 'Castles Owned': 'Castelos', 'Members': 'Membros', 'Average Level': 'Nível médio',
+    'Fame Points': 'Pontos de fama', 'Owner Name': 'Dono', 'Intimacy': 'Intimidade', 'Kills': 'Abates', 'All': 'Todas',
+    'Filter by job class:': 'Filtrar por classe:', 'Filter by class:': 'Filtrar por classe:',
+    'No guilds found.': 'Nenhuma guilda encontrada.', 'There are no homunculi.': 'Ainda não há homúnculos.'
   };
+  var TOPNOUNS = { 'Characters': 'jogadores', 'Guilds': 'guildas', 'Richest Characters': 'mais ricos', 'Most Killed Characters': 'que mais morreram', 'Alchemist Characters': 'alquimistas', 'Blacksmith Characters': 'ferreiros', 'Homunculi': 'homúnculos' };
   var NOUNS = { 'Characters': 'personagens', 'Guilds': 'guildas', 'Alchemists': 'alquimistas', 'Blacksmiths': 'ferreiros' };
   function tr(key, raw) {
     var m;
     if (MAP[key]) return raw.replace(key, MAP[key]);
     if ((m = key.match(/^(.+?)\s*([\u25B2\u25BC])$/)) && MAP[m[1]]) return raw.replace(key, MAP[m[1]] + ' ' + m[2]);
     if (/^Server Status for /.test(key)) return raw.replace(key, 'Status do servidor');
-    if ((m = key.match(/^Top (\d+) (.+?) on .*$/))) return raw.replace(key, 'Top ' + m[1] + ' ' + (NOUNS[m[2]] || m[2].toLowerCase()));
+    if ((m = key.match(/^Top (\d+) (Richest Characters|Most Killed Characters|Alchemist Characters|Blacksmith Characters|Characters|Guilds|Homunculi)(?: \((.+?)\))? on .*$/))) {
+      var noun = TOPNOUNS[m[2]] || m[2].toLowerCase();
+      return raw.replace(key, 'Top ' + m[1] + ' ' + noun + (m[3] ? ' (' + m[3] + ')' : ''));
+    }
+    if ((m = key.match(/^Latest (\d+) Kills$/))) return raw.replace(key, 'Últimos ' + m[1] + ' abates');
     if ((m = key.match(/^(.+) Item Drops$/))) return raw.replace(key, 'Drops de ' + m[1]);
     if (/^Showing players on-line/.test(key)) return raw.replace(key, 'Jogadores conectados agora.');
     if (/^No characters found on /.test(key)) return raw.replace(key, 'Nenhum personagem online no momento.');
@@ -76,9 +89,9 @@
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
     while ((n = w.nextNode())) list.push(n);
     list.forEach(function (t) {
-      var raw = t.nodeValue, key = raw.trim();
+      var raw = t.nodeValue, trimmed = raw.trim(), key = trimmed.replace(/\s+/g, ' ');
       if (!key) return;
-      var out = tr(key, raw); if (out !== null) t.nodeValue = out;
+      var out = tr(key, key); if (out !== null) t.nodeValue = raw.replace(trimmed, out);
     });
     root.querySelectorAll && root.querySelectorAll('input[type=submit],input[type=button]').forEach(function (b) { if (MAP[b.value]) b.value = MAP[b.value]; });
   }

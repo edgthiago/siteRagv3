@@ -59,7 +59,7 @@
                 <div>
                     <h2 id="cli-t">Cliente do RagnaVerse</h2>
                     <p>Cliente compatível com o servidor Pré-Renovação, versão 2022-04-06.</p>
-                    <p class="note" id="client-note">O link do cliente ainda não foi publicado. Peça no <a href="#" class="js-discord" style="color:var(--amber)">Discord</a> que a equipe envia.</p>
+                    <p class="note" id="client-note">O link do cliente ainda não foi publicado. Ele aparecerá aqui quando o cliente for liberado.<span class="if-discord" hidden> Peça no <a href="#" class="js-discord" style="color:var(--amber)" hidden>Discord</a> que a equipe envia.</span></p>
                 </div>
                 <a href="#" id="client-link" class="btn btn-primary" aria-disabled="true">Baixar o cliente</a>
             </section>
@@ -93,10 +93,10 @@
                 <h2 id="faq-t">Perguntas frequentes</h2>
                 <div class="faq">
                     <details><summary>Qual versão do cliente devo usar?</summary><p>A 2022-04-06. O servidor só aceita essa versão, então um cliente de outra data não conecta.</p></details>
-                    <details><summary>O jogo não conecta no servidor.</summary><p>Confira se o cliente é o do RagnaVerse e se a conta foi criada no site. Se continuar, chame a equipe no Discord com a mensagem de erro que aparece.</p></details>
+                    <details><summary>O jogo não conecta no servidor.</summary><p>Confira se o cliente é o do RagnaVerse e se a conta foi criada no site. Se continuar, anote a mensagem de erro que aparece<span class="if-discord" hidden> e chame a equipe no Discord</span>.</p></details>
                     <details><summary>Aparece erro de DLL ausente (msvcp140, vcruntime140).</summary><p>Instale o pacote &ldquo;Microsoft Visual C++ Redistributable&rdquo; mais recente (x86 e x64) no site da Microsoft e abra o jogo de novo.</p></details>
                     <details><summary>A tela fica preta ou branca, ou o jogo fecha ao abrir.</summary><p>Clique com o botão direito no programa do cliente, abra Propriedades, Compatibilidade e marque &ldquo;Executar como administrador&rdquo;. Se persistir, atualize o driver da placa de vídeo.</p></details>
-                    <details><summary>O antivírus bloqueou o arquivo.</summary><p>Clientes de Ragnarok costumam gerar alertas falsos por serem programas pequenos e sem assinatura. Se tiver dúvida, pergunte no Discord antes de liberar.</p></details>
+                    <details><summary>O antivírus bloqueou o arquivo.</summary><p>Clientes de Ragnarok costumam gerar alertas falsos por serem programas pequenos e sem assinatura. Se tiver dúvida, confirme a origem do arquivo antes de liberar.</p></details>
                     <details><summary>Preciso pagar para jogar?</summary><p>Não. Criar conta e jogar é grátis. As doações são opcionais e ajudam a manter o servidor.</p></details>
                 </div>
             </section>
@@ -113,7 +113,7 @@
                     <a href="download.html">Download</a>
                     <a href="noticias.html">Notícias</a>
                     <a href="doacoes.html">Doações</a>
-                    <a href="#" class="js-discord">Discord</a>
+                    <a href="#" class="js-discord" hidden>Discord</a>
                     <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
                 </nav>
             </div>
@@ -121,6 +121,7 @@
         </div>
     </footer>
 
+    <script src="js/site-config.js"></script>
     <script src="js/v2.js" defer></script>
 </body>
 </html>
