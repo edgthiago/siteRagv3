@@ -1,0 +1,43 @@
+# RagnaVerse — contexto do projeto (leia antes de agir)
+
+Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PRÉ-RENOVAÇÃO 99/70**
+(cliente `PACKETVER 20220406`). Hoje só o dono e um sócio jogam. Idioma: **português**; explique cada passo.
+
+## Onde roda
+- **VPS Windows Server 2022** (HeavyHost, KVM, 4 GB RAM, 50 GB). IP público `177.155.199.116`. Sem Docker, sem WSL.
+- Licença: edição *Evaluation* com `slmgr.vbs -rearm` aplicado em 02/12/2026 (180 dias). **Reaplicar o rearm ou licenciar antes de ~maio/2027**, senão a VPS volta a reiniciar a cada hora.
+- Serviços (NSSM, iniciam sozinhos): `RagnaVerse-Caddy`, `RagnaVerse-PHP` (php-cgi 127.0.0.1:9000), `RagnaVerse-RA-login`, `RagnaVerse-RA-char`, `RagnaVerse-RA-map`, MariaDB.
+- Portas abertas: 80 (site), 6900/6121/5121 (jogo). **3306 (banco) e 3389 (RDP) não devem ficar públicas** (RDP ainda está aberto: restringir aos IPs dos donos no Firewall HeavyHost).
+- Caminhos na VPS: repo `C:\Users\Administrator\siteRagv3`; rAthena `C:\rathena`; FluxCP `C:\fluxcp` (clone separado, **tem senhas, nunca vai pro Git**); Caddyfile `C:\ragnaverse\Caddyfile` (fora do repo); segredos `C:\ragnaverse-secrets.txt`; backups `C:\backups`; cliente `C:\ragnaverse-client`.
+- Detalhes técnicos e histórico das fases: `ragnarok-vps/windows-rathena.md`.
+
+## Arquitetura
+- **Site estático** (`index.html`, `css/v2.css`, `js/v2.js`, `js/site-config.js`, PWA `sw.js` — incrementar `CACHE_NAME` ao mudar assets) + **API PHP** em `api/` (`/api/?endpoint=status|top|drops`) lendo o banco `ragnarok`.
+- **FluxCP** em `/fluxcp/` com tema do RagnaVerse e módulos extras (Wiki, Rankings, Mapas, Mercado, Drops raros) instalados por scripts PowerShell em `ragnarok-vps/` (`install-flux-*.ps1`, todos com backup e `-Restaurar`).
+- `data/roadmap.json` alimenta `roadmap.html` e o bloco da home (único arquivo a editar).
+- Scripts `*.sh` em `ragnarok-vps/` são do plano antigo (Ubuntu): servem só de referência; na VPS use os `.ps1`.
+
+## Regras (importantes)
+1. **Nunca** commitar senhas, `conf\import`, `config\` do FluxCP, `.env`, dumps de banco ou zips de backup. Mascarar qualquer senha que apareça na saída do terminal.
+2. Trabalhar em **branch nova a partir da `main`**, abrir PR **sem merge** (o dono decide). Não fazer push direto na `main`.
+3. Fazer **backup antes de sobrescrever** arquivos do FluxCP/rAthena; gerar novo zip em `C:\backups` depois de mudanças grandes.
+4. **Manter o visual atual** do site (escuro, azul-marinho/laranja). Só corrigir conteúdo e acrescentar blocos no mesmo estilo.
+5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. Hoje **não existem**: VIP (`VIP_ENABLE` desligado), doações (rotas escondidas), eventos agendados (`evento_pvp` desligado), Discord (sem link). Rates reais: EXP base 1x, EXP classe 1x, drop 1x.
+6. Avisar antes de reiniciar serviços do jogo (derruba os jogadores). Reiniciar só o necessário.
+7. Testes logados no FluxCP usam `http://177.155.199.116/...` (o cookie é emitido para esse endereço, não `localhost`).
+8. Decisão do dono: **a senha da conta GM `iori` fica como está** por ora. Não trocar sem pedido; lembrar de trocar antes de divulgar o servidor.
+
+## Estado (02/12/2026)
+Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com tema; rankings; banco de itens/monstros/mapas; mercado; drops raros (log reduzido a cartas + MVP, precisa do restart do map-server para valer); roadmap; wiki corrigida; números ao vivo e top 5 na home.
+
+## Pendências
+1. **Cliente do jogo** (bloqueio para jogar). O dono tem um zip `iRO-Client-Oct-10-2026`. Falta: ver a data dos `.exe`, checar o PACKETVER máximo suportado pelo rAthena em `C:\rathena\src` e, se necessário, rodar `C:\ragnaverse-client\recompilar-packetver.ps1 -Data AAAAMMDD`. Clientes oficiais costumam exigir `.exe` ajustado e `clientinfo.xml` próprio (modelo em `C:\ragnaverse-client`). Não baixar clientes de fontes não oficiais.
+2. Esconder créditos de doação nos menus da conta e da loja do FluxCP (comentário para reativar).
+3. Confirmar que o log de drops (`enable-drop-log.ps1`) foi aplicado e o map-server reiniciado; gerar novo backup e **copiar o zip para o PC do dono**.
+4. Restringir o RDP (3389) por IP no Firewall HeavyHost; trocar a senha do Administrator do Windows (ainda é a do painel).
+5. Domínio + HTTPS (o Caddy emite certificado sozinho quando houver domínio apontando); trocar `ragnaverse.tech/.com` em canonical/sitemap/e-mails (ver `js/site-config.js`).
+6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
+
+## Atalhos do dono na VPS (Área de Trabalho)
+`Iracema - Continuar.bat` (`claude --continue`) e `Iracema - Nova conversa.bat` (`claude`), ambos na pasta do repo.
+Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "leia o arquivo X e execute".
