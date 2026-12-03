@@ -37,6 +37,11 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 4. Restringir o RDP (3389) por IP no Firewall HeavyHost; trocar a senha do Administrator do Windows (ainda é a do painel).
 5. Domínio + HTTPS (o Caddy emite certificado sozinho quando houver domínio apontando); trocar `ragnaverse.tech/.com` em canonical/sitemap/e-mails (ver `js/site-config.js`).
 6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
+7. **BG do servidor antigo (prioridade do dono).** O dono vai subir na VPS (Área de Trabalho) um servidor antigo com uma
+   Battleground própria e mais completa. Trazer **só sistemas/eventos/mecânicas, nenhum dado de jogador**, para o rAthena
+   atual. Roteiro completo: `docs/tarefa-vps-bg-antiga.md` (Etapa 1 = análise só leitura e aval do dono; Etapa 2 = implementar).
+   A BG nativa (Tierra/Flavius/KVM) já tem ajuste para poucos jogadores em `ragnarok-vps/install-bg.ps1` (`docs/battleground.md`).
+   Os demais sistemas do servidor antigo vêm depois (inventário: `ragnarok-vps/inventario-servidor-antigo.ps1`).
 
 ## Atalhos do dono na VPS (Área de Trabalho)
 `Iracema - Continuar.bat` (`claude --continue`) e `Iracema - Nova conversa.bat` (`claude`), ambos na pasta do repo.
