@@ -26,9 +26,10 @@
 	</tr>
 </table>
 <table class="horizontal-table">
-	<tr><th>Dano causado</th><th>Maior dano</th><th>Dano recebido</th><th>Poções de HP</th><th>Poções de SP</th></tr>
+	<tr><th>Dano causado</th><th>Maior dano</th><th>Dano recebido</th><th>Cura no time</th><th>Skills de suporte</th><th>Poções de HP</th><th>Poções de SP</th></tr>
 	<tr>
 		<td><?php echo $fmt($p->damage_done) ?></td><td><?php echo $fmt($p->top_damage) ?></td><td><?php echo $fmt($p->damage_received) ?></td>
+		<td><?php echo $fmt($p->healing_done) ?></td><td><?php echo $fmt($p->support_skills_used) ?></td>
 		<td><?php echo $fmt($p->hp_heal_potions) ?></td><td><?php echo $fmt($p->sp_heal_potions) ?></td>
 	</tr>
 </table>

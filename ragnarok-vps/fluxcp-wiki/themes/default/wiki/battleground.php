@@ -67,7 +67,10 @@ War Badges. Veja quem está na frente em <a href="<?php echo $this->url('battleg
 		<li><strong>Ficar parado</strong>: depois de 30 segundos sem agir o time é avisado; com 60 segundos o jogador é expulso.
 			Qualquer jogador do time pode expulsar quem está AFK com <code>@reportafk Nome</code>.</li>
 		<li><strong>Líder</strong>: o primeiro a entrar lidera o time; ele pode passar a liderança com <code>@leader Nome</code>
-			e mandar recados com <code>@order mensagem</code>.</li>
+			e mandar recados com <code>@order mensagem</code>. O líder usa as skills de guilda do time (Ordem de Batalha,
+			Regeneração, Restauração e Chamado Urgente), com recarga própria do time. No Domination e no Capture the Flag
+			o Chamado Urgente não funciona.</li>
+		<li><strong>Buffs de área</strong> como Magnificat, Glória e Adrenalina pegam no time inteiro em volta, mesmo sem grupo.</li>
 		<li>Quem fica até o fim da partida sai com Aumentar Agilidade e Bênção; quem abandona, não.</li>
 		<li><code>@listenbg</code> liga ou desliga os anúncios da Battleground no chat; <code>@bgrank</code> mostra o ranking.</li>
 	</ul>

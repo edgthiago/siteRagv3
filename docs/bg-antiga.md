@@ -33,20 +33,27 @@ rodízio o modo cujo mapa abre no cliente (`docs/bg-antiga-cliente.md`).
 | Rush | `RUSH` | `rush_cas01-04` | **testado em dupla: funcionou** |
 | Double Inferno | `TI` | `region_8` | **testado em dupla: funcionou** |
 
-Fases do código: 1) núcleo C++ (feito); 4) skills de guilda dentro da BG (`skill.cpp`, reescrito à mão);
-5) ranking de BG no site/FluxCP.
+Fases do código: 1) núcleo C++ (feito); 4) skills dentro da BG (feito, 03/12/2026); 5) ranking de BG no site (feito).
 
-### O que fica sem funcionar até a fase 4 (vale para todos os modos)
+### Fase 4: skills dentro da BG (só o `map-server.exe` mudou)
 
-Os scripts dos modos não usam skill de guilda; o que falta é comportamento dentro da partida:
+O `skill.cpp` do rAthena 2026 foi refatorado (cada skill virou uma classe em `src/map/skills/`), então os trechos
+do pacote foram reescritos à mão. Só o que existe na pré-renovação; skills de 3ª/4ª classe e Doram ficaram de fora.
 
-- **Skills de guilda do time** (Chamado Urgente, Ordem de Batalha, Regeneração, Restauração) para o líder do time:
-  não aparecem. Pesa mais no **Conquest** e no **Rush** (cercos de castelo). Chamado Urgente de guilda real
-  também não funciona na BG (`emergency_call: 11` só libera em mapa GvG e os mapas da BG têm `nowarp`).
-- **Skills de suporte em área "do grupo"** (ex.: Glória, Magnificat) só pegam em quem está no mesmo **grupo**,
-  não no time inteiro. Contorno: entrar com `@joinbg 1` (grupo) ou formar grupo com o time.
-- **Estatísticas de cura e suporte** (cura feita, skills de suporte, gemas, Acid Demonstration) não são contadas;
-  vitórias, derrotas, abates, mortes, dano e poções são.
+- **Buffs de área para o time**: Magnificat, Glória, Adrenalina, Adrenalina Concentrada, Arma Perfeita e Força
+  Violenta pegam no time inteiro em volta, **com ou sem grupo** (no eBG original só com grupo).
+- **Skills de guilda do líder do time**: Ordem de Batalha, Regeneração, Restauração e Chamado Urgente, com o nível da
+  "guilda" do time, recarga por time e aviso de quanto falta. Só o líder do time usa (`@leader` passa a liderança).
+  O mapflag `noecall` (Domination e CTF) barra o Chamado Urgente — no original nunca era checado.
+- **Estatísticas**: cura feita (no time e no time errado), skills de suporte, SP e zeny gastos em skills, gemas e
+  Frasco de Veneno.
+- **Consumíveis assinados** (Telma): fora do mapa deles, o servidor procura um item comum na mochila; no original a
+  skill falhava mesmo com gemas normais.
+- **Uivo/Piada Fria** não atingem quem está na área protegida de renascer.
+- **Corrigido do original**: o Chamado Urgente de guilda comum (fora da BG) acessava ponteiro nulo e derrubaria o
+  map-server.
+- Funções novas em `src/map/ebg_skill.hpp` (fora do `battleground.hpp` para não recompilar o map-server inteiro).
+- `.exe` de antes da fase 4: `C:\backups\bg-antiga-fase4-20261203-173145`.
 
 ## O que mudou no código (fase 1), além do pacote
 

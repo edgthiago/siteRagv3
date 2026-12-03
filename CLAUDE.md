@@ -43,8 +43,8 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
    Tudo em `docs/bg-antiga.md` (instalar, voltar, o que mudou) e `docs/bg-antiga-cliente.md` (resnametable).
    Site: wiki "Battleground" e Rankings > Battleground (`install-flux-bg.ps1 -Modos ...`: só modos testados).
    Sala da BG traduzida; Erundek aceita War Badge (5 por Bravery/Valor). Log de zeny ligado (`enable-drop-log.ps1`).
-   Falta: fase 4 (skills de guilda dentro da BG, `C:\ragnaverse\ebg\pendente-fase4`); `MinPlayers: 1` por time
-   (subir quando houver público). Erros de script ficam no `map-server.err.log`. Contas GM não aparecem nos rankings
+   Fase 4 (skills dentro da BG: buffs de área no time, skills de guilda do líder, estatísticas) no ar desde
+   03/12/2026. Falta: `MinPlayers: 1` por time (subir quando houver público). Erros de script ficam no `map-server.err.log`. Contas GM não aparecem nos rankings
    (decisão do dono: deixar assim).
    Os demais sistemas do servidor antigo vêm depois (inventário: `ragnarok-vps/inventario-servidor-antigo.ps1`).
 

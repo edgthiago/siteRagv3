@@ -2,7 +2,7 @@
 /**
  * RagnaVerse: estatisticas de Battleground de um personagem (?id=char_id).
  * Respeita o "showstats" do eBG (jogador que escondeu as estatisticas no jogo) e esconde a equipe.
- * Cura/suporte/gemas nao aparecem: so passam a ser contados na fase 4 do porte (skills no skill.cpp).
+ * Cura e skills de suporte contam desde a fase 4 do porte (03/12/2026); partidas anteriores ficam com 0.
  */
 if (!defined('FLUX_ROOT')) exit;
 require __DIR__ . '/comum.inc';
