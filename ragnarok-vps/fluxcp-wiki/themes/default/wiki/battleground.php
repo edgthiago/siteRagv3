@@ -50,8 +50,11 @@ War Badges. Veja quem está na frente em <a href="<?php echo $this->url('battleg
 			(no Bossnia, mais 3 por guardião inimigo derrubado).</li>
 		<li><strong>Happy Hour</strong>: das 16h às 18h e das 20h às 22h (horário de Brasília) o prêmio vale 20% a mais.</li>
 		<li><strong>Pontos de ranking</strong> por vitória e pelas ações de cada modo (abates, bases, bandeiras, guardiões…).</li>
-		<li>Na sala da Battleground, a <strong>Telma</strong> troca War Badges por consumíveis de Battleground (poções, garrafas,
-			gemas), que só funcionam dentro das arenas.</li>
+		<li>Na sala da Battleground, o <strong>Erundek</strong> troca medalhas por armas, armaduras, capas, botas, Medalhas de
+			Honra e consumíveis de Battleground. Aceita War Badge: cada Bravery ou Valor Badge do preço vale 5 War Badges
+			(uma arma de 100 Bravery sai por 500 War Badges).</li>
+		<li>A <strong>Telma</strong> troca War Badges por consumíveis de Battleground (poções, garrafas, gemas), que só funcionam
+			dentro das arenas.</li>
 	</ul>
 </section>
 
