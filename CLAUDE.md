@@ -37,10 +37,14 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 4. Restringir o RDP (3389) por IP no Firewall HeavyHost; trocar a senha do Administrator do Windows (ainda é a do painel).
 5. Domínio + HTTPS (o Caddy emite certificado sozinho quando houver domínio apontando); trocar `ragnaverse.tech/.com` em canonical/sitemap/e-mails (ver `js/site-config.js`).
 6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
-7. **BG do servidor antigo (prioridade do dono).** O dono vai subir na VPS (Área de Trabalho) um servidor antigo com uma
-   Battleground própria e mais completa. Trazer **só sistemas/eventos/mecânicas, nenhum dado de jogador**, para o rAthena
-   atual. Roteiro completo: `docs/tarefa-vps-bg-antiga.md` (Etapa 1 = análise só leitura e aval do dono; Etapa 2 = implementar).
-   A BG nativa (Tierra/Flavius/KVM) já tem ajuste para poucos jogadores em `ragnarok-vps/install-bg.ps1` (`docs/battleground.md`).
+7. **BG do servidor antigo (Extended Battleground, 03/12/2026): instalada.** Os 8 modos estão no jogo; TDM, Domination,
+   CTF, Conquest, Stone Control, Bossnia e Rush testados em dupla, **Double Inferno falta testar**. O pacote é de
+   terceiros e **não vai para o GitHub** (fica em `C:\ragnaverse\ebg`; C++ em `C:\rathena-ebg`, branch local `ebg`).
+   Tudo em `docs/bg-antiga.md` (instalar, voltar, o que mudou) e `docs/bg-antiga-cliente.md` (resnametable).
+   Site: wiki "Battleground" e Rankings > Battleground (`install-flux-bg.ps1 -Modos ...`: só modos testados).
+   Falta: fase 4 (skills de guilda dentro da BG, `C:\ragnaverse\ebg\pendente-fase4`); traduzir a sala da BG
+   (`bg_common`: recrutador, Kafra, lojas); o NPC Erundek pede Bravery/Valor Badge, que nenhum modo dá (decisão do dono);
+   `MinPlayers: 1` por time (subir quando houver público). Erros de script ficam no `map-server.err.log`.
    Os demais sistemas do servidor antigo vêm depois (inventário: `ragnarok-vps/inventario-servidor-antigo.ps1`).
 
 ## Atalhos do dono na VPS (Área de Trabalho)

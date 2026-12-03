@@ -68,8 +68,11 @@ $BancosEbg = @('mob_db.yml', 'mob_avail.yml', 'item_db.yml', 'achievement_db.yml
 $Arquivos = @(
     'conf\battle\battleground.conf', 'conf\msg_conf\import\map_msg_eng_conf.txt', 'conf\maps_athena.conf',
     'db\import\map_index.txt', 'db\import\map_cache.dat', 'db\import\battleground_db.yml',
-    'npc\scripts_athena.conf', 'npc\scripts_custom.conf'
+    'npc\scripts_athena.conf', 'npc\scripts_custom.conf', 'conf\import\groups.yml'
 ) + @($BancosEbg | ForEach-Object { "db\import\$_" })
+# Comandos do eBG (C++) liberados para o grupo Player (Id 0; Super Player herda). @joinbg vem do script (bindatcmd).
+# Fora: guildskill/guildskillinfo (fase 4) e woerank (WoE escondido no site por decisao do dono).
+$ComandosJogador = @('leader', 'reportafk', 'order', 'listenbg', 'bgrank')
 $Servicos = @('RagnaVerse-RA-map', 'RagnaVerse-RA-char')   # ordem para parar; para ligar e o inverso
 $Exes = @('char-server.exe', 'map-server.exe')
 
@@ -204,6 +207,13 @@ foreach ($m in $Modos) {
 }
 Set-Content -Path (Join-Path $RathenaDir 'db\import\battleground_db.yml') -Value $yml -Encoding ASCII
 Write-Host ("db: map_index, map_cache, emblemas e filas ({0})" -f (($Modos | ForEach-Object { "$_=$($Tabela[$_].Id)" }) -join ', '))
+
+# Comandos de jogador do eBG (vale com @reloadatcommand, sem reiniciar)
+$grp = Join-Path $RathenaDir 'conf\import\groups.yml'
+if (-not (Test-Path $grp)) { throw "Nao encontrei $grp" }
+if (@(Get-SemBloco $grp $IniYml $FimYml) -match '^Body:') { throw "$grp ja tem um Body proprio: acrescente a mao os comandos $($ComandosJogador -join ', ') no grupo Id 0" }
+Set-Bloco $grp (@('Body:', '  - Id: 0   # Player (Super Player herda)', '    Commands:') + @($ComandosJogador | ForEach-Object { "      ${_}: true" })) $IniYml $FimYml
+Write-Host ("grupos: Player ganhou @{0}" -f ($ComandosJogador -join ', @'))
 
 # ---------------------------------------------------------------- NPCs
 $npcDir = Join-Path $RathenaDir 'npc\custom\eBG'
