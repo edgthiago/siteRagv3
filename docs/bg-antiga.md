@@ -1,4 +1,4 @@
-﻿# BG do servidor antigo (Extended Battleground) no RagnaVerse
+# BG do servidor antigo (Extended Battleground) no RagnaVerse
 
 Análise e decisões: `docs/bg-antiga-analise.md`. Cliente: `docs/bg-antiga-cliente.md`.
 
