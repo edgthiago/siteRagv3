@@ -17,15 +17,36 @@ O repositório é público e o eBG é um pacote de terceiros (Easycore). Por iss
 
 O instalador recusa rodar se a origem do eBG estiver dentro da pasta do repositório.
 
-## Fases
+## Fases e modos
 
-| Fase | Conteúdo | Situação |
-|---|---|---|
-| 1 | Núcleo C++ (fila com rodízio, prêmios, estatísticas, anti-AFK, times como "guilda") + **Team DeathMatch** | em teste |
-| 2 | Domination e Capture the Flag | depois |
-| 3 | Conquest | depois |
-| 4 | Skills de guilda dentro da BG (`skill.cpp`, reescrito à mão) | depois |
-| 5 | Ranking de BG no site/FluxCP | depois |
+Decisão do dono (03/12/2026): os **8 modos**, um por vez, cada um testado em dupla antes do próximo. Só entra no
+rodízio o modo cujo mapa abre no cliente (`docs/bg-antiga-cliente.md`).
+
+| Modo | Sigla no instalador | Mapa | Situação |
+|---|---|---|---|
+| Team DeathMatch | `TDM` | `bat_cc` | **testado em dupla: funcionou** |
+| Domination | `DOM` | `bat_a04` | pronto para instalar |
+| Capture the Flag | `CTF` | `bat_b02` | pronto (depois do DOM) |
+| Conquest | `CQ` | `schg_cas06-08`, `arug_cas06-08` | pronto (depois do CTF) |
+| Stone Control | `SC` | `bat_b04` | falta adaptar |
+| Bossnia | `BOSS` | `bat_cc2` | falta adaptar |
+| Rush | `RUSH` | `rush_cas01-04` | falta adaptar |
+| Double Inferno | `TI` | `region_8` | falta adaptar |
+
+Fases do código: 1) núcleo C++ (feito); 4) skills de guilda dentro da BG (`skill.cpp`, reescrito à mão);
+5) ranking de BG no site/FluxCP.
+
+### O que fica sem funcionar até a fase 4 (vale para todos os modos)
+
+Os scripts dos modos não usam skill de guilda; o que falta é comportamento dentro da partida:
+
+- **Skills de guilda do time** (Chamado Urgente, Ordem de Batalha, Regeneração, Restauração) para o líder do time:
+  não aparecem. Pesa mais no **Conquest** e no **Rush** (cercos de castelo). Chamado Urgente de guilda real
+  também não funciona na BG (`emergency_call: 11` só libera em mapa GvG e os mapas da BG têm `nowarp`).
+- **Skills de suporte em área "do grupo"** (ex.: Glória, Magnificat) só pegam em quem está no mesmo **grupo**,
+  não no time inteiro. Contorno: entrar com `@joinbg 1` (grupo) ou formar grupo com o time.
+- **Estatísticas de cura e suporte** (cura feita, skills de suporte, gemas, Acid Demonstration) não são contadas;
+  vitórias, derrotas, abates, mortes, dano e poções são.
 
 ## O que mudou no código (fase 1), além do pacote
 
@@ -43,7 +64,13 @@ O patch é de dez/2024 e o rAthena da VPS é de dez/2026. Portar exigiu:
   - IDs 794–796 das "skills" falsas colidiam com `NPC_SLOWSKILL` (795) do rAthena 2026: agora 990–992;
   - mapflags novos inseridos no meio da lista (renumeravam os oficiais): movidos para o fim;
   - no TDM, o time **vermelho** renascia na área do time azul.
-- **Textos** em português, sem acento: mensagens 2000–2041, anúncios do núcleo e do TDM, nomes dos times
+  - Domination: o renascer do time vermelho acionava os warps de base do time azul; os contadores "Renasce em"
+    apareciam sobre a terapeuta do outro time;
+  - Capture the Flag (e Stone Control, copiado dele): quem entrava com a partida em andamento ia para uma célula
+    **bloqueada** (dentro de parede). Uma checagem automática conferiu todos os destinos de warp dos 8 modos.
+- **Banco de monstros** do pacote no formato versão 3: atualizado para 5 (o leitor do rAthena 2026 não muda nada
+  por versão; só tirava o aviso de "compatibilidade reduzida").
+- **Textos** em português, sem acento: mensagens 2000–2041, anúncios do núcleo e dos modos, nomes dos times
   ("Time Azul", "Time Vermelho").
 - **Configuração**: sem bônus de VIP (`bg_reward_rates_vip: 0`), "ver equipamento estendido" desligado.
 - **Happy Hour** mantido: 16h–18h e 20h–22h (relógio da VPS conferido: Brasília, sincronizado por NTP), +20% de prêmio.
@@ -81,4 +108,14 @@ vezes que o instalador tenha rodado. As tabelas `char_bg`/`char_wstats` ficam no
 6. Ficar parado 30 s avisa AFK ao time; 60 s expulsa.
 
 Se o cliente reclamar do mapa `bat_cc`: falta o redirecionamento do `docs/bg-antiga-cliente.md`.
+
+## Acrescentar um modo
+
+```powershell
+.\ragnarok-vps\install-bg-antiga.ps1 -Modos TDM,DOM -TrocarExecutaveis   # lista COMPLETA dos modos que ficam ligados
+```
+
+Mapas novos exigem reiniciar o map-server (o `-TrocarExecutaveis` para e liga char e map; os .exe são os mesmos).
+A ordem em `-Modos` é a ordem do rodízio. Com mais de um modo, a arena muda a cada 2 minutos sem partida; para
+testar um modo específico, um GM usa `@rotate` até o anúncio mostrar a arena desejada e então os dois dão `@joinbg`.
 Erros de script aparecem em `C:\rathena\logs` logo que o map-server liga.

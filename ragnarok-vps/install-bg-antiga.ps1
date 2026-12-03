@@ -31,7 +31,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('TDM', 'CTF', 'DOM', 'CQ')][string[]]$Modos = @('TDM'),
+    [ValidateSet('TDM', 'CTF', 'DOM', 'CQ', 'SC', 'BOSS', 'RUSH', 'TI')][string[]]$Modos = @('TDM'),
     [string]$Origem     = 'C:\ragnaverse\ebg\ragnaverse',
     [string]$RathenaDir = 'C:\rathena',
     [string]$Compilado  = 'C:\rathena-ebg',
@@ -54,33 +54,43 @@ $Tabela = [ordered]@{
     CTF = @{ Id = 7;  Script = 'Flavius_CTF'; Arquivo = 'bg_flavius_ctf.txt'; Mapas = @() }           # usa bat_b02 (oficial)
     DOM = @{ Id = 12; Script = 'Tierra_DOM';  Arquivo = 'bg_tierra_dom.txt';  Mapas = @('bat_a04') }
     CQ  = @{ Id = 6;  Script = 'Conquest';    Arquivo = 'bg_conquest.txt';    Mapas = @('schg_cas06', 'schg_cas07', 'schg_cas08', 'arug_cas06', 'arug_cas07', 'arug_cas08') }
+    SC  = @{ Id = 8;  Script = 'Flavius_SC';  Arquivo = 'bg_flavius_sc.txt';  Mapas = @('bat_b04') }
+    BOSS = @{ Id = 10; Script = 'Tierra_Boss'; Arquivo = 'bg_tierra_boss.txt'; Mapas = @('bat_cc2') }
+    RUSH = @{ Id = 11; Script = 'Rush';        Arquivo = 'bg_rush.txt';        Mapas = @('rush_cas01', 'rush_cas02', 'rush_cas03', 'rush_cas04') }
+    TI  = @{ Id = 13; Script = 'Tierra_TI';   Arquivo = 'bg_tierra_ti.txt';   Mapas = @('region_8') }
 }
-# Ordem fixa no map_index (os IDs de mapa nunca podem mudar depois de usados)
-$TodosMapas = @('bat_cc', 'bat_a04', 'schg_cas06', 'schg_cas07', 'schg_cas08', 'arug_cas06', 'arug_cas07', 'arug_cas08')
+# Ordem fixa no map_index (os IDs de mapa nunca podem mudar depois de usados): so ACRESCENTE no fim
+$TodosMapas = @('bat_cc', 'bat_a04', 'schg_cas06', 'schg_cas07', 'schg_cas08', 'arug_cas06', 'arug_cas07', 'arug_cas08',
+                'bat_b04', 'bat_cc2', 'rush_cas01', 'rush_cas02', 'rush_cas03', 'rush_cas04', 'region_8')
+# Bancos do eBG (monstros, sprites, itens, conquistas): ficam em db\import\ebg\ e entram por "Footer: Imports"
+$BancosEbg = @('mob_db.yml', 'mob_avail.yml', 'item_db.yml', 'achievement_db.yml')
 
 $Arquivos = @(
     'conf\battle\battleground.conf', 'conf\msg_conf\import\map_msg_eng_conf.txt', 'conf\maps_athena.conf',
     'db\import\map_index.txt', 'db\import\map_cache.dat', 'db\import\battleground_db.yml',
     'npc\scripts_athena.conf', 'npc\scripts_custom.conf'
-)
+) + @($BancosEbg | ForEach-Object { "db\import\$_" })
 $Servicos = @('RagnaVerse-RA-map', 'RagnaVerse-RA-char')   # ordem para parar; para ligar e o inverso
 $Exes = @('char-server.exe', 'map-server.exe')
 
-function Get-SemBloco([string]$arquivo) {
-    # Linhas do arquivo sem o bloco entre $Ini e $Fim (e sem a linha vazia que o antecede)
+function Get-SemBloco([string]$arquivo, [string]$ini = $Ini, [string]$fim = $Fim) {
+    # Linhas do arquivo sem o bloco entre $ini e $fim (e sem a linha vazia que o antecede)
     $saida = New-Object System.Collections.Generic.List[string]; $dentro = $false
     foreach ($ln in @(Get-Content $arquivo)) {
-        if ($ln -eq $Ini) { $dentro = $true; if ($saida.Count -and $saida[$saida.Count - 1] -eq '') { $saida.RemoveAt($saida.Count - 1) }; continue }
-        if ($dentro) { if ($ln -eq $Fim) { $dentro = $false }; continue }
+        if ($ln -eq $ini) { $dentro = $true; if ($saida.Count -and $saida[$saida.Count - 1] -eq '') { $saida.RemoveAt($saida.Count - 1) }; continue }
+        if ($dentro) { if ($ln -eq $fim) { $dentro = $false }; continue }
         $saida.Add($ln)
     }
     $saida.ToArray()   # uma linha por item do pipeline (com "," na frente o PowerShell juntava tudo numa linha)
 }
-function Set-Bloco([string]$arquivo, [string[]]$linhas) {
-    # Troca (ou acrescenta no fim) o bloco entre $Ini e $Fim, preservando o resto do arquivo
-    $novo = @(Get-SemBloco $arquivo) + @('', $Ini) + $linhas + @($Fim)
+function Set-Bloco([string]$arquivo, [string[]]$linhas, [string]$ini = $Ini, [string]$fim = $Fim) {
+    # Troca (ou acrescenta no fim) o bloco entre $ini e $fim, preservando o resto do arquivo
+    $novo = @(Get-SemBloco $arquivo $ini $fim) + @('', $ini) + $linhas + @($fim)
     Set-Content -Path $arquivo -Value $novo -Encoding ASCII
 }
+# Em YAML o comentario e "#": marcadores proprios para os imports de banco
+$IniYml = '# BEGIN ragnaverse-ebg (gerado por ragnarok-vps/install-bg-antiga.ps1; nao edite aqui)'
+$FimYml = '# END ragnaverse-ebg'
 function Stop-Jogo { foreach ($s in $Servicos) { Write-Host "parando $s"; Stop-Service $s -Force } }
 function Start-Jogo { foreach ($s in ($Servicos[($Servicos.Count - 1)..0])) { Write-Host "ligando $s"; Start-Service $s; Start-Sleep -Seconds 5 } }
 
@@ -97,6 +107,8 @@ if ($Restaurar) {
     $npcDir = Join-Path $RathenaDir 'npc\custom\eBG'
     if (Test-Path $npcDir) { Remove-Item $npcDir -Recurse -Force; Write-Host '  removido npc\custom\eBG' }
     Get-ChildItem (Join-Path $RathenaDir 'db\emblems') -Filter 'bg_*.ebm' -ErrorAction SilentlyContinue | Remove-Item -Force
+    $dirEbg = Join-Path $RathenaDir 'db\import\ebg'
+    if (Test-Path $dirEbg) { Remove-Item $dirEbg -Recurse -Force; Write-Host '  removido db\import\ebg' }
     if ($TrocarExecutaveis) {
         $exeBk = Join-Path $ult.FullName 'exe'
         if (-not (Test-Path $exeBk)) { throw "Esse backup nao tem .exe ($exeBk)" }
@@ -137,6 +149,18 @@ foreach ($d in $destinos) {
         if (Test-Path $src) { $dst = Join-Path $d $r; New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null; Copy-Item $src $dst }
     }
 }
+# Arquivos que entraram na lista depois do backup original: completa o original se ainda estao intactos
+if ($destinos -notcontains $Original) {
+    foreach ($r in $Arquivos) {
+        $src = Join-Path $RathenaDir $r; $dst = Join-Path $Original $r
+        if ((Test-Path $src) -and -not (Test-Path $dst)) {
+            $txt = Get-Content $src -Raw -ErrorAction SilentlyContinue
+            if ($txt -and ($txt.Contains($Ini) -or $txt.Contains($IniYml))) { throw "$r ja tem bloco do eBG e falta no backup original: confira a mao" }
+            New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null; Copy-Item $src $dst
+            Write-Host "  backup original completado com $r"
+        }
+    }
+}
 Write-Host ("backup: {0}" -f ($destinos -join ' e '))
 
 # ---------------------------------------------------------------- Configuracao
@@ -151,6 +175,17 @@ Set-Bloco (Join-Path $RathenaDir 'db\import\map_index.txt') (@('// Mapas do Exte
 Copy-Item (Join-Path $Origem 'db\import\map_cache.dat') (Join-Path $RathenaDir 'db\import\map_cache.dat') -Force
 $emb = Join-Path $RathenaDir 'db\emblems'; New-Item -ItemType Directory -Force $emb | Out-Null
 Copy-Item (Join-Path $Origem 'db\emblems\bg_*.ebm') $emb -Force
+
+# Monstros, sprites, itens e conquistas do eBG: arquivos proprios + "Footer: Imports" no import correspondente
+$dirEbg = Join-Path $RathenaDir 'db\import\ebg'; New-Item -ItemType Directory -Force $dirEbg | Out-Null
+foreach ($b in $BancosEbg) {
+    Copy-Item (Join-Path $Origem "db\import\ebg\$b") $dirEbg -Force
+    $imp = Join-Path $RathenaDir "db\import\$b"
+    if (-not (Test-Path $imp)) { throw "Nao encontrei $imp" }
+    $resto = @(Get-SemBloco $imp $IniYml $FimYml)
+    if ($resto -match '^Footer:') { throw "$imp ja tem um Footer proprio: junte o import do eBG a mao (db/import/ebg/$b)" }
+    Set-Bloco $imp @('Footer:', '  Imports:', "  - Path: db/import/ebg/$b") $IniYml $FimYml
+}
 
 # Filas: copia so os blocos "  - Id: N" dos modos escolhidos
 $ex = Get-Content (Join-Path $Origem 'db\import\battleground_db_ex.yml')
