@@ -25,13 +25,13 @@ rodízio o modo cujo mapa abre no cliente (`docs/bg-antiga-cliente.md`).
 | Modo | Sigla no instalador | Mapa | Situação |
 |---|---|---|---|
 | Team DeathMatch | `TDM` | `bat_cc` | **testado em dupla: funcionou** |
-| Domination | `DOM` | `bat_a04` | instalado (visual do Tierra Gorge: é o mapa certo) |
+| Domination | `DOM` | `bat_a04` | instalado (é jogado no Tierra Gorge, como no servidor antigo) |
 | Capture the Flag | `CTF` | `bat_b02` | **testado em dupla: funcionou** |
-| Conquest | `CQ` | `schg_cas06-08`, `arug_cas06-08` | instalado, aguardando teste |
-| Stone Control | `SC` | `bat_b04` | instalado, aguardando teste |
-| Bossnia | `BOSS` | `bat_cc2` | falta adaptar |
-| Rush | `RUSH` | `rush_cas01-04` | falta adaptar |
-| Double Inferno | `TI` | `region_8` | falta adaptar |
+| Conquest | `CQ` | `schg_cas06-08`, `arug_cas06-08` | instalado; renascer de 5 castelos corrigido depois do teste |
+| Stone Control | `SC` | `bat_b04` | **testado em dupla: funcionou** |
+| Bossnia | `BOSS` | `bat_cc2` | **testado em dupla: funcionou** (depois da correção do `strmobinfo`) |
+| Rush | `RUSH` | `rush_cas01-04` | **testado em dupla: funcionou** |
+| Double Inferno | `TI` | `region_8` | instalado, aguardando teste |
 
 Fases do código: 1) núcleo C++ (feito); 4) skills de guilda dentro da BG (`skill.cpp`, reescrito à mão);
 5) ranking de BG no site/FluxCP.
@@ -72,6 +72,10 @@ O patch é de dez/2024 e o rAthena da VPS é de dez/2026. Portar exigiu:
   - Stone Control: o fim da partida devolvia à `bat_room` quem estava no `bat_cc` (mapa do TDM), deixando todos presos no `bat_b04`;
   - Conquest e Rush: o rodízio de castelos chegava a um índice inexistente a cada 7 (Conquest) / 5 (Rush) partidas, e a partida começava sem paredes, pedras e Emperium;
   - Conquest: uma barricada do `schg_cas07` nascia num pilar (as 159 posições de monstros e cemitérios dos 6 castelos foram conferidas).
+  - Bossnia: `strmobinfo` (obsoleto no rAthena 2026) dava erro de sintaxe e os guardiões nunca nasciam; trocado por `getmonsterinfo`. **Erros de script saem no `map-server.err.log`** (saída de erro), não no `.out.log`;
+  - Rush e Conquest (5 dos 6 castelos): `$BG_Team1` (variável inexistente) no lugar de `$@BG_Team1` trocava o renascer quando o time azul defendia: atacantes renasciam dentro do castelo;
+  - Conquest: anúncio de vitória com cor de variável nunca definida (texto preto);
+  - Double Inferno: anúncio de vitória do time vermelho mostrava o nome do azul; empate dava 0 pontos (`$@tie_tie`); as caveiras ficavam no inventário depois da partida ou de abandonar.
 - **Banco de monstros** do pacote no formato versão 3: atualizado para 5 (o leitor do rAthena 2026 não muda nada
   por versão; só tirava o aviso de "compatibilidade reduzida").
 - **Textos** em português, sem acento: mensagens 2000–2041, anúncios do núcleo e dos modos, nomes dos times
