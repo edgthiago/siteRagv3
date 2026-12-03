@@ -1,5 +1,8 @@
 # Battleground (BG) no RagnaVerse
 
+> **Desatualizado (03/12/2026):** a BG nativa (Tierra/Flavius/KVM) foi **desligada** quando entrou a BG do servidor
+> antigo (Extended Battleground). Veja `docs/bg-antiga.md`. Este arquivo fica só como referência do `install-bg.ps1`.
+
 Foco atual: deixar a BG **funcional** com as BGs nativas do rAthena. A BG do servidor antigo vem depois, junto com os
 outros sistemas (ver `ragnarok-vps/inventario-servidor-antigo.ps1`). Quando ela chegar, comparamos as duas e escolhemos.
 
