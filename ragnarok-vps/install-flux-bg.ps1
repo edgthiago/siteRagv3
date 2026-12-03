@@ -17,13 +17,13 @@
   Para mudar os modos divulgados: rode de novo com outra lista (so a lista muda; o resto fica igual).
 
 .EXAMPLE
-  .\install-flux-bg.ps1                                   # modos testados em dupla (TDM, CTF, SC, BOSS, RUSH)
-  .\install-flux-bg.ps1 -Modos TDM,DOM,CTF,CQ,SC,BOSS,RUSH,TI
+  .\install-flux-bg.ps1                                   # os 8 modos (todos testados em dupla em 03/12/2026)
+  .\install-flux-bg.ps1 -Modos TDM,CTF                    # so alguns
   .\install-flux-bg.ps1 -Restaurar
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('TDM', 'DOM', 'CTF', 'CQ', 'SC', 'BOSS', 'RUSH', 'TI')][string[]]$Modos = @('TDM', 'CTF', 'SC', 'BOSS', 'RUSH'),
+    [ValidateSet('TDM', 'DOM', 'CTF', 'CQ', 'SC', 'BOSS', 'RUSH', 'TI')][string[]]$Modos = @('TDM', 'DOM', 'CTF', 'CQ', 'SC', 'BOSS', 'RUSH', 'TI'),
     [string]$FluxDir = 'C:\fluxcp',
     [switch]$Restaurar
 )

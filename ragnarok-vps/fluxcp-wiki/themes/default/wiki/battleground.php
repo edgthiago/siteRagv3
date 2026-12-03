@@ -39,6 +39,9 @@ War Badges. Veja quem está na frente em <a href="<?php echo $this->url('battleg
 			guardiões; derrubar 3 encerra a partida. 15 minutos.</p></details>
 		<details><summary>Rush</summary><p>Corrida pelo castelo: quem quebrar o Emperium primeiro vira defensor, e o outro time
 			tem uma última chance de retomar. 7 minutos. O castelo muda a cada partida.</p></details>
+		<details><summary>Double Inferno</summary><p>Cada morte deixa uma caveira no chão (Blue Skull do time azul, Red Skull do
+			vermelho). Pegue as caveiras do time inimigo e leve até o totem do seu time para sacrificar. Vence quem chegar a 50
+			ou estiver na frente ao fim de 15 minutos. As caveiras somem do inventário no fim da partida.</p></details>
 	</div>
 	<p>Em todos os modos o time renasce a cada 25 segundos no seu acampamento, onde a terapeuta recupera HP/SP e abre o armazém.</p>
 </section>

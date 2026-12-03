@@ -31,7 +31,7 @@ rodízio o modo cujo mapa abre no cliente (`docs/bg-antiga-cliente.md`).
 | Stone Control | `SC` | `bat_b04` | **testado em dupla: funcionou** |
 | Bossnia | `BOSS` | `bat_cc2` | **testado em dupla: funcionou** (depois da correção do `strmobinfo`) |
 | Rush | `RUSH` | `rush_cas01-04` | **testado em dupla: funcionou** |
-| Double Inferno | `TI` | `region_8` | instalado, aguardando teste |
+| Double Inferno | `TI` | `region_8` | **testado em dupla: funcionou** |
 
 Fases do código: 1) núcleo C++ (feito); 4) skills de guilda dentro da BG (`skill.cpp`, reescrito à mão);
 5) ranking de BG no site/FluxCP.
