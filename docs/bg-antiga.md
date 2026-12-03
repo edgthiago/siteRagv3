@@ -1,4 +1,4 @@
-# BG do servidor antigo (Extended Battleground) no RagnaVerse
+﻿# BG do servidor antigo (Extended Battleground) no RagnaVerse
 
 Análise e decisões: `docs/bg-antiga-analise.md`. Cliente: `docs/bg-antiga-cliente.md`.
 
@@ -25,10 +25,10 @@ rodízio o modo cujo mapa abre no cliente (`docs/bg-antiga-cliente.md`).
 | Modo | Sigla no instalador | Mapa | Situação |
 |---|---|---|---|
 | Team DeathMatch | `TDM` | `bat_cc` | **testado em dupla: funcionou** |
-| Domination | `DOM` | `bat_a04` | pronto para instalar |
-| Capture the Flag | `CTF` | `bat_b02` | pronto (depois do DOM) |
-| Conquest | `CQ` | `schg_cas06-08`, `arug_cas06-08` | pronto (depois do CTF) |
-| Stone Control | `SC` | `bat_b04` | falta adaptar |
+| Domination | `DOM` | `bat_a04` | instalado (visual do Tierra Gorge: é o mapa certo) |
+| Capture the Flag | `CTF` | `bat_b02` | **testado em dupla: funcionou** |
+| Conquest | `CQ` | `schg_cas06-08`, `arug_cas06-08` | instalado, aguardando teste |
+| Stone Control | `SC` | `bat_b04` | instalado, aguardando teste |
 | Bossnia | `BOSS` | `bat_cc2` | falta adaptar |
 | Rush | `RUSH` | `rush_cas01-04` | falta adaptar |
 | Double Inferno | `TI` | `region_8` | falta adaptar |
@@ -67,7 +67,11 @@ O patch é de dez/2024 e o rAthena da VPS é de dez/2026. Portar exigiu:
   - Domination: o renascer do time vermelho acionava os warps de base do time azul; os contadores "Renasce em"
     apareciam sobre a terapeuta do outro time;
   - Capture the Flag (e Stone Control, copiado dele): quem entrava com a partida em andamento ia para uma célula
-    **bloqueada** (dentro de parede). Uma checagem automática conferiu todos os destinos de warp dos 8 modos.
+    **bloqueada** (dentro de parede). Uma checagem automática conferiu todos os destinos de warp dos 8 modos;
+  - Capture the Flag: um `announce "bat_b0248",bc_all` de depuração mostrava esse texto ao servidor inteiro quando a partida acabava por tempo;
+  - Stone Control: o fim da partida devolvia à `bat_room` quem estava no `bat_cc` (mapa do TDM), deixando todos presos no `bat_b04`;
+  - Conquest e Rush: o rodízio de castelos chegava a um índice inexistente a cada 7 (Conquest) / 5 (Rush) partidas, e a partida começava sem paredes, pedras e Emperium;
+  - Conquest: uma barricada do `schg_cas07` nascia num pilar (as 159 posições de monstros e cemitérios dos 6 castelos foram conferidas).
 - **Banco de monstros** do pacote no formato versão 3: atualizado para 5 (o leitor do rAthena 2026 não muda nada
   por versão; só tirava o aviso de "compatibilidade reduzida").
 - **Textos** em português, sem acento: mensagens 2000–2041, anúncios do núcleo e dos modos, nomes dos times
