@@ -1,3 +1,4 @@
 # NPCs ativos: um arquivo por linha, relativo a esta pasta. O que começa com # fica desligado.
-# Depois de mudar:  bash /var/www/ragnaverse/ragnarok-vps/install-npcs.sh   e   @reloadscript no jogo.
+# Depois de mudar (VPS Windows, PowerShell como Administrador):  .\ragnarok-vps\install-npcs.ps1   e   @reloadscript no jogo.
 #evento_pvp.txt    # desligado: teste num horário sem jogadores antes de ligar
+#missoes_caca.txt  # desligado: Missoes de Caca (quadro diario). Testar com conta comum antes de ligar
