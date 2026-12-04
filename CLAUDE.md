@@ -22,7 +22,7 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 2. Trabalhar em **branch nova a partir da `main`**, abrir PR **sem merge** (o dono decide). Não fazer push direto na `main`.
 3. Fazer **backup antes de sobrescrever** arquivos do FluxCP/rAthena; gerar novo zip em `C:\backups` depois de mudanças grandes.
 4. **Manter o visual atual** do site (escuro, azul-marinho/laranja). Só corrigir conteúdo e acrescentar blocos no mesmo estilo.
-5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. **VIP existe desde 03/12/2026** (ver abaixo). Hoje **não existem**: doações em dinheiro (rotas escondidas; RagPay não instalado), eventos agendados (`evento_pvp` desligado), Discord (sem link). Rates reais: EXP base 1x, EXP classe 1x, drop 1x.
+5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. **VIP existe desde 03/12/2026** (ver abaixo). Hoje **não existem**: doações em dinheiro (rotas escondidas; RagPay não instalado), evento PvP (`evento_pvp` desligado), Discord (sem link). **Eventos automáticos existem desde 03/12/2026** (ver abaixo). Rates reais: EXP base 1x, EXP classe 1x, drop 1x.
 6. Avisar antes de reiniciar serviços do jogo (derruba os jogadores). Reiniciar só o necessário.
 7. Testes logados no FluxCP usam `http://177.155.199.116/...` (o cookie é emitido para esse endereço, não `localhost`).
 8. Decisão do dono: **a senha da conta GM `iori` fica como está** por ora. Não trocar sem pedido; lembrar de trocar antes de divulgar o servidor.
@@ -35,6 +35,14 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 - Jogador vira VIP com **Ticket VIP da Loja de Cash** (itens oficiais 23209/23213/23207 = 1/7/30 dias; 1.000/5.000/15.000 de cash). O dono credita cash com `@cash`. Bônus: `player.conf` (`vip_*`).
 - Sala VIP em `quiz_02` (Porteiro VIP em Prontera 145,194; comando `@salavip`; o `@vip` nativo continua sendo dos GMs).
 - Instalador: `ragnarok-vps/install-vip.ps1` (backup + `-Restaurar`). Scripts adaptados de terceiros ficam **fora do repo** em `C:\ragnaverse\npcs\vip`.
+
+## Eventos (03/12/2026)
+- Agenda única em `eventos_agenda.txt` (os scripts dos eventos não têm horário próprio; label `OnIniciar`). Sem eventos durante WoE.
+  12:00/22:00 Poring Premiado · 12:30/22:30 Dice · 13:00/23:00 Corrida dos Porings · 13:30/23:30 Sortudo · 14:00/18:00 Corrida Maluca · 14:30/18:30 Poring Bomba · 15:00/19:30 Tarô · 15:30 Arena de Caça · 19:00 Devil Square.
+- Prêmio comum: Poring Coin, trocada na Loja de Eventos (barter `Shop_Eventos`). Entrada: NPC Sala de Eventos (Prontera) → `sec_in02`; `@eventos`, `@eventos ir`; GM: `@eventos iniciar <nome>`.
+- `quiz_02` é dividido: Sala VIP (y≥330), Sortudo (área 20–90 × 40–90), Poring Bomba (48–71 × 334–357, antiga Sala 7 de MVP do VIP).
+- Scripts adaptados fora do repo: `C:\ragnaverse\npcs\eventos`, gerados por `C:\ragnaverse\npcs\gerar-eventos.ps1` a partir da pasta `npcs` da Área de Trabalho. Instalador: `ragnarok-vps/install-eventos.ps1`.
+- Corrida Maluca usa as armadilhas oficiais de `npc/other/turbo_track.txt` (a cópia do pacote estourava o limite de NPCs do mapa).
 
 ## Pendências
 1. **Cliente do jogo** (bloqueio para jogar). O dono tem um zip `iRO-Client-Oct-10-2026`. Falta: ver a data dos `.exe`, checar o PACKETVER máximo suportado pelo rAthena em `C:\rathena\src` e, se necessário, rodar `C:\ragnaverse-client\recompilar-packetver.ps1 -Data AAAAMMDD`. Clientes oficiais costumam exigir `.exe` ajustado e `clientinfo.xml` próprio (modelo em `C:\ragnaverse-client`). Não baixar clientes de fontes não oficiais.
