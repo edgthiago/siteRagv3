@@ -14,7 +14,7 @@
                 <h2 id="guias-t">Guias</h2>
                 <div class="cols cols-3">
                     <a class="card card-link f-item" href="<?php echo $this->url('wiki','comandos') ?>"><h3>Comandos do jogador</h3><p>Os comandos do chat: o que todo jogador pode usar e o que é exclusivo de contas Super Player.</p></a>
-                    <a class="card card-link f-item" href="<?php echo $this->url('wiki','vip') ?>"><h3>VIP</h3><p>Situação do VIP no servidor.</p></a>
+                    <a class="card card-link f-item" href="<?php echo $this->url('wiki','vip') ?>"><h3>VIP</h3><p>O que o VIP dá e como ativar.</p></a>
                     <a class="card card-link f-item" href="/#ficha"><h3>Ficha do servidor</h3><p>Modo, rates e versão do cliente. Tudo em uma tabela.</p></a>
                 </div>
             </section>

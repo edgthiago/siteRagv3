@@ -22,13 +22,19 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 2. Trabalhar em **branch nova a partir da `main`**, abrir PR **sem merge** (o dono decide). Não fazer push direto na `main`.
 3. Fazer **backup antes de sobrescrever** arquivos do FluxCP/rAthena; gerar novo zip em `C:\backups` depois de mudanças grandes.
 4. **Manter o visual atual** do site (escuro, azul-marinho/laranja). Só corrigir conteúdo e acrescentar blocos no mesmo estilo.
-5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. Hoje **não existem**: VIP (`VIP_ENABLE` desligado), doações (rotas escondidas), eventos agendados (`evento_pvp` desligado), Discord (sem link). Rates reais: EXP base 1x, EXP classe 1x, drop 1x.
+5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. **VIP existe desde 03/12/2026** (ver abaixo). Hoje **não existem**: doações em dinheiro (rotas escondidas; RagPay não instalado), eventos agendados (`evento_pvp` desligado), Discord (sem link). Rates reais: EXP base 1x, EXP classe 1x, drop 1x.
 6. Avisar antes de reiniciar serviços do jogo (derruba os jogadores). Reiniciar só o necessário.
 7. Testes logados no FluxCP usam `http://177.155.199.116/...` (o cookie é emitido para esse endereço, não `localhost`).
 8. Decisão do dono: **a senha da conta GM `iori` fica como está** por ora. Não trocar sem pedido; lembrar de trocar antes de divulgar o servidor.
 
 ## Estado (02/12/2026)
 Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com tema; rankings; banco de itens/monstros/mapas; mercado; drops raros (log reduzido a cartas + MVP, precisa do restart do map-server para valer); roadmap; wiki corrigida; números ao vivo e top 5 na home.
+
+## VIP (03/12/2026)
+- `VIP_ENABLE` ligado em `C:\rathena-ebg\src\config\core.hpp` (commit local na branch `ebg`); os `.exe` de login/char/map do `C:\rathena` vêm de lá.
+- Jogador vira VIP com **Ticket VIP da Loja de Cash** (itens oficiais 23209/23213/23207 = 1/7/30 dias; 1.000/5.000/15.000 de cash). O dono credita cash com `@cash`. Bônus: `player.conf` (`vip_*`).
+- Sala VIP em `quiz_02` (Porteiro VIP em Prontera 145,194; comando `@salavip`; o `@vip` nativo continua sendo dos GMs).
+- Instalador: `ragnarok-vps/install-vip.ps1` (backup + `-Restaurar`). Scripts adaptados de terceiros ficam **fora do repo** em `C:\ragnaverse\npcs\vip`.
 
 ## Pendências
 1. **Cliente do jogo** (bloqueio para jogar). O dono tem um zip `iRO-Client-Oct-10-2026`. Falta: ver a data dos `.exe`, checar o PACKETVER máximo suportado pelo rAthena em `C:\rathena\src` e, se necessário, rodar `C:\ragnaverse-client\recompilar-packetver.ps1 -Data AAAAMMDD`. Clientes oficiais costumam exigir `.exe` ajustado e `clientinfo.xml` próprio (modelo em `C:\ragnaverse-client`). Não baixar clientes de fontes não oficiais.
