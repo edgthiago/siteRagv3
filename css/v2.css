@@ -71,7 +71,7 @@ p { margin: 0; }
 .hero-live { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .hero-live .pill { background: rgba(10, 15, 36, .55); backdrop-filter: blur(6px); }
 
-/* ---------- Agenda (sobrepõe o hero) ---------- */
+/* ---------- Agenda de eventos (home, depois de "Sua jornada") ---------- */
 .agenda { position: relative; z-index: 2; }
 .agenda-box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .5); overflow: hidden; }
 .agenda-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
@@ -86,6 +86,8 @@ p { margin: 0; }
 .agenda-list .when { color: var(--muted); font-size: .95rem; }
 .agenda-list .timer { margin-top: 8px; font: 700 1.55rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--amber); }
 .agenda-list .desc { color: #c5cfef; font-size: .95rem; margin-top: 6px; }
+.agenda-foot { margin: 0; padding: 16px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.agenda-foot code { color: var(--amber); }
 
 /* ---------- Seções ---------- */
 .section { padding: 96px 0 0; }
@@ -174,7 +176,6 @@ p { margin: 0; }
   .hero h1 { font-size: clamp(2.2rem, 9vw, 2.8rem); }
   .hero-lead { font-size: 1.08rem; }
   .hero-cta .btn { flex: 1 1 100%; }
-  .agenda { margin-top: -90px; }
   .agenda-list { grid-template-columns: 1fr; }
   .agenda-list li + li { border-left: 0; border-top: 1px solid var(--line); }
   .section { padding-top: 68px; }

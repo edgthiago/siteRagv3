@@ -1,4 +1,4 @@
-/* RagnaVerse v2 — status ao vivo, numeros, top 5, agenda (desligada), menu e downloads.
+/* RagnaVerse v2 — status ao vivo, numeros, top 5, agenda de eventos, menu e downloads.
  * Configuracao (Discord, meta de contas, fuso): js/site-config.js */
 (function () {
   'use strict';
@@ -179,37 +179,61 @@
     tick(); setInterval(tick, 30000);
   }
 
-  // ---------- Agenda (hoje desligada na home: ver comentario em index.html) ----------
-  // Mantida para quando a secao for reativada. Horarios em Brasilia (UTC-3, sem horario de verao).
-  var BRT = -3 * 3600e3;
-  function next(dow, hour) {
-    var now = Date.now(), s = new Date(now + BRT);
-    var t = Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate(), hour, 0, 0);
-    var add = (dow - s.getUTCDay() + 7) % 7;
-    if (add === 0 && t <= now + BRT) add = 7;
-    return t + add * 864e5 - BRT;
-  }
-  var fmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
-  var events = [];
-  $all('[data-dow]').forEach(function (el) {
-    var ev = { li: el, dow: +el.dataset.dow, hour: +el.dataset.hour, when: el.querySelector('.when'), timer: el.querySelector('.timer') };
-    ev.at = next(ev.dow, ev.hour);
-    events.push(ev);
-  });
-  if (events.length) {
-    events.sort(function (a, b) { return a.at - b.at; });
-    events.forEach(function (ev) { ev.li.parentNode.appendChild(ev.li); });
+  // ---------- Agenda de eventos (home) ----------
+  // Precisa bater com o servidor: rAthena npc/custom/ragnaverse-eventos/eventos_agenda.txt.
+  // Horarios em Brasilia (UTC-3, sem horario de verao). Mostra os 3 proximos eventos com contagem regressiva.
+  var AGENDA = [
+    { n: 'Poring Premiado', h: ['12:00', '22:00'], art: 'woe', d: 'Entre 100 Porings falsos, ache o verdadeiro e leve o prêmio.' },
+    { n: 'Dice', h: ['12:30', '22:30'], art: 'pvp', d: 'Escolha um número de 1 a 4 a cada rodada. O último que sobrar vence.' },
+    { n: 'Corrida dos Porings', h: ['13:00', '23:00'], art: 'woe', d: 'Aposte no Poring que vai cruzar a linha de chegada primeiro.' },
+    { n: 'Sortudo', h: ['13:30', '23:30'], art: 'pvp', d: 'Abra um Baú da Sorte: item, zeny ou azar.' },
+    { n: 'Corrida Maluca', h: ['14:00', '18:00'], art: 'woe', d: 'Corrida cheia de armadilhas: os 3 primeiros ganham prêmios.' },
+    { n: 'Poring Bomba', h: ['14:30', '18:30'], art: 'pvp', d: 'Fuja dos Porings Bomba por 5 rodadas. Entre com @bomb.' },
+    { n: 'Evento Tarô', h: ['15:00', '19:30'], art: 'pvp', d: 'Tire uma carta do tarô e teste a sua sorte.' },
+    { n: 'Arena de Caça', h: ['15:30'], art: 'mvp', d: 'Cace os monstros da arena e troque os pontos por itens.' },
+    { n: 'Devil Square', h: ['19:00'], art: 'mvp', d: 'Sobreviva às ondas de monstros e chefes até os baús do tesouro.' }
+  ];
+  var BRT = -3 * 3600e3, EM_ANDAMENTO = 15 * 60e3;
+  var agendaLista = document.getElementById('agenda-lista');
+  if (agendaLista) {
+    var fmtDia = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-    var tickAgenda = function () {
-      events.forEach(function (ev) {
-        var left = ev.at - Date.now();
-        if (left < -2 * 3600e3) { ev.at = next(ev.dow, ev.hour); left = ev.at - Date.now(); }
-        if (ev.when) ev.when.textContent = fmt.format(new Date(ev.at)) + ', ' + ev.hour + 'h (Brasília)';
-        if (!ev.timer) return;
-        if (left <= 0) { ev.timer.textContent = 'Em andamento'; return; }
-        var d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 3600e3), m = Math.floor(left % 3600e3 / 60e3), s = Math.floor(left % 60e3 / 1e3);
-        ev.timer.textContent = (d ? d + 'd ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+    // proxima vez (em ms UTC) que o horario "HH:MM" de Brasilia acontece, contando o que comecou ha menos de 15 min
+    var proxima = function (hhmm, agora) {
+      var p = hhmm.split(':'), s = new Date(agora + BRT);
+      var t = Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate(), +p[0], +p[1], 0) - BRT;
+      return t + EM_ANDAMENTO <= agora ? t + 864e5 : t;
+    };
+    var cards = Array.prototype.slice.call(agendaLista.querySelectorAll('li'), 0, 3);
+    var mostrados = '';
+    var montar = function () {
+      var agora = Date.now(), lista = [];
+      AGENDA.forEach(function (ev) {
+        var at = Math.min.apply(null, ev.h.map(function (h) { return proxima(h, agora); }));
+        lista.push({ ev: ev, at: at });
       });
+      lista.sort(function (a, b) { return a.at - b.at; });
+      return lista.slice(0, cards.length);
+    };
+    var tickAgenda = function () {
+      var agora = Date.now(), prox = montar();
+      var chave = prox.map(function (p) { return p.ev.n + p.at; }).join('|');
+      prox.forEach(function (p, i) {
+        var li = cards[i], left = p.at - agora;
+        if (chave !== mostrados) {
+          li.querySelector('.ev-art').src = 'assets/evento-' + p.ev.art + '.webp';
+          li.querySelector('h3').textContent = p.ev.n;
+          li.querySelector('.desc').textContent = p.ev.d;
+          var hm = new Date(p.at + BRT);
+          li.querySelector('.when').textContent = fmtDia.format(new Date(p.at)) + ', ' + pad(hm.getUTCHours()) + 'h' + (hm.getUTCMinutes() ? pad(hm.getUTCMinutes()) : '') + ' (Brasília)';
+        }
+        var timer = li.querySelector('.timer');
+        timer.hidden = false;
+        if (left <= 0) { timer.textContent = 'Em andamento'; return; }
+        var h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3), s = Math.floor(left % 60e3 / 1e3);
+        timer.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+      });
+      mostrados = chave;
     };
     tickAgenda(); setInterval(tickAgenda, 1000);
   }

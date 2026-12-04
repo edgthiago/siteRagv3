@@ -184,6 +184,8 @@
                     <a class="card card-link sys-card" href="/fluxcp/?module=mercado"><h3>Mercado</h3><p>Procure itens à venda nas lojas abertas pelos jogadores.</p></a>
                     <a class="card card-link sys-card" href="/fluxcp/?module=drops"><h3>Drops raros</h3><p>Veja quem conseguiu cartas e itens de MVP, e de qual monstro.</p></a>
                     <a class="card card-link sys-card" href="/fluxcp/?module=item"><h3>Banco de dados</h3><p>Busque itens e monstros da Pré-Renovação e veja os monstros de cada mapa.</p></a>
+                    <a class="card card-link sys-card" href="#eventos"><h3>Eventos automáticos</h3><p>Nove eventos todos os dias, como Poring Premiado, Corrida Maluca e Devil Square. Os prêmios incluem Poring Coins, que você troca por itens na Loja de Eventos.</p></a>
+                    <a class="card card-link sys-card" href="/fluxcp/?module=wiki&amp;action=vip"><h3>VIP</h3><p>Opcional: +50% de EXP e drop, armazém maior e acesso à Sala VIP. Ativado com o Ticket VIP da Loja de Cash. Jogar continua grátis.</p></a>
                 </div>
             </div>
         </section>
@@ -199,23 +201,22 @@
             </div>
         </section>
 
-        <!-- AGENDA DESLIGADA: o evento PvP esta desligado (server/npc/ativos.txt) e nao ha outros eventos automaticos.
-             Para reativar: apague o abre-comentario no inicio e o fecha-comentario no fim deste bloco e confira os horarios em data-dow/data-hour.
-             O js/v2.js ja trata a agenda; sem estes elementos ele nao faz nada.
-
-<section class="section agenda" aria-labelledby="agenda-t">
+        <!-- AGENDA: eventos automaticos do servidor (rAthena: npc/custom/ragnaverse-eventos/eventos_agenda.txt).
+             Os horarios abaixo e a lista AGENDA em js/v2.js precisam bater com o eventos_agenda.txt.
+             Sem JavaScript aparecem estes 3 cards fixos; com JavaScript o v2.js mostra os 3 proximos eventos. -->
+        <section class="section agenda" id="eventos" aria-labelledby="agenda-t">
             <div class="wrap">
                 <div class="agenda-box">
                     <div class="agenda-head"><h2 id="agenda-t">Próximos eventos</h2><span>Horário de Brasília</span></div>
-                    <ul class="agenda-list">
-                        <li data-dow="6" data-hour="18"><img class="ev-art" src="assets/evento-pvp.webp" alt="" width="1200" height="444" loading="lazy"><h3>Evento PvP</h3><p class="when"></p><p class="timer">00:00:00</p><p class="desc">Concorra a ROPs e visuais raros.</p></li>
-                        <li data-dow="0" data-hour="20"><img class="ev-art" src="assets/evento-woe.webp" alt="" width="1200" height="444" loading="lazy"><h3>WoE especial</h3><p class="when"></p><p class="timer">00:00:00</p><p class="desc">Premiação para o clã vencedor.</p></li>
-                        <li data-dow="3" data-hour="21"><img class="ev-art" src="assets/evento-mvp.webp" alt="" width="1200" height="444" loading="lazy"><h3>Caça ao MVP</h3><p class="when"></p><p class="timer">00:00:00</p><p class="desc">Derrote MVPs e leve prêmios exclusivos.</p></li>
+                    <ul class="agenda-list" id="agenda-lista">
+                        <li><img class="ev-art" src="assets/evento-woe.webp" alt="" width="1200" height="444" loading="lazy"><h3>Poring Premiado</h3><p class="when">Todos os dias, 12h e 22h</p><p class="timer" hidden>00:00:00</p><p class="desc">Entre 100 Porings falsos, ache o verdadeiro e leve o prêmio.</p></li>
+                        <li><img class="ev-art" src="assets/evento-woe.webp" alt="" width="1200" height="444" loading="lazy"><h3>Corrida Maluca</h3><p class="when">Todos os dias, 14h e 18h</p><p class="timer" hidden>00:00:00</p><p class="desc">Corrida cheia de armadilhas: os 3 primeiros ganham prêmios.</p></li>
+                        <li><img class="ev-art" src="assets/evento-mvp.webp" alt="" width="1200" height="444" loading="lazy"><h3>Devil Square</h3><p class="when">Todos os dias, 19h</p><p class="timer" hidden>00:00:00</p><p class="desc">Sobreviva às ondas de monstros e chefes até os baús do tesouro.</p></li>
                     </ul>
+                    <p class="agenda-foot">Todos os dias: Poring Premiado 12h e 22h · Dice 12h30 e 22h30 · Corrida dos Porings 13h e 23h · Sortudo 13h30 e 23h30 · Corrida Maluca 14h e 18h · Poring Bomba 14h30 e 18h30 · Tarô 15h e 19h30 · Arena de Caça 15h30 · Devil Square 19h. Não há eventos durante a Guerra do Emperium. Os prêmios incluem Poring Coins, que você troca por itens na Loja de Eventos. No jogo, digite <code>@eventos</code> para ver a agenda e <code>@eventos ir</code> para ir à Sala de Eventos.</p>
                 </div>
             </div>
         </section>
-        -->
 
         <section class="section" id="classes" aria-labelledby="classes-t">
             <div class="wrap">
