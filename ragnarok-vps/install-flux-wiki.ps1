@@ -70,8 +70,13 @@ try {
     if ($c -notmatch "'wiki'\s*=>\s*array\(") {
         $rx = [regex]"('SubMenuItems'\s*=>\s*array\()"
         if (-not $rx.IsMatch($c)) { throw "Nao achei 'SubMenuItems' em application.php" }
-        $sub = "`r`n`t`t'wiki'`t`t=> array(`r`n`t`t`t'index'`t`t=> 'Guia do servidor',`r`n`t`t`t'comandos'`t=> 'Comandos',`r`n`t`t`t'vip'`t`t`t=> 'VIP'`r`n`t`t),"
+        $sub = "`r`n`t`t'wiki'`t`t=> array(`r`n`t`t`t'index'`t`t=> 'Guia do servidor',`r`n`t`t`t'comandos'`t=> 'Comandos',`r`n`t`t`t'vip'`t`t`t=> 'VIP',`r`n`t`t`t'battleground'`t=> 'Battleground'`r`n`t`t),"
         $c = $rx.Replace($c, { param($m) $m.Groups[1].Value + $sub }, 1)
+    }
+    elseif ($c -notmatch "'battleground'\s*=>\s*'Battleground'") {   # instalacao anterior: acrescenta a pagina nova no submenu
+        $rx = [regex]"('vip'\s*=>\s*'VIP')(\s*\r?\n)"
+        if (-not $rx.IsMatch($c)) { throw "Nao achei 'vip' => 'VIP' no submenu da wiki" }
+        $c = $rx.Replace($c, { param($m) $m.Groups[1].Value + ",`r`n`t`t`t'battleground'`t=> 'Battleground'" + $m.Groups[2].Value }, 1)
     }
     # submenu "Eventos" (instalacoes antigas da wiki nao tinham)
     if ($c -notmatch "'eventos'\s*=>\s*'Eventos'") {
