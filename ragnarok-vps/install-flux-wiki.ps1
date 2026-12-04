@@ -1,6 +1,6 @@
-﻿<#
+<#
 .SYNOPSIS
-  Instala o modulo "Wiki" (Guia do servidor, Comandos, VIP) no FluxCP do Windows e o coloca nos menus.
+  Instala o modulo "Wiki" (Guia do servidor, Comandos, VIP, Eventos) no FluxCP do Windows e o coloca nos menus.
   Sem segredos. Faz backup antes de alterar e tem -Restaurar.
 
 .DESCRIPTION
@@ -77,6 +77,12 @@ try {
         $rx = [regex]"('vip'\s*=>\s*'VIP')(\s*\r?\n)"
         if (-not $rx.IsMatch($c)) { throw "Nao achei 'vip' => 'VIP' no submenu da wiki" }
         $c = $rx.Replace($c, { param($m) $m.Groups[1].Value + ",`r`n`t`t`t'battleground'`t=> 'Battleground'" + $m.Groups[2].Value }, 1)
+    }
+    # submenu "Eventos" (instalacoes antigas da wiki nao tinham)
+    if ($c -notmatch "'eventos'\s*=>\s*'Eventos'") {
+        $rx = [regex]"('wiki'\s*=>\s*array\([^)]*?'vip'\s*=>\s*'VIP')"
+        if (-not $rx.IsMatch($c)) { throw "Nao achei o item 'vip' do submenu da wiki em application.php" }
+        $c = $rx.Replace($c, { param($m) $m.Groups[1].Value + ",`r`n`t`t`t'eventos'`t=> 'Eventos'" }, 1)
     }
     [IO.File]::WriteAllText($f, $c, $utf8)
 
