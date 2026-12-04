@@ -39,5 +39,10 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
 
 ## Atalhos do dono na VPS (Área de Trabalho)
-`Iracema - Continuar.bat` (`claude --continue`) e `Iracema - Nova conversa.bat` (`claude`), ambos na pasta do repo.
+Dois atalhos `.bat` abrem o Claude Code na pasta do repo: um com `claude --continue` (continuar a conversa) e outro com `claude` (nova conversa).
 Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "leia o arquivo X e execute".
+
+## Mudanças feitas pelo sócio (sem Git)
+O sócio mexe direto na VPS. Fluxo e regras em `ragnarok-vps/GUIA-MUDANCAS.md`: atalhos em `ragnarok-vps/atalhos/`
+(`registrar-mudancas.ps1 -Antes/-Depois/-Restaurar` e `install-npcs.ps1`). Fotos e relatórios em `C:\backups\mudancas\<data_hora>\`,
+anotações em `C:\ragnaverse\MUDANCAS.txt`. Ao registrar no GitHub: commitar só `server\`, resumir em `server/MUDANCAS.md`, nunca `conf\import`.
