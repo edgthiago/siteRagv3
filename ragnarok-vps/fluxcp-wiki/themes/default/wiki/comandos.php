@@ -1,7 +1,7 @@
 <?php if (!defined('FLUX_ROOT')) exit; ?>
 <link rel="stylesheet" href="/css/flux-wiki.css" type="text/css" />
 <div class="wiki">
-<p class="wiki-nav"><a href="<?php echo $this->url('wiki') ?>">Guia do servidor</a> · <a href="<?php echo $this->url('wiki','comandos') ?>">Comandos</a> · <a href="<?php echo $this->url('wiki','vip') ?>">VIP</a></p>
+<p class="wiki-nav"><a href="<?php echo $this->url('wiki') ?>">Guia do servidor</a> · <a href="<?php echo $this->url('wiki','comandos') ?>">Comandos</a> · <a href="<?php echo $this->url('wiki','vip') ?>">VIP</a> · <a href="<?php echo $this->url('wiki','eventos') ?>">Eventos</a></p>
 <h2>Comandos do jogador</h2>
 <p class="wiki-lead">Digite estes comandos no chat do jogo. Contas novas podem usar só <code>@changedress</code> e <code>@resurrect</code>. Os demais comandos são de contas <strong>Super Player</strong>, grupo que a equipe concede.</p>
 <section aria-labelledby="lista-t">
