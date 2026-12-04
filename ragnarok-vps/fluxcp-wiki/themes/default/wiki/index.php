@@ -1,7 +1,7 @@
 <?php if (!defined('FLUX_ROOT')) exit; ?>
 <link rel="stylesheet" href="/css/flux-wiki.css" type="text/css" />
 <div class="wiki">
-<p class="wiki-nav"><a href="<?php echo $this->url('wiki') ?>">Guia do servidor</a> · <a href="<?php echo $this->url('wiki','comandos') ?>">Comandos</a> · <a href="<?php echo $this->url('wiki','vip') ?>">VIP</a></p>
+<p class="wiki-nav"><a href="<?php echo $this->url('wiki') ?>">Guia do servidor</a> · <a href="<?php echo $this->url('wiki','comandos') ?>">Comandos</a> · <a href="<?php echo $this->url('wiki','vip') ?>">VIP</a> · <a href="<?php echo $this->url('wiki','eventos') ?>">Eventos</a> · <a href="<?php echo $this->url('wiki','battleground') ?>">Battleground</a></p>
 <h2>Guia do servidor</h2>
 <p class="wiki-lead">Guias para começar a jogar e aproveitar o servidor. Tudo aqui descreve o que o servidor realmente tem.</p>
 <div class="wiki-tools">
@@ -14,8 +14,10 @@
                 <h2 id="guias-t">Guias</h2>
                 <div class="cols cols-3">
                     <a class="card card-link f-item" href="<?php echo $this->url('wiki','comandos') ?>"><h3>Comandos do jogador</h3><p>Os comandos do chat: o que todo jogador pode usar e o que é exclusivo de contas Super Player.</p></a>
-                    <a class="card card-link f-item" href="<?php echo $this->url('wiki','vip') ?>"><h3>VIP</h3><p>Situação do VIP no servidor.</p></a>
+                    <a class="card card-link f-item" href="<?php echo $this->url('wiki','vip') ?>"><h3>VIP</h3><p>O que o VIP dá e como ativar.</p></a>
+                    <a class="card card-link f-item" href="<?php echo $this->url('wiki','battleground') ?>"><h3>Battleground</h3><p>Arenas em time contra time: como entrar, os modos, os prêmios e os comandos.</p></a>
                     <a class="card card-link f-item" href="/#ficha"><h3>Ficha do servidor</h3><p>Modo, rates e versão do cliente. Tudo em uma tabela.</p></a>
+                    <a class="card card-link f-item" href="<?php echo $this->url('wiki','eventos') ?>"><h3>Eventos</h3><p>Os nove eventos automáticos: horários, como entrar, prêmios e a Loja de Eventos.</p></a>
                 </div>
             </section>
 

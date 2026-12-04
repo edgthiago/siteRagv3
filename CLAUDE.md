@@ -22,13 +22,27 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 2. Trabalhar em **branch nova a partir da `main`**, abrir PR **sem merge** (o dono decide). Não fazer push direto na `main`.
 3. Fazer **backup antes de sobrescrever** arquivos do FluxCP/rAthena; gerar novo zip em `C:\backups` depois de mudanças grandes.
 4. **Manter o visual atual** do site (escuro, azul-marinho/laranja). Só corrigir conteúdo e acrescentar blocos no mesmo estilo.
-5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. Hoje **não existem**: VIP (`VIP_ENABLE` desligado), doações (rotas escondidas), eventos agendados (`evento_pvp` desligado), Discord (sem link). Rates reais: EXP base 1x, EXP classe 1x, drop 1x.
+5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. **VIP existe desde 03/12/2026** e **eventos automáticos também** (ver seções VIP e Eventos). Hoje **não existem**: doações em dinheiro (rotas escondidas; RagPay não instalado), evento PvP (`evento_pvp` desligado), Discord (sem link). Rates reais (03/12/2026, em `C:\rathena\conf\import\battle_conf.txt`): EXP base/classe 1000x (vários níveis por monstro), drop de monstros normais 10000x, drop de MVP 1000x.
 6. Avisar antes de reiniciar serviços do jogo (derruba os jogadores). Reiniciar só o necessário.
 7. Testes logados no FluxCP usam `http://177.155.199.116/...` (o cookie é emitido para esse endereço, não `localhost`).
 8. Decisão do dono: **a senha da conta GM `iori` fica como está** por ora. Não trocar sem pedido; lembrar de trocar antes de divulgar o servidor.
 
 ## Estado (02/12/2026)
 Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com tema; rankings; banco de itens/monstros/mapas; mercado; drops raros (log reduzido a cartas + MVP, precisa do restart do map-server para valer); roadmap; wiki corrigida; números ao vivo e top 5 na home.
+
+## VIP (03/12/2026)
+- `VIP_ENABLE` ligado em `C:\rathena-ebg\src\config\core.hpp` (commit local na branch `ebg`); os `.exe` de login/char/map do `C:\rathena` vêm de lá.
+- Jogador vira VIP com **Ticket VIP da Loja de Cash** (itens oficiais 23209/23213/23207 = 1/7/30 dias; 1.000/5.000/15.000 de cash). O dono credita cash com `@cash`. Bônus: `player.conf` (`vip_*`).
+- Sala VIP em `quiz_02` (Porteiro VIP em Prontera 145,194; comando `@salavip`; o `@vip` nativo continua sendo dos GMs).
+- Instalador: `ragnarok-vps/install-vip.ps1` (backup + `-Restaurar`). Scripts adaptados de terceiros ficam **fora do repo** em `C:\ragnaverse\npcs\vip`.
+
+## Eventos (03/12/2026)
+- Agenda única em `eventos_agenda.txt` (os scripts dos eventos não têm horário próprio; label `OnIniciar`). Sem eventos durante WoE.
+  12:00/22:00 Poring Premiado · 12:30/22:30 Dice · 13:00/23:00 Corrida dos Porings · 13:30/23:30 Sortudo · 14:00/18:00 Corrida Maluca · 14:30/18:30 Poring Bomba · 15:00/19:30 Tarô · 15:30 Arena de Caça · 19:00 Devil Square.
+- Prêmio comum: Poring Coin, trocada na Loja de Eventos (barter `Shop_Eventos`). Entrada: NPC Sala de Eventos (Prontera) → `sec_in02`; `@eventos`, `@eventos ir`; GM: `@eventos iniciar <nome>`.
+- `quiz_02` é dividido: Sala VIP (y≥330), Sortudo (área 20–90 × 40–90), Poring Bomba (48–71 × 334–357, antiga Sala 7 de MVP do VIP).
+- Scripts adaptados fora do repo: `C:\ragnaverse\npcs\eventos`, gerados por `C:\ragnaverse\npcs\gerar-eventos.ps1` a partir da pasta `npcs` da Área de Trabalho. Instalador: `ragnarok-vps/install-eventos.ps1`.
+- Corrida Maluca usa as armadilhas oficiais de `npc/other/turbo_track.txt` (a cópia do pacote estourava o limite de NPCs do mapa).
 
 ## Pendências
 1. **Cliente do jogo** (bloqueio para jogar). O dono tem um zip `iRO-Client-Oct-10-2026`. Falta: ver a data dos `.exe`, checar o PACKETVER máximo suportado pelo rAthena em `C:\rathena\src` e, se necessário, rodar `C:\ragnaverse-client\recompilar-packetver.ps1 -Data AAAAMMDD`. Clientes oficiais costumam exigir `.exe` ajustado e `clientinfo.xml` próprio (modelo em `C:\ragnaverse-client`). Não baixar clientes de fontes não oficiais.
@@ -37,7 +51,22 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 4. Restringir o RDP (3389) por IP no Firewall HeavyHost; trocar a senha do Administrator do Windows (ainda é a do painel).
 5. Domínio + HTTPS (o Caddy emite certificado sozinho quando houver domínio apontando); trocar `ragnaverse.tech/.com` em canonical/sitemap/e-mails (ver `js/site-config.js`).
 6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
+7. **BG do servidor antigo (Extended Battleground, 03/12/2026): instalada.** Os 8 modos estão no jogo e no site
+   (wiki e ranking), todos testados em dupla. O pacote é de
+   terceiros e **não vai para o GitHub** (fica em `C:\ragnaverse\ebg`; C++ em `C:\rathena-ebg`, branch local `ebg`).
+   Tudo em `docs/bg-antiga.md` (instalar, voltar, o que mudou) e `docs/bg-antiga-cliente.md` (resnametable).
+   Site: wiki "Battleground" e Rankings > Battleground (`install-flux-bg.ps1 -Modos ...`: só modos testados).
+   Sala da BG traduzida; Erundek aceita War Badge (5 por Bravery/Valor). Log de zeny ligado (`enable-drop-log.ps1`).
+   Fase 4 (skills dentro da BG: buffs de área no time, skills de guilda do líder, estatísticas) no ar desde
+   03/12/2026. Falta: `MinPlayers: 1` por time (subir quando houver público). Erros de script ficam no `map-server.err.log`. Contas GM não aparecem nos rankings
+   (decisão do dono: deixar assim).
+   Os demais sistemas do servidor antigo vêm depois (inventário: `ragnarok-vps/inventario-servidor-antigo.ps1`).
 
 ## Atalhos do dono na VPS (Área de Trabalho)
-`Iracema - Continuar.bat` (`claude --continue`) e `Iracema - Nova conversa.bat` (`claude`), ambos na pasta do repo.
+Dois atalhos `.bat` abrem o Claude Code na pasta do repo: um com `claude --continue` (continuar a conversa) e outro com `claude` (nova conversa).
 Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "leia o arquivo X e execute".
+
+## Mudanças feitas pelo sócio (sem Git)
+O sócio mexe direto na VPS. Fluxo e regras em `ragnarok-vps/GUIA-MUDANCAS.md`: atalhos em `ragnarok-vps/atalhos/`
+(`registrar-mudancas.ps1 -Antes/-Depois/-Restaurar` e `install-npcs.ps1`). Fotos e relatórios em `C:\backups\mudancas\<data_hora>\`,
+anotações em `C:\ragnaverse\MUDANCAS.txt`. Ao registrar no GitHub: commitar só `server\`, resumir em `server/MUDANCAS.md`, nunca `conf\import`.

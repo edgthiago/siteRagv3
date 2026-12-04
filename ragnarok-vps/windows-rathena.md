@@ -101,3 +101,11 @@ precisa do endereco escrito nas meta tags, entao ao trocar de dominio altere tam
   (`177.155.199.116`), entao testes logados precisam usar esse endereco, nao `localhost`. Nao ha personagens no banco, entao `character/view` foi traduzido pelo codigo, sem teste visual.
 - Creditos de doacao ocultos (submenu da conta: Transferir creditos/Historico/Carrinho; submenus `purchase` e `donate`; linha "Balanco de Credito" em `account\view.php`; saldo no `header.php`).
   Reativar: procure `REATIVAR creditos` em `config\application.php`, `themes\default\account\view.php` e `themes\default\header.php`. As paginas `purchase`/`donate` continuam acessiveis por URL (a de doacao mostra o aviso de fechada).
+
+## Registro de mudancas (socio, sem Git)
+- Guia: `ragnarok-vps/GUIA-MUDANCAS.md`. Atalhos em `ragnarok-vps/atalhos/` (copiar para a Area de Trabalho).
+- `registrar-mudancas.ps1 -Antes`: copia `conf`, `npc` (sem entrar em junctions), `db`, `src` e `<repo>\server` para
+  `C:\backups\mudancas\<data_hora>\antes\` + dump completo e de estrutura do banco `ragnarok` (senha de `conf\import\inter_conf.txt`).
+- `-Depois`: `relatorio.txt` (criados/alterados/apagados, originais do rAthena fora de `import`/`custom`, tabelas novas/alteradas, `git status` do `C:\rathena`).
+- `-Restaurar [-Somente <caminho>]`: volta os arquivos para a foto; a versao em uso vai para `removidos-na-restauracao\`. O banco nao e restaurado.
+- `install-npcs.ps1`: versao Windows do `install-npcs.sh` (junction + bloco `BEGIN/END ragnaverse-npcs` em `npc\scripts_custom.conf`, backup `.ragnaverse.bak`, `-Restaurar`).

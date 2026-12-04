@@ -1,0 +1,363 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Missoes de Caca (quadro de caca diario)
+//===== Origem ===============================================
+//= Adaptado de npc/custom/quests/hunting_missions.txt (Euphy, v1.4,
+//= rAthena, GPL). Mudancas do RagnaVerse:
+//=  - textos em portugues (SEM acentos: o cliente do jogo usa codepage
+//=    do Windows e mostraria acentos UTF-8 como simbolos estranhos);
+//=  - monstros sorteados na faixa de nivel do personagem (+-10), com
+//=    alternativa mais larga se faltar monstro;
+//=  - Zeny calibrado para rates 1x (o original pagava ~2 milhoes);
+//=  - loja de pontos com consumiveis uteis (nada de equipamento/visual).
+//===== Instalacao ===========================================
+//= 1) Em server/npc/ativos.txt, tire o # da linha missoes_caca.txt
+//= 2) Na VPS (PowerShell como Administrador):
+//=      .\ragnarok-vps\install-npcs.ps1
+//= 3) No jogo, como GM:  @reloadscript
+//===== Requisitos ===========================================
+//= Tabela SQL mob_db no banco ragnarok (criada por
+//= ragnarok-vps/import-item-mob-db.ps1; a mesma do Banco de monstros
+//= do painel).
+//===== Como funciona ========================================
+//= - 1 missao por CONTA por vez; 4 monstros, 40 a 70 abates de cada.
+//= - Abates da party contam se o membro estiver na mesma tela.
+//= - Ao concluir: pontos de missao (da conta), EXP e Zeny.
+//= - Espera de 12 h entre missoes (abandonar tambem conta a espera).
+//= - Ranking (top 5) por missoes concluidas.
+//============================================================
+
+prontera,152,187,6	script	Missoes de Caca	4_F_EDEN_MASTER,{
+function Chk;
+	mes "[Missoes de Caca]";
+	mes "Ola, " + strcharinfo(0) + "!";
+	if (!#Mission_Delay) {
+		next;
+		mes "[Missoes de Caca]";
+		mes "Nao encontrei registros seus...";
+		mes "Voce deve ser novo por aqui!";
+		emotion ET_HUK;
+		next;
+		callsub Mission_Info;
+		emotion ET_GO;
+		#Mission_Delay = 1;
+		close;
+	}
+	mes F_Rand("Trabalhando duro, como sempre...", "Espero que nao esteja de folga...");
+	mes "Posso ajudar em algo?";
+	mes " ";
+	mes "^777777~ Missoes concluidas: ^0055FF" + Mission_Total + "^777777 ~^000000";
+	next;
+	switch(select(
+		((!Mission0) ? " ~ Nova missao::" : ": ~ Andamento da missao: ~ Abandonar missao") +
+		": ~ Como funciona: ~ Loja de pontos: ~ Melhores cacadores: ~ ^777777Cancelar^000000"
+	)) {
+	case 1:
+		mes "[Missoes de Caca]";
+		if (#Mission_Count) {
+			mes "Voce ja comecou uma missao";
+			mes "com outro personagem.";
+			if (!@hm_char_del_check) {  // personagem apagado?
+				query_sql("SELECT 1 FROM `char_reg_num` WHERE `key` = 'Mission0' AND `char_id` IN(SELECT `char_id` FROM `char` WHERE `account_id` = " + getcharid(3) + ")", .@i);
+				if (!.@i) {
+					next;
+					mes "[Missoes de Caca]";
+					mes "Mas nao encontrei esse";
+					mes "personagem... Um momento.";
+					emotion ET_SCRATCH;
+					#Mission_Count = 0;
+				}
+				@hm_char_del_check = true;
+			}
+			close;
+		}
+		if (#Mission_Delay > gettimetick(2) && .Delay) {
+			mes "Voce precisa esperar ate " + Time2Str(#Mission_Delay) + " para pegar outra missao.";
+			close;
+		}
+		mes "Voce deve cacar:";
+		// Faixa de nivel do personagem; se faltar monstro, abre a faixa.
+		.@min = BaseLevel - .LvRange;
+		.@max = BaseLevel + .LvRange;
+		.@n = query_sql("SELECT ID FROM `" + .mob_db$ + "` WHERE " + .Where$ + " AND `level` BETWEEN " + .@min + " AND " + .@max + " ORDER BY rand() LIMIT " + .Quests, .@mob);
+		if (.@n < .Quests) {
+			deletearray .@mob[0], getarraysize(.@mob);
+			.@n = query_sql("SELECT ID FROM `" + .mob_db$ + "` WHERE " + .Where$ + " AND `level` <= " + (BaseLevel + .LvRange * 2) + " ORDER BY rand() LIMIT " + .Quests, .@mob);
+		}
+		if (.@n < .Quests) {
+			mes "Nao encontrei monstros para voce agora.";
+			mes "Avise a equipe, por favor.";
+			close;
+		}
+		for (.@i = 0; .@i < .Quests; .@i++) {
+			setd "Mission" + .@i, .@mob[.@i];
+			setd "Mission" + .@i +"_", 0;
+		}
+		#Mission_Count = rand(.Count[0], .Count[1]);
+		callsub Mission_Status;
+		next;
+		mes "[Missoes de Caca]";
+		mes "Volte aqui quando terminar.";
+		mes "Boa caca!";
+		close;
+	case 2:
+		mes "[Missoes de Caca]";
+		mes "Andamento da missao:";
+		callsub Mission_Status;
+		close;
+	case 3:
+		mes "[Missoes de Caca]";
+		mes "Quer mesmo abandonar";
+		mes "a sua missao?";
+		if (.Reset < 0 && .Delay)
+			mes "A espera de " + .Delay + " h vai contar mesmo assim.";
+		else if (.Reset > 0)
+			mes "Custa " + F_InsertComma(.Reset) + " Zeny.";
+		next;
+		switch(select(" ~ Abandonar: ~ ^777777Cancelar^000000")) {
+		case 1:
+			if (.Reset > 0) {
+				if (Zeny < .Reset) {
+					mes "[Missoes de Caca]";
+					mes "Voce nao tem Zeny suficiente.";
+					emotion ET_SORRY;
+					close;
+				}
+				Zeny -= .Reset;
+				emotion ET_MONEY;
+			}
+			mes "[Missoes de Caca]";
+			mes "Pronto, missao abandonada.";
+			specialeffect2 EF_STORMKICK4;
+			for (.@i = 0; .@i < .Quests; .@i++) {
+				setd "Mission"+.@i, 0;
+				setd "Mission"+.@i+"_", 0;
+			}
+			#Mission_Count = 0;
+			if (.Reset < 0 && .Delay)
+				#Mission_Delay = gettimetick(2) + (.Delay * 3600);
+			close;
+		case 2:
+			mes "[Missoes de Caca]";
+			mes "Eu sabia que era brincadeira!";
+			mes "Continue assim.";
+			emotion ET_SMILE;
+			close;
+		}
+	case 4:
+		callsub Mission_Info;
+		close;
+	case 5:
+		mes "[Missoes de Caca]";
+		mes "Voce tem ^0055FF" + #Mission_Points + "^000000 pontos de missao.";
+		mes "Use bem!";
+		callshop "mission_shop",1;
+		npcshopattach "mission_shop";
+		end;
+	case 6:
+		mes "[Missoes de Caca]";
+		mes "Os melhores cacadores:";
+		query_sql("SELECT char_id AS id, (SELECT `name` FROM `char` WHERE char_id = id),`value` FROM `char_reg_num` WHERE `key` = 'Mission_Total' ORDER BY CAST(`value` AS SIGNED) DESC LIMIT 5", .@id, .@name$, .@val);
+		for (.@i = 0; .@i < 5; .@i++)
+			mes "  [" + (.@i+1) + "o]  " + ((.@name$[.@i] == "") ? "^777777ninguem" : "^0055FF" + .@name$[.@i]+"^000000 : ^FF0000" + .@val[.@i] + " missoes") + "^000000";
+		close;
+	case 7:
+		mes "[Missoes de Caca]";
+		mes "Nada? Tudo bem...";
+		emotion ET_SCRATCH;
+		close;
+	}
+	end;
+
+Mission_Status:
+	@f = false;
+	deletearray .@j[0], getarraysize(.@j);
+	for (.@i = 0; .@i < .Quests; .@i++) {
+		.@j[.@i] = getd("Mission" + .@i);
+		.@j[.Quests] = .@j[.Quests] + getmonsterinfo(.@j[.@i], MOB_LV);
+		.@j[.Quests+1] = .@j[.Quests+1] + (getmonsterinfo(.@j[.@i], MOB_BASEEXP) / (getbattleflag("base_exp_rate") / 100) * .Modifier[0]);
+		.@j[.Quests+2] = .@j[.Quests+2] + (getmonsterinfo(.@j[.@i], MOB_JOBEXP) / (getbattleflag("job_exp_rate") / 100) * .Modifier[1]);
+		mes " > "+Chk(getd("Mission"+.@i+"_"),#Mission_Count) + getmonsterinfo(.@j[.@i], MOB_NAME) + " (" + getd("Mission"+.@i+"_") + "/" + #Mission_Count + ")^000000";
+	}
+
+	// Formulas de recompensa (.@j[.Quests] = soma dos niveis dos monstros):
+	.@Mission_Points = 3 + (.@j[.Quests] / .Quests / 6);
+	.@Base_Exp = #Mission_Count * .@j[.Quests+1] / 5;
+	.@Job_Exp = #Mission_Count * .@j[.Quests+2] / 5;
+	.@Zeny = #Mission_Count * .Quests * .@j[.Quests] * .Modifier[2];
+
+	next;
+	mes "[Missoes de Caca]";
+	mes "Recompensas da missao:";
+	mes " > Pontos de missao: ^0055FF" + .@Mission_Points + "^000000";
+	mes " > EXP de base: ^0055FF" + F_InsertComma(.@Base_Exp) + "^000000";
+	mes " > EXP de classe: ^0055FF" + F_InsertComma(.@Job_Exp) + "^000000";
+	mes " > Zeny: ^0055FF" + F_InsertComma(.@Zeny) + "^000000";
+	if (@f) {
+		@f = false;
+		return;
+	}
+	next;
+	mes "[Missoes de Caca]";
+	mes "Ah, voce terminou!";
+	mes "Bom trabalho.";
+	mes "Aqui esta sua recompensa.";
+	emotion ET_BEST;
+	specialeffect2 EF_ANGEL;
+	specialeffect2 EF_TRUESIGHT;
+	#Mission_Points += .@Mission_Points;
+	BaseExp += .@Base_Exp;
+	JobExp += .@Job_Exp;
+	Zeny += .@Zeny;
+	for (.@i = 0; .@i < .Quests; .@i++) {
+		setd "Mission" + .@i, 0;
+		setd "Mission" + .@i+"_", 0;
+	}
+	#Mission_Count = 0;
+	if (.Delay)
+		#Mission_Delay = gettimetick(2) + (.Delay * 3600);
+	Mission_Total++;
+	if (Mission_Total == 1)
+		query_sql("INSERT INTO `char_reg_num` (`char_id`,`key`,`index`,`value`) VALUES (" + getcharid(0) + ",'Mission_Total','0',1)");
+	else
+		query_sql("UPDATE `char_reg_num` SET `value` = " + Mission_Total + " WHERE `char_id` = " + getcharid(0) + " AND `key` = 'Mission_Total'");
+	close;
+
+Mission_Info:
+	mes "[Missoes de Caca]";
+	mes "Eu sorteio uma missao de caca";
+	mes "com monstros do seu nivel.";
+	mes "Quanto mais dificil, maior";
+	mes "a recompensa.";
+	next;
+	mes "[Missoes de Caca]";
+	mes "Os pontos de missao valem para";
+	mes "todos os personagens da conta.";
+	if (.Delay)
+		mes "A espera tambem.";
+	mes "So da para ter uma missao";
+	mes "por conta de cada vez.";
+	next;
+	mes "[Missoes de Caca]";
+	mes "Abates da sua party contam";
+	mes "se voces estiverem na mesma tela.";
+	mes (.Delay ? "Uma nova missao a cada " + .Delay + " horas." : "Pegue missoes quando quiser.");
+	return;
+
+function Chk {
+	if (getarg(0) < getarg(1)) {
+		@f = true;
+		return "^FF0000";
+	} else
+		return "^00FF00";
+}
+
+OnBuyItem:
+	.@size = getarraysize(@bought_nameid);
+	for (.@i = 0; .@i < .@size; .@i++) {
+		.@j = inarray(.Shop, @bought_nameid[.@i]);
+		.@cost += (.Shop[.@j+1] * @bought_quantity[.@i]);
+	}
+	mes "[Missoes de Caca]";
+	if (.@cost > #Mission_Points)
+		mes "Pontos de missao insuficientes.";
+	else {
+		for (.@i = 0; .@i < .@size; .@i++) {
+			getitem @bought_nameid[.@i], @bought_quantity[.@i];
+			dispbottom "Comprado: " + @bought_quantity[.@i] + "x " + getitemname(@bought_nameid[.@i]) + ".";
+		}
+		#Mission_Points -= .@cost;
+		mes "Negocio fechado.";
+		emotion ET_MONEY;
+	}
+	deletearray @bought_nameid[0], .@size;
+	deletearray @bought_quantity[0], .@size;
+	close;
+
+OnNPCKillEvent:
+	if (!getcharid(1) || !.Party) {
+		if (!#Mission_Count || !Mission0) end;
+		for (.@i = 0; .@i < .Quests; .@i++) {
+			if (getmonsterinfo(killedrid, MOB_NAME) == getmonsterinfo(getd("Mission" + .@i), MOB_NAME)) {
+				if (getd("Mission" + .@i + "_") < #Mission_Count) {
+					dispbottom "[Missao de Caca] " + (set(getd("Mission" + .@i + "_"),getd("Mission" + .@i + "_") + 1)) +
+					           " de " + #Mission_Count + " " + getmonsterinfo(killedrid, MOB_NAME) + ".";
+					end;
+				}
+			}
+		}
+	} else if (.Party) {
+		.@mob = killedrid;
+		getmapxy(.@map1$,.@x1,.@y1);
+		getpartymember getcharid(1),1;
+		getpartymember getcharid(1),2;
+		for (.@i = 0; .@i < $@partymembercount; .@i++) {
+			if (isloggedin($@partymemberaid[.@i], $@partymembercid[.@i])) {
+				set .@Mission_Count, getvar(#Mission_Count, $@partymembercid[.@i]);
+				set .@Mission0, getvar(Mission0, $@partymembercid[.@i]);
+				set .@HP, readparam(HP, $@partymembercid[.@i]);
+
+				if (.@Mission_Count && .@Mission0 && .@HP > 0) {
+					getmapxy(.@map2$,.@x2,.@y2,BL_PC,rid2name($@partymemberaid[.@i]));
+					if ((.@map1$ == .@map2$ || .Party == 1) && (distance(.@x1,.@y1,.@x2,.@y2) <= 30 || .Party < 3)) {
+						for (.@j = 0; .@j < .Quests; .@j++) {
+							.@my_mob_id = getvar( getd("Mission"+.@j),$@partymembercid[.@i] );
+							.@my_count = getvar( getd("Mission"+.@j+"_"), $@partymembercid[.@i] );
+							if (getmonsterinfo(.@mob, MOB_NAME) == getmonsterinfo(.@my_mob_id, MOB_NAME)) {
+								if (.@my_count < .@Mission_Count) {
+									setd "Mission"+.@j+"_", (.@my_count+1), $@partymembercid[.@i];
+									dispbottom "[Missao de Caca] " + (.@my_count+1) + " de " + .@Mission_Count + " " + getmonsterinfo(.@mob, MOB_NAME) + ".", 0x777777, $@partymembercid[.@i];
+									break;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	end;
+
+OnInit:
+	.Delay = 12;            // Espera entre missoes, em horas (0 desliga).
+	.Quests = 4;            // Monstros diferentes por missao.
+	.Party = 3;             // 0 sem party, 1 party em qualquer lugar, 2 mesmo mapa, 3 mesma tela.
+	.Reset = -1;            // -1 abandonar conta a espera; 0 sem espera; [Zeny] custo para abandonar sem espera.
+	.LvRange = 10;          // Faixa de nivel dos monstros: BaseLevel +- este valor.
+	setarray .Count[0],     // Minimo e maximo de abates de cada monstro.
+		40,70;
+	setarray .Modifier[0],  // Multiplicadores de EXP base, EXP de classe e Zeny.
+		// Zeny: o original usa 60 (~2 milhoes por missao). Com 3, uma missao
+		// de monstros nivel 40 paga ~100 mil e uma de nivel 90 ~240 mil.
+		getbattleflag("base_exp_rate")/100,getbattleflag("job_exp_rate")/100,3;
+	.mob_db$ =              // Tabela SQL de monstros.
+		(checkre(0))?"mob_db_re":"mob_db";
+	setarray .Shop[0],      // Loja: <ID do item>,<custo em pontos>. Uma missao rende ~9 a 18 pontos.
+		601,1,      // Asa de Mosca
+		602,2,      // Asa de Borboleta
+		501,1,      // Pocao Vermelha
+		503,2,      // Pocao Amarela
+		504,4,      // Pocao Branca
+		505,8,      // Pocao Azul
+		645,4,      // Pocao de Concentracao
+		656,8,      // Pocao do Despertar
+		12208,40,   // Manual de Combate (+50% EXP por 30 min)
+		12210,40;   // Chiclete (+100% drop por 30 min)
+	.Blacklist$ =           // IDs de monstros que nunca entram (eventos, plantas, invocados etc.).
+		"1062,1088,1183,1186,1200,1212,1220,1221,1234,1235,"+
+		"1244,1245,1250,1268,1290,1293,1294,1296,1298,1299,"+
+		"1300,1301,1303,1304,1305,1306,1308,1309,1311,1313,"+
+		"1515,1588,1618,1676,1677,1678,1679,1796,1797,1974,"+
+		"1975,1976,1977,1978,1979";
+	.Where$ =               // Filtro: sem meta/evento/boss, so monstros com carta, IDs classicos.
+		"left(name_aegis, 4) != 'meta' AND left(name_aegis, 2) != 'E_' AND base_exp > 0 AND job_exp > 0" +
+		" AND (class != 'boss' OR class is null)" +
+		" AND (drop3_item like '%_card' OR drop4_item like '%_card' OR drop5_item like '%_card' OR drop6_item like '%_card'" +
+		" OR drop7_item like '%_card' OR drop8_item like '%_card' OR drop9_item like '%_card' OR drop10_item like '%_card')" +
+		" AND ID < 2000 AND instr('" + .Blacklist$ + "',ID) = 0";
+
+	npcshopdelitem "mission_shop",512;
+	for (.@i = 0; .@i < getarraysize(.Shop); .@i += 2)
+		npcshopadditem "mission_shop", .Shop[.@i], .Shop[.@i+1];
+	end;
+}
+-	shop	mission_shop	-1,512:-1
