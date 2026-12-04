@@ -22,7 +22,7 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 2. Trabalhar em **branch nova a partir da `main`**, abrir PR **sem merge** (o dono decide). Não fazer push direto na `main`.
 3. Fazer **backup antes de sobrescrever** arquivos do FluxCP/rAthena; gerar novo zip em `C:\backups` depois de mudanças grandes.
 4. **Manter o visual atual** do site (escuro, azul-marinho/laranja). Só corrigir conteúdo e acrescentar blocos no mesmo estilo.
-5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. Hoje **não existem**: VIP (`VIP_ENABLE` desligado), doações (rotas escondidas), eventos agendados (`evento_pvp` desligado), Discord (sem link). Rates reais: EXP base 1x, EXP classe 1x, drop 1x.
+5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. Hoje **não existem**: VIP (`VIP_ENABLE` desligado), doações (rotas escondidas), eventos agendados (`evento_pvp` desligado), Discord (sem link). Rates reais (03/12/2026, em `C:\rathena\conf\import\battle_conf.txt`): EXP base/classe 1000x (vários níveis por monstro), drop de monstros normais 10000x, drop de MVP 1000x.
 6. Avisar antes de reiniciar serviços do jogo (derruba os jogadores). Reiniciar só o necessário.
 7. Testes logados no FluxCP usam `http://177.155.199.116/...` (o cookie é emitido para esse endereço, não `localhost`).
 8. Decisão do dono: **a senha da conta GM `iori` fica como está** por ora. Não trocar sem pedido; lembrar de trocar antes de divulgar o servidor.
@@ -49,5 +49,10 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
    Os demais sistemas do servidor antigo vêm depois (inventário: `ragnarok-vps/inventario-servidor-antigo.ps1`).
 
 ## Atalhos do dono na VPS (Área de Trabalho)
-`Iracema - Continuar.bat` (`claude --continue`) e `Iracema - Nova conversa.bat` (`claude`), ambos na pasta do repo.
+Dois atalhos `.bat` abrem o Claude Code na pasta do repo: um com `claude --continue` (continuar a conversa) e outro com `claude` (nova conversa).
 Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "leia o arquivo X e execute".
+
+## Mudanças feitas pelo sócio (sem Git)
+O sócio mexe direto na VPS. Fluxo e regras em `ragnarok-vps/GUIA-MUDANCAS.md`: atalhos em `ragnarok-vps/atalhos/`
+(`registrar-mudancas.ps1 -Antes/-Depois/-Restaurar` e `install-npcs.ps1`). Fotos e relatórios em `C:\backups\mudancas\<data_hora>\`,
+anotações em `C:\ragnaverse\MUDANCAS.txt`. Ao registrar no GitHub: commitar só `server\`, resumir em `server/MUDANCAS.md`, nunca `conf\import`.
