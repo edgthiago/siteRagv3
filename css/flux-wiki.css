@@ -5,7 +5,8 @@
 .wiki h2 { margin-top: 18px; }
 .wiki code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--amber-hi); font-family: Consolas, monospace !important; font-size: 13px !important; }
 .wiki .alias { color: var(--muted); font-size: 13px; }
-.wiki .note { color: var(--muted); margin-top: 12px; }
+.wiki .note { color: var(--muted); margin-top: 12px; background: none; font-style: normal; padding: 0; }   /* o .note do flux.css punha fundo cinza e itálico */
+#content .wiki p:has(> strong:first-child) { margin: 0 0 10px !important; font-size: inherit !important; padding-left: 0 !important; border-left: 0 !important; }   /* o flux-theme.css estiliza "Rótulo: valor"; na wiki é texto normal */
 .wiki .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .wiki [hidden] { display: none !important; }
 .wiki .search { width: 100%; max-width: 460px; padding: 9px 12px; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; margin: 6px 0 12px; }
