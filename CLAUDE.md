@@ -22,7 +22,7 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 2. Trabalhar em **branch nova a partir da `main`**, abrir PR **sem merge** (o dono decide). Não fazer push direto na `main`.
 3. Fazer **backup antes de sobrescrever** arquivos do FluxCP/rAthena; gerar novo zip em `C:\backups` depois de mudanças grandes.
 4. **Manter o visual atual** do site (escuro, azul-marinho/laranja). Só corrigir conteúdo e acrescentar blocos no mesmo estilo.
-5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. **VIP existe desde 03/12/2026** (ver abaixo). Hoje **não existem**: doações em dinheiro (rotas escondidas; RagPay não instalado), evento PvP (`evento_pvp` desligado), Discord (sem link). **Eventos automáticos existem desde 03/12/2026** (ver abaixo). Rates reais: EXP base 1x, EXP classe 1x, drop 1x.
+5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. **VIP existe desde 03/12/2026** e **eventos automáticos também** (ver seções VIP e Eventos). Hoje **não existem**: doações em dinheiro (rotas escondidas; RagPay não instalado), evento PvP (`evento_pvp` desligado), Discord (sem link). Rates reais (03/12/2026, em `C:\rathena\conf\import\battle_conf.txt`): EXP base/classe 1000x (vários níveis por monstro), drop de monstros normais 10000x, drop de MVP 1000x.
 6. Avisar antes de reiniciar serviços do jogo (derruba os jogadores). Reiniciar só o necessário.
 7. Testes logados no FluxCP usam `http://177.155.199.116/...` (o cookie é emitido para esse endereço, não `localhost`).
 8. Decisão do dono: **a senha da conta GM `iori` fica como está** por ora. Não trocar sem pedido; lembrar de trocar antes de divulgar o servidor.
@@ -51,7 +51,22 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 4. Restringir o RDP (3389) por IP no Firewall HeavyHost; trocar a senha do Administrator do Windows (ainda é a do painel).
 5. Domínio + HTTPS (o Caddy emite certificado sozinho quando houver domínio apontando); trocar `ragnaverse.tech/.com` em canonical/sitemap/e-mails (ver `js/site-config.js`).
 6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
+7. **BG do servidor antigo (Extended Battleground, 03/12/2026): instalada.** Os 8 modos estão no jogo e no site
+   (wiki e ranking), todos testados em dupla. O pacote é de
+   terceiros e **não vai para o GitHub** (fica em `C:\ragnaverse\ebg`; C++ em `C:\rathena-ebg`, branch local `ebg`).
+   Tudo em `docs/bg-antiga.md` (instalar, voltar, o que mudou) e `docs/bg-antiga-cliente.md` (resnametable).
+   Site: wiki "Battleground" e Rankings > Battleground (`install-flux-bg.ps1 -Modos ...`: só modos testados).
+   Sala da BG traduzida; Erundek aceita War Badge (5 por Bravery/Valor). Log de zeny ligado (`enable-drop-log.ps1`).
+   Fase 4 (skills dentro da BG: buffs de área no time, skills de guilda do líder, estatísticas) no ar desde
+   03/12/2026. Falta: `MinPlayers: 1` por time (subir quando houver público). Erros de script ficam no `map-server.err.log`. Contas GM não aparecem nos rankings
+   (decisão do dono: deixar assim).
+   Os demais sistemas do servidor antigo vêm depois (inventário: `ragnarok-vps/inventario-servidor-antigo.ps1`).
 
 ## Atalhos do dono na VPS (Área de Trabalho)
-`Iracema - Continuar.bat` (`claude --continue`) e `Iracema - Nova conversa.bat` (`claude`), ambos na pasta do repo.
+Dois atalhos `.bat` abrem o Claude Code na pasta do repo: um com `claude --continue` (continuar a conversa) e outro com `claude` (nova conversa).
 Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "leia o arquivo X e execute".
+
+## Mudanças feitas pelo sócio (sem Git)
+O sócio mexe direto na VPS. Fluxo e regras em `ragnarok-vps/GUIA-MUDANCAS.md`: atalhos em `ragnarok-vps/atalhos/`
+(`registrar-mudancas.ps1 -Antes/-Depois/-Restaurar` e `install-npcs.ps1`). Fotos e relatórios em `C:\backups\mudancas\<data_hora>\`,
+anotações em `C:\ragnaverse\MUDANCAS.txt`. Ao registrar no GitHub: commitar só `server\`, resumir em `server/MUDANCAS.md`, nunca `conf\import`.
