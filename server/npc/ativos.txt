@@ -2,3 +2,4 @@
 # Depois de mudar: atalho "2 - Ativar NPCs" (ragnarok-vps\install-npcs.ps1) e @reloadscript no jogo. Guia: ragnarok-vps/GUIA-MUDANCAS.md
 #evento_pvp.txt    # desligado: teste num horário sem jogadores antes de ligar
 #missoes_caca.txt  # desligado: Missoes de Caca (quadro diario). Testar com conta comum antes de ligar
+pontos_online.txt    # pontos por hora online (nao conta @afk, exceto quem tem casa alugada)
