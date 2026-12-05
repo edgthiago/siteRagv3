@@ -2,7 +2,7 @@
 //= RagnaVerse - Point Guild
 //===== Como funciona ========================================
 //= 1) GM vai ate a celula do mapa que a guild pediu e digita:
-//=      @pointguild <nome da guild>      cria o marcador "Ponto da Guild" ali (salvo no banco)
+//=      @pointguild (ou @guildpoint) <nome da guild>      cria o marcador "Ponto da Guild" ali (salvo no banco)
 //=      @pointguild lista                lista os pontos
 //=      @pointguild remover              remove o ponto mais proximo (ate 6 celulas), com os NPCs
 //= 2) O LIDER da guild clica no marcador e confirma: o script cria 4 NPCs em volta
@@ -250,6 +250,7 @@ OnInit:
 OnInit:
 	query_sql "CREATE TABLE IF NOT EXISTS `rv_point_guild` (`id` INT UNSIGNED NOT NULL AUTO_INCREMENT, `guild_id` INT UNSIGNED NOT NULL, `map` VARCHAR(30) NOT NULL, `x` SMALLINT NOT NULL, `y` SMALLINT NOT NULL, `ativo` TINYINT NOT NULL DEFAULT 0, `criado_por` VARCHAR(30) NOT NULL DEFAULT '', `criado_em` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (`id`)) ENGINE=InnoDB";
 	bindatcmd "pointguild", "RV_PointGuild::OnCmd", 60, 99;
+	bindatcmd "guildpoint", "RV_PointGuild::OnCmd", 60, 99;
 	.@n = query_sql("SELECT `id`,`guild_id`,`map`,`x`,`y`,`ativo` FROM `rv_point_guild` ORDER BY `id`", .@id, .@gid, .@m$, .@x, .@y, .@at);
 	for (.@i = 0; .@i < .@n; .@i++)
 		callfunc("RV_PG_Montar", .@id[.@i], .@gid[.@i], .@m$[.@i], .@x[.@i], .@y[.@i], .@at[.@i]);
@@ -261,7 +262,7 @@ OnCmd:
 		end;
 	}
 	.@p$ = .@atcmd_parameters$[0];
-	getmapxy(.@mapa$, .@px, .@py, 0);
+	getmapxy(.@mapa$, .@px, .@py, BL_PC);
 
 	if (.@p$ == "lista") {
 		.@n = query_sql("SELECT `id`,`guild_id`,`map`,`x`,`y`,`ativo` FROM `rv_point_guild` ORDER BY `id`", .@id, .@gid, .@m$, .@x, .@y, .@at);
