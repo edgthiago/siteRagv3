@@ -8,21 +8,19 @@
 //= 2) O LIDER da guild clica no marcador e confirma: a placa some e o script cria 5 NPCs na linha dela
 //=    (Curandeira, Salvar no Ponto, Teleportadora no lugar da placa, Porteiro VIP, Sala de Eventos), 3 celulas um do outro.
 //=    "Salvar no Ponto" grava o retorno (onde o jogador volta ao morrer) 7 celulas abaixo do centro.
-//= 3) Os 5 NPCs so atendem MEMBROS da guild do ponto (GM atende sempre).
+//= 3) Os 5 NPCs so atendem MEMBROS da guild do ponto (nem GM entra se nao for da guild).
 //= 4) Tudo fica na tabela rv_point_guild e e recriado quando o map-server liga / @reloadscript.
 //= Textos sem acentos: o cliente usa codepage do Windows.
 //===== Ajustes ==============================================
 //= - GM = getgmlevel() >= 60 (aqui e no bindatcmd abaixo).
 //= - Cidades da Teleportadora: tabela no OnInit de RV_PG_Teleportadora.
-//= - Posicoes dos NPCs: .@sx/.@fy em RV_PG_Servicos (mesma linha do marcador, 3 celulas de distancia, olhando para frente).
+//= - Posicoes dos NPCs: .@cols/.@pref/.@rows em RV_PG_Servicos (grade de 3 em 3; completa com a linha 3 acima/abaixo se faltar espaco).
 //============================================================
 
 // ---------------------------------------------------------------------------
-// Trava: so membros da guild do ponto (ou GM). Usada pelos 4 NPCs de servico.
+// Trava: SOMENTE membros da guild do ponto (GM tambem precisa ser da guild). Usada pelos 5 NPCs de servico.
 // ---------------------------------------------------------------------------
 function	script	RV_PG_Gate	{
-	if (getgmlevel() >= 60)
-		return 1;
 	.@gid = getd("$RVPG_" + strnpcinfo(3));
 	if (.@gid > 0 && getcharid(2) == .@gid)
 		return 1;
@@ -41,20 +39,20 @@ function	script	RV_PG_Limpar	{
 	.@id = getarg(0);
 	for (.@k = getarg(1); .@k <= 5; .@k++) {
 		.@i = .@id * 10 + .@k;
-		.@ex$ = $RVPG_NPC$[.@i];
+		.@ex$ = getvariableofnpc(.npcnome$[.@i], "RV_PointGuild");
 		if (.@ex$ != "") {
 			if (getnpcid(0, .@ex$))
 				unloadnpc .@ex$;
 			setd "$RVPG_" + .@ex$, 0;
 			setd "$RVPGM_" + .@ex$, 0;
-			$RVPG_NPC$[.@i] = "";
+			set getvariableofnpc(.npcnome$[.@i], "RV_PointGuild"), "";
 		}
 	}
 	return 0;
 }
 
 // ---------------------------------------------------------------------------
-// RV_PG_Servicos(<id>,<guild id>,"<mapa>",<x>,<y>) : cria os 4 NPCs em volta. Retorna quantos criou.
+// RV_PG_Servicos(<id>,<guild id>,"<mapa>",<x>,<y>) : cria os 5 NPCs. Retorna quantos criou.
 // ---------------------------------------------------------------------------
 function	script	RV_PG_Servicos	{
 	.@id = getarg(0);
@@ -65,10 +63,12 @@ function	script	RV_PG_Servicos	{
 	callfunc("RV_PG_Limpar", .@id, 1);
 
 	// Os 5 NPCs ficam na linha do marcador (que some depois de ativado), 3 celulas um do outro:
-	//   Curandeira -6   Salvar -3   Teleportadora 0 (no lugar da placa)   Porteiro VIP +3   Sala de Eventos +6
-	// Se a celula estiver bloqueada, tenta a mesma coluna 3 celulas acima/abaixo e depois 2 (.@fy).
-	setarray .@sx[0], -6, -3, 0, 3, 6;
-	setarray .@fy[0],  0,  3, -3, 2, -2;
+	//   Curandeira   Salvar   Teleportadora   Porteiro VIP   Sala de Eventos   (da esquerda para a direita)
+	// Colunas possiveis: -12,-9,...,+12. Usa as 5 colunas livres mais perto do centro (se uma for parede,
+	// pega a proxima); em cada coluna tenta a linha do centro e depois 3 acima/abaixo e 2 acima/abaixo (.@fy).
+	setarray .@cols[0], -12, -9, -6, -3, 0, 3, 6, 9, 12;
+	setarray .@pref[0],   4,  3,  5,  2, 6, 1, 7, 0,  8;   // ordem de preferencia (indices de .@cols)
+	setarray .@rows[0], 0, 3, -3;
 	.@dir = 4; // 4 = olhando para frente (sul)
 	setarray .@tpl$[0], "RV_PG_Curandeira", "RV_PG_Salvar", "RV_PG_Teleportadora", "RV_PG_PorteiroVIP", "RV_PG_SalaEventos";
 	setarray .@nome$[0], "Curandeira", "Salvar no Ponto", "Teleportadora", "Porteiro VIP", "Sala de Eventos";
@@ -90,16 +90,30 @@ function	script	RV_PG_Servicos	{
 		}
 	}
 
+	// 1) Escolhe as 5 celulas livres da grade de 3 em 3: primeiro a linha do centro (colunas mais perto do
+	//    centro primeiro); se faltar espaco, completa com a linha 3 acima e depois 3 abaixo.
+	.@n = 0;
+	for (.@r = 0; .@r < 3 && .@n < 5; .@r++) {
+		for (.@p = 0; .@p < getarraysize(.@pref) && .@n < 5; .@p++) {
+			.@c = .@pref[.@p];
+			if (checkcell(.@m$, .@x + .@cols[.@c], .@y + .@rows[.@r], cell_chkpass)) {
+				.@sel[.@r * 9 + .@c] = 1;
+				.@n++;
+			}
+		}
+	}
+
+	// 2) Cria os NPCs na ordem: linha do centro (esquerda -> direita), depois as linhas extras.
 	.@ok = 0;
-	for (.@s = 0; .@s < 5; .@s++) {
-		for (.@t = 0; .@t < getarraysize(.@fy); .@t++) {
-			.@nx = .@x + .@sx[.@s];
-			.@ny = .@y + .@fy[.@t];
-			if (!checkcell(.@m$, .@nx, .@ny, cell_chkpass))
+	.@s = 0;
+	for (.@r = 0; .@r < 3 && .@s < 5; .@r++) {
+		for (.@c = 0; .@c < getarraysize(.@cols) && .@s < 5; .@c++) {
+			if (!.@sel[.@r * 9 + .@c])
 				continue;
-			.@ex$ = duplicate(.@tpl$[.@s], .@m$, .@nx, .@ny, .@nome$[.@s], .@spr[.@s], .@dir);
+			.@ex$ = duplicate(.@tpl$[.@s], .@m$, .@x + .@cols[.@c], .@y + .@rows[.@r], .@nome$[.@s], .@spr[.@s], .@dir);
 			if (.@ex$ != "") {
-				$RVPG_NPC$[.@id * 10 + 1 + .@s] = .@ex$;
+				// Os nomes ficam so na memoria do NPC RV_PointGuild (somem no reload/reinicio junto com os NPCs).
+				set getvariableofnpc(.npcnome$[.@id * 10 + 1 + .@s], "RV_PointGuild"), .@ex$;
 				setd "$RVPG_" + .@ex$, .@gid;
 				if (.@s == 1) {
 					setd "$RVPGSX_" + .@ex$, .@rx;
@@ -107,7 +121,7 @@ function	script	RV_PG_Servicos	{
 				}
 				.@ok++;
 			}
-			break;
+			.@s++;
 		}
 	}
 	return .@ok;
@@ -134,7 +148,7 @@ function	script	RV_PG_Montar	{
 			debugmes "[PointGuild] ponto " + .@id + ": nao consegui criar o marcador em " + .@m$ + "," + .@x + "," + .@y;
 			return 0;
 		}
-		$RVPG_NPC$[.@id * 10] = .@ex$;
+		set getvariableofnpc(.npcnome$[.@id * 10], "RV_PointGuild"), .@ex$;
 		setd "$RVPGM_" + .@ex$, .@id;
 	}
 	debugmes "[PointGuild] ponto " + .@id + " (" + .@m$ + "," + .@x + "," + .@y + ") guild " + .@gid + (.@ativo ? ": ativo, " + .@n + " servicos" : ": aguardando ativacao (marcador)");
