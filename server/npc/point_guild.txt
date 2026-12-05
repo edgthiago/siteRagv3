@@ -68,6 +68,8 @@ function	script	RV_PG_Servicos	{
 	setarray .@dy[0],  2, 2, 2, 2, -2,-2,-2,-2,  0, 0,  0, 0,  4, 4;
 	setarray .@tpl$[0], "RV_PG_Curandeira", "RV_PG_Teleportadora", "RV_PG_PorteiroVIP", "RV_PG_SalaEventos";
 	setarray .@nome$[0], "Curandeira", "Teleportadora", "Porteiro VIP", "Sala de Eventos";
+	// Sprites: NPC flutuante (-) nao passa o sprite para as copias, entao vai explicito (4_F_KAFRA2, 4_F_KAFRA1, 4_M_SALVATION, Sala de Eventos).
+	setarray .@spr[0], 116, 117, 790, 717;
 
 	.@c = 0;
 	.@ok = 0;
@@ -78,7 +80,7 @@ function	script	RV_PG_Servicos	{
 			.@c++;
 			if (!checkcell(.@m$, .@nx, .@ny, cell_chkpass))
 				continue;
-			.@ex$ = duplicate(.@tpl$[.@s], .@m$, .@nx, .@ny, .@nome$[.@s]);
+			.@ex$ = duplicate(.@tpl$[.@s], .@m$, .@nx, .@ny, .@nome$[.@s], .@spr[.@s], 0);
 			if (.@ex$ != "") {
 				$RVPG_NPC$[.@id * 10 + 1 + .@s] = .@ex$;
 				setd "$RVPG_" + .@ex$, .@gid;
@@ -101,7 +103,7 @@ function	script	RV_PG_Montar	{
 	.@y = getarg(4);
 	.@ativo = getarg(5);
 	callfunc("RV_PG_Limpar", .@id, 0);
-	.@ex$ = duplicate("RV_PG_Marcador", .@m$, .@x, .@y, "Ponto da Guild");
+	.@ex$ = duplicate("RV_PG_Marcador", .@m$, .@x, .@y, "Ponto da Guild", 858, 0);  // 858 = 4_BULLETIN_BOARD2
 	if (.@ex$ == "") {
 		debugmes "[PointGuild] ponto " + .@id + ": nao consegui criar o marcador em " + .@m$ + "," + .@x + "," + .@y;
 		return 0;
