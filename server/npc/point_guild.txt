@@ -118,7 +118,7 @@ function	script	RV_PG_Montar	{
 // ---------------------------------------------------------------------------
 // Marcador: o lider clica para ativar.
 // ---------------------------------------------------------------------------
--	script	RV_PG_Marcador	1_ETC_01,{
+-	script	RV_PG_Marcador	4_BULLETIN_BOARD2,{
 	.@pid = getd("$RVPGM_" + strnpcinfo(3));
 	.@n = 0;
 	if (.@pid > 0)
