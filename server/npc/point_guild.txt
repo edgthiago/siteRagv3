@@ -6,7 +6,8 @@
 //=      @pointguild lista                lista os pontos
 //=      @pointguild remover              remove o ponto mais proximo (ate 6 celulas), com os NPCs
 //= 2) O LIDER da guild clica no marcador e confirma: a placa some e o script cria 5 NPCs na linha dela
-//=    (Curandeira, Teleportadora no lugar da placa, Porteiro VIP, Sala de Eventos) + "Salvar no Ponto" 7 celulas abaixo.
+//=    (Curandeira, Salvar no Ponto, Teleportadora no lugar da placa, Porteiro VIP, Sala de Eventos), 3 celulas um do outro.
+//=    "Salvar no Ponto" grava o retorno (onde o jogador volta ao morrer) 7 celulas abaixo do centro.
 //= 3) Os 5 NPCs so atendem MEMBROS da guild do ponto (GM atende sempre).
 //= 4) Tudo fica na tabela rv_point_guild e e recriado quando o map-server liga / @reloadscript.
 //= Textos sem acentos: o cliente usa codepage do Windows.
@@ -63,20 +64,34 @@ function	script	RV_PG_Servicos	{
 	.@y = getarg(4);
 	callfunc("RV_PG_Limpar", .@id, 1);
 
-	// Depois de ativado o marcador some, entao a Teleportadora ocupa o lugar dele.
-	// Linha do marcador, 3 celulas um do outro:  Cur -3  Tel 0 (no lugar da placa)  Por +3  Sala +6
+	// Os 5 NPCs ficam na linha do marcador (que some depois de ativado), 3 celulas um do outro:
+	//   Curandeira -6   Salvar -3   Teleportadora 0 (no lugar da placa)   Porteiro VIP +3   Sala de Eventos +6
 	// Se a celula estiver bloqueada, tenta a mesma coluna 3 celulas acima/abaixo e depois 2 (.@fy).
-	// O NPC "Salvar no Ponto" fica 7 celulas ABAIXO (y-7; no RO o y cresce para cima), com alternativas proximas.
-	setarray .@sx[0], -3, 0, 3, 6;
+	setarray .@sx[0], -6, -3, 0, 3, 6;
 	setarray .@fy[0],  0,  3, -3, 2, -2;
 	.@dir = 4; // 4 = olhando para frente (sul)
-	setarray .@tpl$[0], "RV_PG_Curandeira", "RV_PG_Teleportadora", "RV_PG_PorteiroVIP", "RV_PG_SalaEventos";
-	setarray .@nome$[0], "Curandeira", "Teleportadora", "Porteiro VIP", "Sala de Eventos";
-	// Sprites: NPC flutuante (-) nao passa o sprite para as copias, entao vai explicito (4_F_KAFRA2, 4_F_KAFRA1, 4_M_SALVATION, Sala de Eventos).
-	setarray .@spr[0], 116, 117, 790, 717;
+	setarray .@tpl$[0], "RV_PG_Curandeira", "RV_PG_Salvar", "RV_PG_Teleportadora", "RV_PG_PorteiroVIP", "RV_PG_SalaEventos";
+	setarray .@nome$[0], "Curandeira", "Salvar no Ponto", "Teleportadora", "Porteiro VIP", "Sala de Eventos";
+	// Sprites: NPC flutuante (-) nao passa o sprite para as copias, entao vai explicito
+	// (4_F_KAFRA2, 4_F_KAFRA3, 4_F_KAFRA1, 4_M_SALVATION, Sala de Eventos).
+	setarray .@spr[0], 116, 115, 117, 790, 717;
+
+	// Ponto de retorno (onde o jogador volta ao morrer): 7 celulas ABAIXO do centro (y-7; no RO o y cresce
+	// para cima). Se a celula nao for andavel, tenta vizinhas; no pior caso usa o proprio centro.
+	setarray .@bx[0],  0,  0,  0, 1, -1, 2, -2;
+	setarray .@by[0], -7, -6, -8, -7, -7, -7, -7;
+	.@rx = .@x;
+	.@ry = .@y;
+	for (.@t = 0; .@t < getarraysize(.@bx); .@t++) {
+		if (checkcell(.@m$, .@x + .@bx[.@t], .@y + .@by[.@t], cell_chkpass)) {
+			.@rx = .@x + .@bx[.@t];
+			.@ry = .@y + .@by[.@t];
+			break;
+		}
+	}
 
 	.@ok = 0;
-	for (.@s = 0; .@s < 4; .@s++) {
+	for (.@s = 0; .@s < 5; .@s++) {
 		for (.@t = 0; .@t < getarraysize(.@fy); .@t++) {
 			.@nx = .@x + .@sx[.@s];
 			.@ny = .@y + .@fy[.@t];
@@ -86,33 +101,14 @@ function	script	RV_PG_Servicos	{
 			if (.@ex$ != "") {
 				$RVPG_NPC$[.@id * 10 + 1 + .@s] = .@ex$;
 				setd "$RVPG_" + .@ex$, .@gid;
+				if (.@s == 1) {
+					setd "$RVPGSX_" + .@ex$, .@rx;
+					setd "$RVPGSY_" + .@ex$, .@ry;
+				}
 				.@ok++;
 			}
 			break;
 		}
-	}
-
-	// NPC "Salvar no Ponto": 7 celulas abaixo do centro; guarda a celula de retorno (1 acima do NPC, ou a propria).
-	setarray .@bx[0],  0,  0,  0, 1, -1, 2, -2;
-	setarray .@by[0], -7, -6, -8, -7, -7, -7, -7;
-	for (.@t = 0; .@t < getarraysize(.@bx); .@t++) {
-		.@nx = .@x + .@bx[.@t];
-		.@ny = .@y + .@by[.@t];
-		if (!checkcell(.@m$, .@nx, .@ny, cell_chkpass))
-			continue;
-		.@ex$ = duplicate("RV_PG_Salvar", .@m$, .@nx, .@ny, "Salvar no Ponto", 115, .@dir);
-		if (.@ex$ != "") {
-			$RVPG_NPC$[.@id * 10 + 5] = .@ex$;
-			setd "$RVPG_" + .@ex$, .@gid;
-			.@rx = .@nx;
-			.@ry = .@ny;
-			if (checkcell(.@m$, .@nx, .@ny + 1, cell_chkpass))
-				.@ry = .@ny + 1;
-			setd "$RVPGSX_" + .@ex$, .@rx;
-			setd "$RVPGSY_" + .@ex$, .@ry;
-			.@ok++;
-		}
-		break;
 	}
 	return .@ok;
 }
@@ -207,7 +203,7 @@ function	script	RV_PG_Montar	{
 	.@rx = getd("$RVPGSX_" + .@ex$);
 	.@ry = getd("$RVPGSY_" + .@ex$);
 	mes "[Salvar no Ponto]";
-	mes "Deseja salvar este ponto da guild como seu local de retorno?";
+	mes "Deseja salvar o ponto da guild como seu local de retorno (para onde voce volta ao morrer)?";
 	next;
 	if (select("Salvar aqui:Cancelar") == 2)
 		close;
