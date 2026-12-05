@@ -4,7 +4,8 @@
 //= - A cada 60 minutos online o jogador ganha 1 ponto (#RV_PONTOS, variavel da CONTA).
 //= - O tempo e contado por minuto (#RV_MIN, variavel da CONTA): se o jogador sair
 //=   antes de completar 1 hora, os minutos acumulados ficam guardados.
-//= - Personagem em @afk (variavel RV_AFK, gravada pelo comando @afk) NAO ganha ponto,
+//= - Personagem em @afk (variavel RV_AFK, gravada pelo comando @afk) ou com loja @autotrade
+//=   aberta (vendings/buyingstores com autotrade=1) NAO ganha ponto,
 //=   a menos que a conta tenha CASA ALUGADA ATIVA (funcao rent_isrenting, das casas).
 //= - Textos sem acentos: o cliente usa codepage do Windows.
 //= - Comando @pontos mostra o saldo e o tempo acumulado.
@@ -23,19 +24,19 @@ OnPCLoginEvent:
 
 OnTimer60000:
 	stopnpctimer;
-	.@n = query_sql("SELECT `account_id` FROM `char` WHERE `online` = 1", .@aid);
+	.@n = query_sql("SELECT `account_id`, (`char_id` IN (SELECT `char_id` FROM `vendings` WHERE `autotrade` = 1) OR `char_id` IN (SELECT `char_id` FROM `buyingstores` WHERE `autotrade` = 1)) FROM `char` WHERE `online` = 1", .@aid, .@auto);
 	for (.@i = 0; .@i < .@n; .@i++) {
 		if (!attachrid(.@aid[.@i]))
 			continue;
-		// Em @afk so ganha quem tem casa alugada ativa.
-		if (RV_AFK && !callfunc("rent_isrenting", getcharid(3)))
+		// Em @afk ou com loja @autotrade aberta, so ganha quem tem casa alugada ativa.
+		if ((RV_AFK || .@auto[.@i]) && !callfunc("rent_isrenting", getcharid(3)))
 			continue;
 		#RV_MIN += 1;
 		if (#RV_MIN >= .minutos_por_ponto) {
 			#RV_MIN -= .minutos_por_ponto;
 			#RV_PONTOS += 1;
 			// Quem esta em @afk nao tem conexao: nao mandar mensagem para ele.
-			if (!RV_AFK)
+			if (!RV_AFK && !.@auto[.@i])
 				dispbottom "[Pontos Online] Voce ganhou 1 ponto por 1 hora online! Total: " + #RV_PONTOS;
 		}
 	}
