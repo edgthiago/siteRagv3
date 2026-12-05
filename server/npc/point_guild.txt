@@ -5,9 +5,9 @@
 //=      @pointguild (ou @guildpoint) <nome da guild>      cria o marcador "Ponto da Guild" ali (salvo no banco)
 //=      @pointguild lista                lista os pontos
 //=      @pointguild remover              remove o ponto mais proximo (ate 6 celulas), com os NPCs
-//= 2) O LIDER da guild clica no marcador e confirma: o script cria 4 NPCs na linha do marcador
-//=    (Curandeira, Teleportadora, Porteiro VIP, Sala de Eventos).
-//= 3) Os 4 NPCs so atendem MEMBROS da guild do ponto (GM atende sempre).
+//= 2) O LIDER da guild clica no marcador e confirma: a placa some e o script cria 5 NPCs na linha dela
+//=    (Curandeira, Teleportadora no lugar da placa, Porteiro VIP, Sala de Eventos) + "Salvar no Ponto" 7 celulas abaixo.
+//= 3) Os 5 NPCs so atendem MEMBROS da guild do ponto (GM atende sempre).
 //= 4) Tudo fica na tabela rv_point_guild e e recriado quando o map-server liga / @reloadscript.
 //= Textos sem acentos: o cliente usa codepage do Windows.
 //===== Ajustes ==============================================
@@ -38,7 +38,7 @@ function	script	RV_PG_Gate	{
 // ---------------------------------------------------------------------------
 function	script	RV_PG_Limpar	{
 	.@id = getarg(0);
-	for (.@k = getarg(1); .@k <= 4; .@k++) {
+	for (.@k = getarg(1); .@k <= 5; .@k++) {
 		.@i = .@id * 10 + .@k;
 		.@ex$ = $RVPG_NPC$[.@i];
 		if (.@ex$ != "") {
@@ -63,9 +63,11 @@ function	script	RV_PG_Servicos	{
 	.@y = getarg(4);
 	callfunc("RV_PG_Limpar", .@id, 1);
 
-	// Todos na mesma linha do marcador, 3 celulas um do outro:  Cur -6  Tel -3  [marcador 0]  Por +3  Sala +6
+	// Depois de ativado o marcador some, entao a Teleportadora ocupa o lugar dele.
+	// Linha do marcador, 3 celulas um do outro:  Cur -3  Tel 0 (no lugar da placa)  Por +3  Sala +6
 	// Se a celula estiver bloqueada, tenta a mesma coluna 3 celulas acima/abaixo e depois 2 (.@fy).
-	setarray .@sx[0], -6, -3, 3, 6;
+	// O NPC "Salvar no Ponto" fica 7 celulas ABAIXO (y-7; no RO o y cresce para cima), com alternativas proximas.
+	setarray .@sx[0], -3, 0, 3, 6;
 	setarray .@fy[0],  0,  3, -3, 2, -2;
 	.@dir = 4; // 4 = olhando para frente (sul)
 	setarray .@tpl$[0], "RV_PG_Curandeira", "RV_PG_Teleportadora", "RV_PG_PorteiroVIP", "RV_PG_SalaEventos";
@@ -89,6 +91,29 @@ function	script	RV_PG_Servicos	{
 			break;
 		}
 	}
+
+	// NPC "Salvar no Ponto": 7 celulas abaixo do centro; guarda a celula de retorno (1 acima do NPC, ou a propria).
+	setarray .@bx[0],  0,  0,  0, 1, -1, 2, -2;
+	setarray .@by[0], -7, -6, -8, -7, -7, -7, -7;
+	for (.@t = 0; .@t < getarraysize(.@bx); .@t++) {
+		.@nx = .@x + .@bx[.@t];
+		.@ny = .@y + .@by[.@t];
+		if (!checkcell(.@m$, .@nx, .@ny, cell_chkpass))
+			continue;
+		.@ex$ = duplicate("RV_PG_Salvar", .@m$, .@nx, .@ny, "Salvar no Ponto", 115, .@dir);
+		if (.@ex$ != "") {
+			$RVPG_NPC$[.@id * 10 + 5] = .@ex$;
+			setd "$RVPG_" + .@ex$, .@gid;
+			.@rx = .@nx;
+			.@ry = .@ny;
+			if (checkcell(.@m$, .@nx, .@ny + 1, cell_chkpass))
+				.@ry = .@ny + 1;
+			setd "$RVPGSX_" + .@ex$, .@rx;
+			setd "$RVPGSY_" + .@ex$, .@ry;
+			.@ok++;
+		}
+		break;
+	}
 	return .@ok;
 }
 
@@ -103,17 +128,20 @@ function	script	RV_PG_Montar	{
 	.@y = getarg(4);
 	.@ativo = getarg(5);
 	callfunc("RV_PG_Limpar", .@id, 0);
-	.@ex$ = duplicate("RV_PG_Marcador", .@m$, .@x, .@y, "Ponto da Guild", 858, 4);  // 858 = 4_BULLETIN_BOARD2
-	if (.@ex$ == "") {
-		debugmes "[PointGuild] ponto " + .@id + ": nao consegui criar o marcador em " + .@m$ + "," + .@x + "," + .@y;
-		return 0;
-	}
-	$RVPG_NPC$[.@id * 10] = .@ex$;
-	setd "$RVPGM_" + .@ex$, .@id;
 	.@n = 0;
-	if (.@ativo)
+	if (.@ativo) {
+		// Ponto ativo: sem placa; so os servicos.
 		.@n = callfunc("RV_PG_Servicos", .@id, .@gid, .@m$, .@x, .@y);
-	debugmes "[PointGuild] ponto " + .@id + " (" + .@m$ + "," + .@x + "," + .@y + ") guild " + .@gid + ": marcador + " + .@n + " servicos";
+	} else {
+		.@ex$ = duplicate("RV_PG_Marcador", .@m$, .@x, .@y, "Ponto da Guild", 858, 4);  // 858 = 4_BULLETIN_BOARD2
+		if (.@ex$ == "") {
+			debugmes "[PointGuild] ponto " + .@id + ": nao consegui criar o marcador em " + .@m$ + "," + .@x + "," + .@y;
+			return 0;
+		}
+		$RVPG_NPC$[.@id * 10] = .@ex$;
+		setd "$RVPGM_" + .@ex$, .@id;
+	}
+	debugmes "[PointGuild] ponto " + .@id + " (" + .@m$ + "," + .@x + "," + .@y + ") guild " + .@gid + (.@ativo ? ": ativo, " + .@n + " servicos" : ": aguardando ativacao (marcador)");
 	return 1;
 }
 
@@ -132,8 +160,7 @@ function	script	RV_PG_Montar	{
 	}
 	mes "Guild: ^0055FF" + getguildname(.@gid[0]) + "^000000";
 	if (.@ativo[0]) {
-		mes "Ponto ativo: Curandeira, Teleportadora, Porteiro VIP e Sala de Eventos.";
-		mes "Somente membros da guild usam os servicos.";
+		mes "Ponto ativo. Somente membros da guild usam os servicos.";
 		close;
 	}
 	if (getgmlevel() < 60 && !(getcharid(2) == .@gid[0] && getguildmasterid(.@gid[0]) == getcharid(0))) {
@@ -141,22 +168,25 @@ function	script	RV_PG_Montar	{
 		close;
 	}
 	mes "Deseja ativar o ponto?";
-	mes "Serao criados 4 NPCs ao redor: Curandeira, Teleportadora, Porteiro VIP e Sala de Eventos.";
+	mes "Serao criados 5 NPCs: Curandeira, Teleportadora, Porteiro VIP, Sala de Eventos e Salvar no Ponto. Esta placa some.";
 	next;
 	if (select("Ativar:Cancelar") == 2)
 		close;
 	.@ok = callfunc("RV_PG_Servicos", .@pid, .@gid[0], .@m$[0], .@x[0], .@y[0]);
-	if (.@ok < 4) {
+	if (.@ok < 5) {
 		callfunc("RV_PG_Limpar", .@pid, 1);
 		mes "[Ponto da Guild]";
-		mes "Nao ha espaco livre em volta deste local para os 4 NPCs.";
+		mes "Nao ha espaco livre em volta deste local para os 5 NPCs.";
 		mes "Peca a um GM para colocar o ponto em outro lugar.";
 		close;
 	}
 	query_sql "UPDATE `rv_point_guild` SET `ativo` = 1 WHERE `id` = " + .@pid;
 	mes "[Ponto da Guild]";
 	mes "Ponto ativado!";
-	close;
+	close2;
+	// A placa some (fica escondida ate o proximo @reloadscript/reinicio, quando nao e mais criada).
+	disablenpc strnpcinfo(3);
+	end;
 }
 
 // ---------------------------------------------------------------------------
@@ -168,6 +198,22 @@ function	script	RV_PG_Montar	{
 	percentheal 100,100;
 	mes "[Curandeira]";
 	mes "Pronto! Voce esta curado.";
+	close;
+}
+
+-	script	RV_PG_Salvar	4_F_KAFRA3,{
+	if (!callfunc("RV_PG_Gate")) end;
+	.@ex$ = strnpcinfo(3);
+	.@rx = getd("$RVPGSX_" + .@ex$);
+	.@ry = getd("$RVPGSY_" + .@ex$);
+	mes "[Salvar no Ponto]";
+	mes "Deseja salvar este ponto da guild como seu local de retorno?";
+	next;
+	if (select("Salvar aqui:Cancelar") == 2)
+		close;
+	savepoint strnpcinfo(4), .@rx, .@ry;
+	mes "[Salvar no Ponto]";
+	mes "Pronto! Seu ponto de retorno foi salvo aqui.";
 	close;
 }
 
