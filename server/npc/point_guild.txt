@@ -5,7 +5,7 @@
 //=      @pointguild (ou @guildpoint) <nome da guild>      cria o marcador "Ponto da Guild" ali (salvo no banco)
 //=      @pointguild lista                lista os pontos
 //=      @pointguild remover              remove o ponto mais proximo (ate 6 celulas), com os NPCs
-//= 2) O LIDER da guild clica no marcador e confirma: o script cria 4 NPCs em volta
+//= 2) O LIDER da guild clica no marcador e confirma: o script cria 4 NPCs na linha do marcador
 //=    (Curandeira, Teleportadora, Porteiro VIP, Sala de Eventos).
 //= 3) Os 4 NPCs so atendem MEMBROS da guild do ponto (GM atende sempre).
 //= 4) Tudo fica na tabela rv_point_guild e e recriado quando o map-server liga / @reloadscript.
@@ -13,7 +13,7 @@
 //===== Ajustes ==============================================
 //= - GM = getgmlevel() >= 60 (aqui e no bindatcmd abaixo).
 //= - Cidades da Teleportadora: tabela no OnInit de RV_PG_Teleportadora.
-//= - Posicoes dos NPCs: .@dx/.@dy em RV_PG_Servicos (candidatos ao redor do marcador).
+//= - Posicoes dos NPCs: .@sx/.@fy em RV_PG_Servicos (mesma linha do marcador, 3 celulas de distancia, olhando para frente).
 //============================================================
 
 // ---------------------------------------------------------------------------
@@ -63,24 +63,24 @@ function	script	RV_PG_Servicos	{
 	.@y = getarg(4);
 	callfunc("RV_PG_Limpar", .@id, 1);
 
-	// Posicoes candidatas (relativas ao marcador): linha abaixo, linha acima, laterais.
-	setarray .@dx[0], -3,-1, 1, 3, -3,-1, 1, 3, -3, 3, -5, 5, -1, 1;
-	setarray .@dy[0],  2, 2, 2, 2, -2,-2,-2,-2,  0, 0,  0, 0,  4, 4;
+	// Todos na mesma linha do marcador, 3 celulas um do outro:  Cur -6  Tel -3  [marcador 0]  Por +3  Sala +6
+	// Se a celula estiver bloqueada, tenta a mesma coluna 3 celulas acima/abaixo e depois 2 (.@fy).
+	setarray .@sx[0], -6, -3, 3, 6;
+	setarray .@fy[0],  0,  3, -3, 2, -2;
+	.@dir = 4; // 4 = olhando para frente (sul)
 	setarray .@tpl$[0], "RV_PG_Curandeira", "RV_PG_Teleportadora", "RV_PG_PorteiroVIP", "RV_PG_SalaEventos";
 	setarray .@nome$[0], "Curandeira", "Teleportadora", "Porteiro VIP", "Sala de Eventos";
 	// Sprites: NPC flutuante (-) nao passa o sprite para as copias, entao vai explicito (4_F_KAFRA2, 4_F_KAFRA1, 4_M_SALVATION, Sala de Eventos).
 	setarray .@spr[0], 116, 117, 790, 717;
 
-	.@c = 0;
 	.@ok = 0;
 	for (.@s = 0; .@s < 4; .@s++) {
-		while (.@c < getarraysize(.@dx)) {
-			.@nx = .@x + .@dx[.@c];
-			.@ny = .@y + .@dy[.@c];
-			.@c++;
+		for (.@t = 0; .@t < getarraysize(.@fy); .@t++) {
+			.@nx = .@x + .@sx[.@s];
+			.@ny = .@y + .@fy[.@t];
 			if (!checkcell(.@m$, .@nx, .@ny, cell_chkpass))
 				continue;
-			.@ex$ = duplicate(.@tpl$[.@s], .@m$, .@nx, .@ny, .@nome$[.@s], .@spr[.@s], 0);
+			.@ex$ = duplicate(.@tpl$[.@s], .@m$, .@nx, .@ny, .@nome$[.@s], .@spr[.@s], .@dir);
 			if (.@ex$ != "") {
 				$RVPG_NPC$[.@id * 10 + 1 + .@s] = .@ex$;
 				setd "$RVPG_" + .@ex$, .@gid;
@@ -103,7 +103,7 @@ function	script	RV_PG_Montar	{
 	.@y = getarg(4);
 	.@ativo = getarg(5);
 	callfunc("RV_PG_Limpar", .@id, 0);
-	.@ex$ = duplicate("RV_PG_Marcador", .@m$, .@x, .@y, "Ponto da Guild", 858, 0);  // 858 = 4_BULLETIN_BOARD2
+	.@ex$ = duplicate("RV_PG_Marcador", .@m$, .@x, .@y, "Ponto da Guild", 858, 4);  // 858 = 4_BULLETIN_BOARD2
 	if (.@ex$ == "") {
 		debugmes "[PointGuild] ponto " + .@id + ": nao consegui criar o marcador em " + .@m$ + "," + .@x + "," + .@y;
 		return 0;
