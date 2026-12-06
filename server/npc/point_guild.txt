@@ -1,0 +1,370 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Point Guild
+//===== Como funciona ========================================
+//= 1) GM vai ate a celula do mapa que a guild pediu e digita:
+//=      @pointguild (ou @guildpoint) <nome da guild>      cria o marcador "Ponto da Guild" ali (salvo no banco)
+//=      @pointguild lista                lista os pontos
+//=      @pointguild remover              remove o ponto mais proximo (ate 6 celulas), com os NPCs
+//= 2) O LIDER da guild clica no marcador e confirma: a placa some e o script cria 5 NPCs na linha dela
+//=    (Curandeira, Salvar no Ponto, Teleportadora no lugar da placa, Porteiro VIP, Sala de Eventos), 3 celulas um do outro.
+//=    "Salvar no Ponto" grava o retorno (onde o jogador volta ao morrer) 7 celulas abaixo do centro.
+//= 3) Os 5 NPCs so atendem MEMBROS da guild do ponto (nem GM entra se nao for da guild).
+//= 4) Tudo fica na tabela rv_point_guild e e recriado quando o map-server liga / @reloadscript.
+//= Textos sem acentos: o cliente usa codepage do Windows.
+//===== Ajustes ==============================================
+//= - GM = getgmlevel() >= 60 (aqui e no bindatcmd abaixo).
+//= - Cidades da Teleportadora: tabela no OnInit de RV_PG_Teleportadora.
+//= - Posicoes dos NPCs: .@cols/.@pref/.@rows em RV_PG_Servicos (grade de 3 em 3; completa com a linha 3 acima/abaixo se faltar espaco).
+//============================================================
+
+// ---------------------------------------------------------------------------
+// Trava: SOMENTE membros da guild do ponto (GM tambem precisa ser da guild). Usada pelos 5 NPCs de servico.
+// ---------------------------------------------------------------------------
+function	script	RV_PG_Gate	{
+	.@gid = getd("$RVPG_" + strnpcinfo(3));
+	if (.@gid > 0 && getcharid(2) == .@gid)
+		return 1;
+	mes "[Point da Guild]";
+	if (.@gid > 0)
+		mes "Este ponto pertence a guild ^0055FF" + getguildname(.@gid) + "^000000.";
+	mes "Somente membros da guild podem usar estes servicos.";
+	close;
+}
+
+// ---------------------------------------------------------------------------
+// RV_PG_Limpar(<id do ponto>,<primeiro>) : remove NPCs do ponto.
+// primeiro = 0 remove marcador + servicos; 1 remove so os servicos.
+// ---------------------------------------------------------------------------
+function	script	RV_PG_Limpar	{
+	.@id = getarg(0);
+	for (.@k = getarg(1); .@k <= 5; .@k++) {
+		.@i = .@id * 10 + .@k;
+		.@ex$ = getvariableofnpc(.npcnome$[.@i], "RV_PointGuild");
+		if (.@ex$ != "") {
+			if (getnpcid(0, .@ex$))
+				unloadnpc .@ex$;
+			setd "$RVPG_" + .@ex$, 0;
+			setd "$RVPGM_" + .@ex$, 0;
+			set getvariableofnpc(.npcnome$[.@i], "RV_PointGuild"), "";
+		}
+	}
+	return 0;
+}
+
+// ---------------------------------------------------------------------------
+// RV_PG_Servicos(<id>,<guild id>,"<mapa>",<x>,<y>) : cria os 5 NPCs. Retorna quantos criou.
+// ---------------------------------------------------------------------------
+function	script	RV_PG_Servicos	{
+	.@id = getarg(0);
+	.@gid = getarg(1);
+	.@m$ = getarg(2);
+	.@x = getarg(3);
+	.@y = getarg(4);
+	callfunc("RV_PG_Limpar", .@id, 1);
+
+	// Os 5 NPCs ficam na linha do marcador (que some depois de ativado), 3 celulas um do outro:
+	//   Curandeira   Salvar   Teleportadora   Porteiro VIP   Sala de Eventos   (da esquerda para a direita)
+	// Colunas possiveis: -12,-9,...,+12. Usa as 5 colunas livres mais perto do centro (se uma for parede,
+	// pega a proxima); em cada coluna tenta a linha do centro e depois 3 acima/abaixo e 2 acima/abaixo (.@fy).
+	setarray .@cols[0], -12, -9, -6, -3, 0, 3, 6, 9, 12;
+	setarray .@pref[0],   4,  3,  5,  2, 6, 1, 7, 0,  8;   // ordem de preferencia (indices de .@cols)
+	setarray .@rows[0], 0, 3, -3;
+	.@dir = 4; // 4 = olhando para frente (sul)
+	setarray .@tpl$[0], "RV_PG_Curandeira", "RV_PG_Salvar", "RV_PG_Teleportadora", "RV_PG_PorteiroVIP", "RV_PG_SalaEventos";
+	setarray .@nome$[0], "Curandeira", "Salvar no Ponto", "Teleportadora", "Porteiro VIP", "Sala de Eventos";
+	// Sprites: NPC flutuante (-) nao passa o sprite para as copias, entao vai explicito
+	// (4_F_KAFRA2, 4_F_KAFRA3, 4_F_KAFRA1, 4_M_SALVATION, Sala de Eventos).
+	setarray .@spr[0], 116, 115, 117, 790, 717;
+
+	// Ponto de retorno (onde o jogador volta ao morrer): 7 celulas ABAIXO do centro (y-7; no RO o y cresce
+	// para cima). Se a celula nao for andavel, tenta vizinhas; no pior caso usa o proprio centro.
+	setarray .@bx[0],  0,  0,  0, 1, -1, 2, -2;
+	setarray .@by[0], -7, -6, -8, -7, -7, -7, -7;
+	.@rx = .@x;
+	.@ry = .@y;
+	for (.@t = 0; .@t < getarraysize(.@bx); .@t++) {
+		if (checkcell(.@m$, .@x + .@bx[.@t], .@y + .@by[.@t], cell_chkpass)) {
+			.@rx = .@x + .@bx[.@t];
+			.@ry = .@y + .@by[.@t];
+			break;
+		}
+	}
+
+	// 1) Escolhe as 5 celulas livres da grade de 3 em 3: primeiro a linha do centro (colunas mais perto do
+	//    centro primeiro); se faltar espaco, completa com a linha 3 acima e depois 3 abaixo.
+	.@n = 0;
+	for (.@r = 0; .@r < 3 && .@n < 5; .@r++) {
+		for (.@p = 0; .@p < getarraysize(.@pref) && .@n < 5; .@p++) {
+			.@c = .@pref[.@p];
+			if (checkcell(.@m$, .@x + .@cols[.@c], .@y + .@rows[.@r], cell_chkpass)) {
+				.@sel[.@r * 9 + .@c] = 1;
+				.@n++;
+			}
+		}
+	}
+
+	// 2) Cria os NPCs na ordem: linha do centro (esquerda -> direita), depois as linhas extras.
+	.@ok = 0;
+	.@s = 0;
+	for (.@r = 0; .@r < 3 && .@s < 5; .@r++) {
+		for (.@c = 0; .@c < getarraysize(.@cols) && .@s < 5; .@c++) {
+			if (!.@sel[.@r * 9 + .@c])
+				continue;
+			.@ex$ = duplicate(.@tpl$[.@s], .@m$, .@x + .@cols[.@c], .@y + .@rows[.@r], .@nome$[.@s], .@spr[.@s], .@dir);
+			if (.@ex$ != "") {
+				// Os nomes ficam so na memoria do NPC RV_PointGuild (somem no reload/reinicio junto com os NPCs).
+				set getvariableofnpc(.npcnome$[.@id * 10 + 1 + .@s], "RV_PointGuild"), .@ex$;
+				setd "$RVPG_" + .@ex$, .@gid;
+				if (.@s == 1) {
+					setd "$RVPGSX_" + .@ex$, .@rx;
+					setd "$RVPGSY_" + .@ex$, .@ry;
+				}
+				.@ok++;
+			}
+			.@s++;
+		}
+	}
+	return .@ok;
+}
+
+// ---------------------------------------------------------------------------
+// RV_PG_Montar(<id>,<guild id>,"<mapa>",<x>,<y>,<ativo>) : (re)cria marcador e, se ativo, os servicos.
+// ---------------------------------------------------------------------------
+function	script	RV_PG_Montar	{
+	.@id = getarg(0);
+	.@gid = getarg(1);
+	.@m$ = getarg(2);
+	.@x = getarg(3);
+	.@y = getarg(4);
+	.@ativo = getarg(5);
+	callfunc("RV_PG_Limpar", .@id, 0);
+	.@n = 0;
+	if (.@ativo) {
+		// Ponto ativo: sem placa; so os servicos.
+		.@n = callfunc("RV_PG_Servicos", .@id, .@gid, .@m$, .@x, .@y);
+	} else {
+		.@ex$ = duplicate("RV_PG_Marcador", .@m$, .@x, .@y, "Ponto da Guild", 858, 4);  // 858 = 4_BULLETIN_BOARD2
+		if (.@ex$ == "") {
+			debugmes "[PointGuild] ponto " + .@id + ": nao consegui criar o marcador em " + .@m$ + "," + .@x + "," + .@y;
+			return 0;
+		}
+		set getvariableofnpc(.npcnome$[.@id * 10], "RV_PointGuild"), .@ex$;
+		setd "$RVPGM_" + .@ex$, .@id;
+	}
+	debugmes "[PointGuild] ponto " + .@id + " (" + .@m$ + "," + .@x + "," + .@y + ") guild " + .@gid + (.@ativo ? ": ativo, " + .@n + " servicos" : ": aguardando ativacao (marcador)");
+	return 1;
+}
+
+// ---------------------------------------------------------------------------
+// Marcador: o lider clica para ativar.
+// ---------------------------------------------------------------------------
+-	script	RV_PG_Marcador	4_BULLETIN_BOARD2,{
+	.@pid = getd("$RVPGM_" + strnpcinfo(3));
+	.@n = 0;
+	if (.@pid > 0)
+		.@n = query_sql("SELECT `guild_id`,`map`,`x`,`y`,`ativo` FROM `rv_point_guild` WHERE `id` = " + .@pid, .@gid, .@m$, .@x, .@y, .@ativo);
+	mes "[Ponto da Guild]";
+	if (.@n < 1) {
+		mes "Este ponto nao esta registrado. Avise um GM.";
+		close;
+	}
+	mes "Guild: ^0055FF" + getguildname(.@gid[0]) + "^000000";
+	if (.@ativo[0]) {
+		mes "Ponto ativo. Somente membros da guild usam os servicos.";
+		close;
+	}
+	if (getgmlevel() < 60 && !(getcharid(2) == .@gid[0] && getguildmasterid(.@gid[0]) == getcharid(0))) {
+		mes "Somente o lider da guild pode ativar este ponto.";
+		close;
+	}
+	mes "Deseja ativar o ponto?";
+	mes "Serao criados 5 NPCs: Curandeira, Teleportadora, Porteiro VIP, Sala de Eventos e Salvar no Ponto. Esta placa some.";
+	next;
+	if (select("Ativar:Cancelar") == 2)
+		close;
+	.@ok = callfunc("RV_PG_Servicos", .@pid, .@gid[0], .@m$[0], .@x[0], .@y[0]);
+	if (.@ok < 5) {
+		callfunc("RV_PG_Limpar", .@pid, 1);
+		mes "[Ponto da Guild]";
+		mes "Nao ha espaco livre em volta deste local para os 5 NPCs.";
+		mes "Peca a um GM para colocar o ponto em outro lugar.";
+		close;
+	}
+	query_sql "UPDATE `rv_point_guild` SET `ativo` = 1 WHERE `id` = " + .@pid;
+	mes "[Ponto da Guild]";
+	mes "Ponto ativado!";
+	close2;
+	// A placa some (fica escondida ate o proximo @reloadscript/reinicio, quando nao e mais criada).
+	disablenpc strnpcinfo(3);
+	end;
+}
+
+// ---------------------------------------------------------------------------
+// Servicos (cada um comeca com a trava de guild)
+// ---------------------------------------------------------------------------
+-	script	RV_PG_Curandeira	4_F_KAFRA2,{
+	if (!callfunc("RV_PG_Gate")) end;
+	specialeffect2 EF_HEAL2;
+	percentheal 100,100;
+	mes "[Curandeira]";
+	mes "Pronto! Voce esta curado.";
+	close;
+}
+
+-	script	RV_PG_Salvar	4_F_KAFRA3,{
+	if (!callfunc("RV_PG_Gate")) end;
+	.@ex$ = strnpcinfo(3);
+	.@rx = getd("$RVPGSX_" + .@ex$);
+	.@ry = getd("$RVPGSY_" + .@ex$);
+	mes "[Salvar no Ponto]";
+	mes "Deseja salvar o ponto da guild como seu local de retorno (para onde voce volta ao morrer)?";
+	next;
+	if (select("Salvar aqui:Cancelar") == 2)
+		close;
+	savepoint strnpcinfo(4), .@rx, .@ry;
+	mes "[Salvar no Ponto]";
+	mes "Pronto! Seu ponto de retorno foi salvo aqui.";
+	close;
+}
+
+-	script	RV_PG_Teleportadora	4_F_KAFRA1,{
+	if (!callfunc("RV_PG_Gate")) end;
+	mes "[Teleportadora]";
+	mes "Para onde deseja ir?";
+	.@m$ = "";
+	for (.@i = 0; .@i < getarraysize(.nome$); .@i++)
+		.@m$ += .nome$[.@i] + ":";
+	.@m$ += "Cancelar";
+	.@r = select(.@m$) - 1;
+	if (.@r >= getarraysize(.nome$))
+		close;
+	close2;
+	warp .mapa$[.@r], .px[.@r], .py[.@r];
+	end;
+
+OnInit:
+	// Cidades (mesmas coordenadas do @go). Para acrescentar, ponha uma linha em cada array.
+	setarray .nome$[0], "Prontera","Morroc","Geffen","Payon","Alberta","Izlude","Aldebaran","Comodo","Yuno","Amatsu","Gonryun","Umbala","Louyang","Ayothaya","Einbroch","Lighthalzen","Hugel","Rachel","Veins","Moscovia","Jawaii";
+	setarray .mapa$[0], "prontera","morocc","geffen","payon","alberta","izlude","aldebaran","comodo","yuno","amatsu","gonryun","umbala","louyang","ayothaya","einbroch","lighthalzen","hugel","rachel","veins","moscovia","jawaii";
+	setarray .px[0], 156,156,119,162,192,128,140,209,157,198,160, 89,217,151, 64,158, 96,130,216,223,249;
+	setarray .py[0], 191, 93, 59,233,147,114,131,143, 51, 84,120,157, 40,117,200, 92,145,110,123,184,127;
+	end;
+}
+
+-	script	RV_PG_PorteiroVIP	4_M_SALVATION,{
+	if (!callfunc("RV_PG_Gate")) end;
+	mes "[Porteiro VIP]";
+	if (!vip_status(VIP_STATUS_ACTIVE) && getgmlevel() < 60) {
+		mes "O acesso a Sala VIP e so para jogadores VIP.";
+		mes "Compre o Ticket VIP na Loja de Cash.";
+		close;
+	}
+	// Destino: o mesmo do Porteiro VIP original de Prontera (se existir), senao o padrao.
+	.@m$ = "nakhyang";
+	.@x = 33;
+	.@y = 25;
+	if (getnpcid(0, "Porteiro VIP")) {
+		.@mo$ = getvariableofnpc(.map$, "Porteiro VIP");
+		if (.@mo$ != "") {
+			.@m$ = .@mo$;
+			.@x = getvariableofnpc(.cord[0], "Porteiro VIP");
+			.@y = getvariableofnpc(.cord[1], "Porteiro VIP");
+		}
+	}
+	mes "Levando voce a Sala VIP...";
+	close2;
+	warp .@m$, .@x, .@y;
+	end;
+}
+
+-	script	RV_PG_SalaEventos	717,{
+	if (!callfunc("RV_PG_Gate")) end;
+	mes "[Sala de Eventos]";
+	mes "Aqui voce entra na sala dos eventos automaticos do servidor.";
+	next;
+	if (select("Ir para a Sala de Eventos:Cancelar") == 2)
+		close;
+	// Destino: o mesmo da Sala de Eventos original de Prontera (se existir), senao o padrao.
+	.@m$ = "sec_in02";
+	.@x = 135;
+	.@y = 161;
+	if (getnpcid(0, "Sala de Eventos")) {
+		.@mo$ = getvariableofnpc(.map$, "Sala de Eventos");
+		if (.@mo$ != "") {
+			.@m$ = .@mo$;
+			.@x = getvariableofnpc(.cord[0], "Sala de Eventos");
+			.@y = getvariableofnpc(.cord[1], "Sala de Eventos");
+		}
+	}
+	close2;
+	warp .@m$, .@x, .@y;
+	end;
+}
+
+// ---------------------------------------------------------------------------
+// Comando de GM e carga inicial
+// ---------------------------------------------------------------------------
+-	script	RV_PointGuild	-1,{
+OnInit:
+	query_sql "CREATE TABLE IF NOT EXISTS `rv_point_guild` (`id` INT UNSIGNED NOT NULL AUTO_INCREMENT, `guild_id` INT UNSIGNED NOT NULL, `map` VARCHAR(30) NOT NULL, `x` SMALLINT NOT NULL, `y` SMALLINT NOT NULL, `ativo` TINYINT NOT NULL DEFAULT 0, `criado_por` VARCHAR(30) NOT NULL DEFAULT '', `criado_em` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (`id`)) ENGINE=InnoDB";
+	bindatcmd "pointguild", "RV_PointGuild::OnCmd", 60, 99;
+	bindatcmd "guildpoint", "RV_PointGuild::OnCmd", 60, 99;
+	.@n = query_sql("SELECT `id`,`guild_id`,`map`,`x`,`y`,`ativo` FROM `rv_point_guild` ORDER BY `id`", .@id, .@gid, .@m$, .@x, .@y, .@at);
+	for (.@i = 0; .@i < .@n; .@i++)
+		callfunc("RV_PG_Montar", .@id[.@i], .@gid[.@i], .@m$[.@i], .@x[.@i], .@y[.@i], .@at[.@i]);
+	end;
+
+OnCmd:
+	if (.@atcmd_numparameters < 1) {
+		dispbottom "Uso: @pointguild <nome da guild> | lista | remover";
+		end;
+	}
+	.@p$ = .@atcmd_parameters$[0];
+	getmapxy(.@mapa$, .@px, .@py, BL_PC);
+
+	if (.@p$ == "lista") {
+		.@n = query_sql("SELECT `id`,`guild_id`,`map`,`x`,`y`,`ativo` FROM `rv_point_guild` ORDER BY `id`", .@id, .@gid, .@m$, .@x, .@y, .@at);
+		if (!.@n) {
+			dispbottom "[PointGuild] Nenhum ponto cadastrado.";
+			end;
+		}
+		for (.@i = 0; .@i < .@n; .@i++)
+			dispbottom "[PointGuild] #" + .@id[.@i] + " " + getguildname(.@gid[.@i]) + " - " + .@m$[.@i] + "," + .@x[.@i] + "," + .@y[.@i] + (.@at[.@i] ? " (ativo)" : " (aguardando lider)");
+		end;
+	}
+
+	if (.@p$ == "remover") {
+		.@n = query_sql("SELECT `id` FROM `rv_point_guild` WHERE `map` = '" + escape_sql(.@mapa$) + "' AND ABS(`x` - " + .@px + ") <= 6 AND ABS(`y` - " + .@py + ") <= 6 ORDER BY ABS(`x` - " + .@px + ") + ABS(`y` - " + .@py + ") LIMIT 1", .@id);
+		if (!.@n) {
+			dispbottom "[PointGuild] Nenhum ponto a ate 6 celulas daqui.";
+			end;
+		}
+		callfunc("RV_PG_Limpar", .@id[0], 0);
+		query_sql "DELETE FROM `rv_point_guild` WHERE `id` = " + .@id[0];
+		dispbottom "[PointGuild] Ponto #" + .@id[0] + " removido.";
+		end;
+	}
+
+	// Nome da guild (pode ter espacos)
+	.@nome$ = .@atcmd_parameters$[0];
+	for (.@i = 1; .@i < .@atcmd_numparameters; .@i++)
+		.@nome$ += " " + .@atcmd_parameters$[.@i];
+	if (compare(.@mapa$, "@") || getmapflag(.@mapa$, MF_PVP) || getmapflag(.@mapa$, MF_GVG) || getmapflag(.@mapa$, MF_GVG_CASTLE) || getmapflag(.@mapa$, MF_BATTLEGROUND)) {
+		dispbottom "[PointGuild] Nao da para criar ponto neste mapa (instancia, PvP, GvG ou Battleground).";
+		end;
+	}
+	.@n = query_sql("SELECT `guild_id` FROM `guild` WHERE `name` = '" + escape_sql(.@nome$) + "' LIMIT 1", .@g);
+	if (!.@n) {
+		dispbottom "[PointGuild] Guild '" + .@nome$ + "' nao encontrada (use o nome exato).";
+		end;
+	}
+	query_sql "INSERT INTO `rv_point_guild` (`guild_id`,`map`,`x`,`y`,`ativo`,`criado_por`) VALUES (" + .@g[0] + ",'" + escape_sql(.@mapa$) + "'," + .@px + "," + .@py + ",0,'" + escape_sql(strcharinfo(0)) + "')";
+	query_sql "SELECT LAST_INSERT_ID()", .@novo;
+	if (!callfunc("RV_PG_Montar", .@novo, .@g[0], .@mapa$, .@px, .@py, 0)) {
+		query_sql "DELETE FROM `rv_point_guild` WHERE `id` = " + .@novo;
+		dispbottom "[PointGuild] Nao consegui criar o marcador aqui.";
+		end;
+	}
+	dispbottom "[PointGuild] Ponto #" + .@novo + " criado para a guild " + .@nome$ + ". O lider deve clicar no marcador para ativar.";
+	end;
+}

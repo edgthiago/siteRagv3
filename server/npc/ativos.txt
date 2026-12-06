@@ -2,3 +2,7 @@
 # Depois de mudar: atalho "2 - Ativar NPCs" (ragnarok-vps\install-npcs.ps1) e @reloadscript no jogo. Guia: ragnarok-vps/GUIA-MUDANCAS.md
 #evento_pvp.txt    # desligado: teste num horário sem jogadores antes de ligar
 #missoes_caca.txt  # desligado: Missoes de Caca (quadro diario). Testar com conta comum antes de ligar
+pontos_online.txt    # pontos por hora online (nao conta @afk, exceto quem tem casa alugada)
+vip_aviso_login.txt    # aviso "Voce e VIP" + tempo restante no login
+point_guild.txt    # Point Guild: @pointguild (GM) cria marcador; lider ativa 4 NPCs (so membros da guild)
+mvpvsmvp.txt    # MVP vs MVP: 16:00 e 20:00, @mvpjoin/@mvpbet, aposta 300.000z paga 1.500.000z (GM: @mvpstart)
