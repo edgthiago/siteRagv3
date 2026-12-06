@@ -166,7 +166,7 @@ L_TxtPremio:
 }
 
 //---- NPC do ranking ----------------------------------------------------------------
-prontera,134,166,5	script	Cacador MVP	733,{
+prontera,134,166,5	script	Caçador MVP	733,{
 	.@npc$ = "[Caçador MVP]";
 	.@max = getvariableofnpc(.showtotal, "mvpladder");
 	while (1) {
