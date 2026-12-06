@@ -492,4 +492,15 @@
       if (ap) ap.textContent = 'Próximo: ' + prox.cells[1].textContent + ' às ' + prox.cells[0].textContent + '.';
     }
   }
+
+  // Home: secoes abaixo da dobra entram suavemente ao rolar (respeita "reduzir movimento")
+  if (document.getElementById('ficha') && 'IntersectionObserver' in window &&
+      !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    $all('main > .section').forEach(function (sec) {
+      if (sec.getBoundingClientRect().top > window.innerHeight) { sec.classList.add('js-reveal'); io.observe(sec); }
+    });
+  }
 })();
