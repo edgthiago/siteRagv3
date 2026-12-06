@@ -16,3 +16,4 @@ mvp_ranking.txt    # Ranking de MVP: estatuas Top 3 em Prontera, Cacador MVP e p
 healer_prontera.txt    # Healer de Prontera: menu Normal/VIP/Casa/GM com buffs e comidinhas (substitui o Healer#prt padrao; linha dele comentada em C:\rathena\npc\custom\healer.txt, backup .ragnaverse.bak)
 aviso_mvp_dados.txt    # Aviso de MVP (dados): tempos de respawn gerados por ragnarok-vps\gerar-mvps-json.ps1; carregar ANTES do aviso_mvp.txt
 aviso_mvp.txt    # Aviso de MVP: @avisomvp avisa SO quem matou o MVP quando ele puder renascer (5 min antes e na hora). Cronometro no site e para quem nao matou
+abrir_caixas.txt    # Auxiliar de Caixas Premium (Sala VIP, quiz_02 346,386): abre todas as caixas de uma vez, em lotes (sem travar o servidor)

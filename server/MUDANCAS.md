@@ -15,6 +15,12 @@ Nunca coloque senhas aqui: o repositório é público.
 - Para valer: @reloadscript.
 - Como desligar: comentar as duas linhas em server/npc/ativos.txt e @reloadscript.
 
+## 2026-12-06 — Auxiliar de Caixas Premium (abrir_caixas)
+- NPC na Sala VIP (quiz_02 346,386) abre todas as caixas de um tipo de uma vez (Old Blue Box, Old Purple Box, Gift Box, Cookie Bag). Corrigido o travamento do servidor antigo: abre em lotes de 10 com pausa entre eles e confere peso (90%) e espaco so entre lotes. Itens saem pelo mesmo grupo da caixa real.
+- Arquivos: server/npc/abrir_caixas.txt, server/npc/ativos.txt.
+- Para valer: @reloadscript.
+- Como desligar: comentar a linha em server/npc/ativos.txt e @reloadscript.
+
 <!-- Modelo:
 ## AAAA-MM-DD — título curto (quem fez)
 - O quê / como funciona para o jogador (horário, prêmio, onde fica o NPC).
