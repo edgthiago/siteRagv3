@@ -9,3 +9,4 @@ mvpvsmvp.txt    # MVP vs MVP: 16:00 e 20:00, @mvpjoin/@mvpbet, aposta 300.000z p
 #guerra_mvp.txt    # desligado: Guerra de MVPs (torneio de 8 MVPs, sabado 21:00). Rodar install-guerra-mvp.ps1 e testar com @guerrastart antes de ligar
 #invasao_mvp.txt    # desligado: Invasao de MVP (chefe cooperativo, 17:00 e 21:45). Rodar install-invasao-mvp.ps1 e testar com @invasaostart antes de ligar
 #tesouro_perdido.txt    # desligado: Tesouro Perdido (caca ao tesouro, 15:45 e 21:20). Rodar install-tesouro-perdido.ps1 e testar com @tesourostart antes de ligar
+#ponto_quente.txt    # desligado: Ponto Quente (zona que muda de lugar, 11:00 e 17:30). Rodar install-ponto-quente.ps1 e testar com @pontoquentestart antes de ligar

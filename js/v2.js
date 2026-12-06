@@ -243,6 +243,25 @@
   }
   if (document.getElementById('tesouro-historico')) { var tpLoad = function () { getJSON('/api/?endpoint=tesouro').then(setTesouro); }; tpLoad(); setInterval(tpLoad, 30000); }
 
+  // ---------- Ponto Quente (pagina ponto-quente.html) ----------
+  function setPontoQuente(d) {
+    var hi = document.getElementById('pq-historico'), rk = document.getElementById('pq-ranking');
+    if (!hi || !rk) return;
+    hi.textContent = ''; rk.textContent = '';
+    function note(box, txt) { var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
+    if (!d || !d.available) { note(hi, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, 'Dados indisponíveis no momento.'); return; }
+    var fmt = new Intl.DateTimeFormat('pt-BR', { timeZone: C.timezone || 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    if (!d.disputas.length) note(hi, 'Ainda não aconteceu nenhuma disputa.');
+    else hi.appendChild(gmTable(['Quando', 'Mapa', 'Jogadores', 'Rei do ponto', 'Pontos'], d.disputas.map(function (v) {
+      return [fmt.format(new Date(v.inicio)), v.mapa, String(v.jogadores), v.vencedor || 'Ninguém pontuou', v.pontos === null ? '-' : String(v.pontos)];
+    })));
+    if (!d.ranking.length) note(rk, 'Ainda não há reis no ranking.');
+    else rk.appendChild(gmTable(['#', 'Jogador', 'Vitórias', 'Pódios', 'Participações', 'Pontos somados'], d.ranking.map(function (r, i) {
+      return [String(i + 1), r.nome, String(r.vitorias), String(r.podios), String(r.participacoes), String(r.pontos_total)];
+    })));
+  }
+  if (document.getElementById('pq-historico')) { var pqLoad = function () { getJSON('/api/?endpoint=pontoquente').then(setPontoQuente); }; pqLoad(); setInterval(pqLoad, 30000); }
+
   // ---------- Hora do servidor (rodape) ----------
   var copy = document.querySelector('.footer .copy');
   if (copy) {
