@@ -146,10 +146,10 @@ L_Premiar:
 		deletearray .@am;
 		if (.prem_ticket[.@i] > 0) { .@it[.@qt] = .prem_ticket[.@i]; .@am[.@qt] = 1; ++.@qt; }
 		if (.prem_coin[.@i] > 0) { .@it[.@qt] = Poring_Coin; .@am[.@qt] = .prem_coin[.@i]; ++.@qt; }
-		.@corpo$ = "Parabens! Voce ficou em " + (.@i + 1) + "o lugar no Ranking MVP (" + .@per$ + ") com " + .@kills[.@i] + " MVPs. Premio: " + .@txt$ + ".";
+		.@corpo$ = "Parabens! Voce ficou em " + (.@i + 1) + "º lugar no Ranking MVP (" + .@per$ + ") com " + .@kills[.@i] + " MVPs. Premio: " + .@txt$ + ".";
 		if (.@qt > 0) mail .@cid[.@i], "Ranking MVP", "Premio Top " + (.@i + 1) + " MVP", .@corpo$, 0, .@it, .@am;
 		else mail .@cid[.@i], "Ranking MVP", "Top " + (.@i + 1) + " MVP", .@corpo$;
-		.@anuncio$ += (.@i + 1) + "o " + .@name$[.@i] + " (" + .@kills[.@i] + ") ";
+		.@anuncio$ += (.@i + 1) + "º " + .@name$[.@i] + " (" + .@kills[.@i] + ") ";
 	}
 	query_sql("TRUNCATE mvpladder");
 	announce .@anuncio$ + "- premios enviados por RODEX! Novo ranking comecou.", bc_all;
@@ -190,7 +190,7 @@ prontera,134,166,5	script	Cacador MVP	733,{
 			if (!.@meu) mes "Voce ainda nao matou nenhum MVP neste mes.";
 			else {
 				mes "MVPs mortos neste mes: ^00AA00" + .@meu + "^000000";
-				mes "Sua posicao: ^0000ff" + .@pos + "o^000000" + (.@pos <= 3 ? " (dentro do premio!)" : "");
+				mes "Sua posicao: ^0000ff" + .@pos + "º^000000" + (.@pos <= 3 ? " (dentro do premio!)" : "");
 			}
 			next;
 			break;
@@ -206,7 +206,7 @@ prontera,134,166,5	script	Cacador MVP	733,{
 			mes .@npc$;
 			mes "^FF8000Premios do Top 3 (todo dia 1):^000000";
 			for (.@i = 0; .@i < 3; ++.@i)
-				mes "" + (.@i + 1) + "o: " + callfunc("F_MvpTxtPremio", .@i);
+				mes "" + (.@i + 1) + "º: " + callfunc("F_MvpTxtPremio", .@i);
 			mes " ";
 			mes "A estatua em Prontera mostra o visual de quem esta no Top 3.";
 			next;
@@ -217,7 +217,7 @@ prontera,134,166,5	script	Cacador MVP	733,{
 			if (!.@nb) { mes "Ainda nao houve uma premiacao."; next; break; }
 			mes "^FF8000Periodo " + .@per$[0] + "^000000";
 			for (.@i = 0; .@i < .@nb; ++.@i)
-				mes "^996600" + .@po[.@i] + "o: ^006699" + .@nm$[.@i] + " ^00AA00[" + .@k[.@i] + " MVPs]^000000";
+				mes "^996600" + .@po[.@i] + "º: ^006699" + .@nm$[.@i] + " ^00AA00[" + .@k[.@i] + " MVPs]^000000";
 			next;
 			break;
 		default:
