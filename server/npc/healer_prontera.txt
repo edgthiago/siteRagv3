@@ -7,7 +7,7 @@
 //   Casa   (5 min): + Glória + comidinhas +4 em todos os status
 //   GM    (20 min): todos os buffs de suporte listados em RV_HealerBuff + comidinhas +10
 // "Casa" = conta com casa alugada ativa (rent_isrenting, das casas). "VIP" = vip_status ativo.
-// Quem tem casa também recebe os buffs da Casa por mensagem (whisper) ao NPC "Buff", 1 vez por minuto:
+// (desativado durante a WoE) Quem tem casa também recebe os buffs da Casa por mensagem (whisper) ao NPC "Buff", 1 vez por minuto:
 //   /w "NPC:Buff" buff
 
 // nivel: 1 normal, 2 vip, 3 casa, 4 gm
@@ -107,6 +107,10 @@ OnInit:
 -	script	Buff	-1,{
 OnWhisperGlobal:
 	if ( Hp <= 0 ) end;
+	if ( agitcheck() || agitcheck2() ) {
+		message strcharinfo(0),"[Buff] Pedido por mensagem desativado durante a WoE.";
+		end;
+	}
 	if ( !callfunc( "rent_isrenting",getcharid(3) ) ) {
 		message strcharinfo(0),"[Buff] Só para quem tem casa alugada ativa.";
 		end;
