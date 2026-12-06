@@ -5,11 +5,14 @@
  * Ao alterar assets, incremente CACHE_NAME.
  */
 
-const CACHE_NAME = 'ragnaverse-v27';
+const CACHE_NAME = 'ragnaverse-v28';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/css/v2.css',
+  '/css/fonts.css',
+  '/assets/fonts/bricolagegrotesque-a97232.woff2',
+  '/assets/fonts/figtree-dab710.woff2',
   '/js/site-config.js',
   '/js/v2.js',
   '/assets/logo.png',

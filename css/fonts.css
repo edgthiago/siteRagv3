@@ -1,0 +1,45 @@
+/* Fontes hospedadas no proprio site (Bricolage Grotesque e Figtree, licenca OFL). Subconjunto latin: cobre todo o portugues. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(/assets/fonts/bricolagegrotesque-a97232.woff2) format('woff2');
+  }
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(/assets/fonts/bricolagegrotesque-a97232.woff2) format('woff2');
+  }
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/assets/fonts/figtree-dab710.woff2) format('woff2');
+  }
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/assets/fonts/figtree-dab710.woff2) format('woff2');
+  }
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/figtree-dab710.woff2) format('woff2');
+  }
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/assets/fonts/figtree-dab710.woff2) format('woff2');
+  }
