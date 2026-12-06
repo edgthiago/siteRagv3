@@ -477,4 +477,18 @@
       if (empty) empty.hidden = shown > 0;
     });
   });
+
+  // Pagina de eventos: destaca o proximo horario (Brasilia, UTC-3)
+  var agDia = document.getElementById('agenda-dia');
+  if (agDia) {
+    var agora = new Date(Date.now() - 3 * 3600 * 1000), min = agora.getUTCHours() * 60 + agora.getUTCMinutes();
+    var linhas = agDia.querySelectorAll('tbody tr'), prox = null;
+    for (var i = 0; i < linhas.length; i++) { if (+linhas[i].getAttribute('data-h') >= min) { prox = linhas[i]; break; } }
+    if (!prox && linhas.length) prox = linhas[0];
+    if (prox) {
+      prox.style.background = 'rgba(255, 178, 36, .12)';
+      var ap = document.getElementById('agenda-prox');
+      if (ap) ap.textContent = 'Próximo: ' + prox.cells[1].textContent + ' às ' + prox.cells[0].textContent + '.';
+    }
+  }
 })();
