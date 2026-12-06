@@ -127,7 +127,11 @@ OnMinute30:
 	end;
 
 OnNPCKillEvent:
-	if ( getmonsterinfo( killedrid,MOB_RACE ) != $today_rotd ) end;
+	if ( getmonsterinfo( killedrid,MOB_RACE ) != $today_rotd ) {
+		// monstro fora do ROTD: so mostra a EXP normal (aprox.), sem party (em party a divisao nao e conhecida)
+		if ( !getcharid(1) ) dispbottom "[EXP] normal: "+( getmonsterinfo( killedrid,MOB_BASEEXP ) * getbattleflag("base_exp_rate") / 100 )+" base / "+( getmonsterinfo( killedrid,MOB_JOBEXP ) * getbattleflag("job_exp_rate") / 100 )+" job (aprox.)";
+		end;
+	}
 	if ( checkhomcall() == 0 ) end;
 	if ( rand(200) == 1 ) getitem .reward_id,1;
 	// bônus = % da EXP que o monstro já daria com o rate do servidor; getexp não aplica rate de novo
