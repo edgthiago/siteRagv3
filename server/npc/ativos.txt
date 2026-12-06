@@ -11,3 +11,4 @@ mvpvsmvp.txt    # MVP vs MVP: 16:00 e 20:00, @mvpjoin/@mvpbet, aposta 300.000z p
 #tesouro_perdido.txt    # desligado: Tesouro Perdido (caca ao tesouro, 15:45 e 21:20). Rodar install-tesouro-perdido.ps1 e testar com @tesourostart antes de ligar
 #ponto_quente.txt    # desligado: Ponto Quente (zona que muda de lugar, 11:00 e 17:30). Rodar install-ponto-quente.ps1 e testar com @pontoquentestart antes de ligar
 #desafio_real.txt    # desligado: Desafio Real (MVP no castelo, exclusivo da guild dona, 20:30). Rodar install-desafio-real.ps1, definir @castelosemana e testar com @desafiostart antes de ligar
+rotd.txt    # ROTD (Raca do Dia): bonus de EXP 100% + 0.5% de Poring Coin ao matar a raca do dia; NPC em Prontera 164,204 e nas cidades (Jawaii, Ayothaya, Malangdo, Lighthalzen, Hugel); troca de raca por 1KK (GM: menu proprio)

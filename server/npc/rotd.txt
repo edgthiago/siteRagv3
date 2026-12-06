@@ -1,0 +1,227 @@
+//===== RagnaVerse: ROTD - Raça do Dia (leilão) =====
+// A cada hora cheia a raça do dia muda. Os jogadores dão lances (zeny) na raça que querem para a
+// PRÓXIMA hora; vence a raça com mais zeny acumulado (sem lances = sorteio). O zeny dos lances é gasto (não volta).
+// Matar monstros da raça do dia: +EXP (porcentagem de .exp_bonus sobre a EXP já multiplicada pelo rate do servidor)
+// e chance de 0.5% de 1 Poring Coin.
+// Variáveis globais: $today_rotd (raça atual), $rotd$[] (nomes), $rotd_bid[] (zeny acumulado por raça).
+
+prontera,164,204,4	script	ROTD	732,{
+OnTalkRotd:
+	set .@gmlevel,getgmlevel();
+	while ( 1 ) {
+		mes "[ ^FF0000ROTD^000000 - Raça do Dia ]";
+		mes "Raça atual: ^0000FF"+$rotd$[$today_rotd]+"^000000 (+"+.exp_bonus+"% de EXP)";
+		mes "Muda em ^FF0000"+( 60 - gettime(DT_MINUTE) )+" minuto(s)^000000.";
+		set .@m,select( "Como funciona","Dar um lance na próxima raça","Ver lances atuais",
+			( .@gmlevel < .gm_level )?"":"^FF0000[GM]^000000 Definir raça agora","Fechar" );
+		switch ( .@m ) {
+		case 1:
+			next;
+			mes "[ ^FF0000ROTD^000000 ]";
+			mes "^FF0000ROTD^000000 significa ^0000FFRaça do dia^000000.";
+			mes "A cada hora a raça muda. Matar monstros da raça atual dá ^FF0000"+.exp_bonus+"% de EXP extra^000000 e 0.5% de chance de 1 ^0000FF"+getitemname(.reward_id)+"^000000.";
+			mes " ";
+			mes "A raça da próxima hora é decidida em ^0000FFleilão^000000: cada lance custa ^FF0000"+callfunc("F_InsertComma",.bid_cost)+" zeny^000000 e soma na raça escolhida. Vence a raça com mais zeny acumulado. Sem lances, a raça é sorteada.";
+			mes "O zeny dos lances não é devolvido.";
+			next;
+			break;
+		case 2:
+			next;
+			if ( Zeny < .bid_cost ) {
+				mes "[ ^FF0000ROTD^000000 ]";
+				mes "Você precisa de ^FF0000"+callfunc("F_InsertComma",.bid_cost)+" zeny^000000 para dar um lance.";
+				close;
+			}
+			mes "[ ^FF0000ROTD^000000 ]";
+			mes "Cada lance custa ^FF0000"+callfunc("F_InsertComma",.bid_cost)+" zeny^000000 e vale para a próxima raça (daqui a "+( 60 - gettime(DT_MINUTE) )+" min). Escolha a raça:";
+			set .@menu$,"";
+			for ( set .@i,0; .@i < .rotd_size; set .@i,.@i + 1 )
+				set .@menu$,.@menu$ + $rotd$[.@i] + " (" + callfunc("F_InsertComma",$rotd_bid[.@i]) + "z):";
+			set .@menu$,.@menu$ + "Cancelar";
+			set .@r,select( .@menu$ ) - 1;
+			if ( .@r >= .rotd_size ) break;
+			if ( Zeny < .bid_cost ) close;
+			set Zeny,Zeny - .bid_cost;
+			set $rotd_bid[.@r],$rotd_bid[.@r] + .bid_cost;
+			next;
+			mes "[ ^FF0000ROTD^000000 ]";
+			mes "Lance feito em ^0000FF"+$rotd$[.@r]+"^000000! Total acumulado nessa raça: ^FF0000"+callfunc("F_InsertComma",$rotd_bid[.@r])+" zeny^000000.";
+			next;
+			break;
+		case 3:
+			next;
+			mes "[ ^FF0000ROTD^000000 - Lances ]";
+			set .@tot,0;
+			for ( set .@i,0; .@i < .rotd_size; set .@i,.@i + 1 ) {
+				if ( $rotd_bid[.@i] > 0 ) {
+					mes "^0000FF"+$rotd$[.@i]+"^000000: "+callfunc("F_InsertComma",$rotd_bid[.@i])+" zeny";
+					set .@tot,.@tot + 1;
+				}
+			}
+			if ( !.@tot ) mes "Ainda não há lances. Se ninguém der lance, a próxima raça será sorteada.";
+			next;
+			break;
+		case 4:
+			if ( .@gmlevel < .gm_level ) close;
+			next;
+			mes "Escolha a nova raça (vale agora; os lances continuam valendo para a próxima hora).";
+			set .@r,select( .rotd_menu$ ) - 1;
+			if ( .@r >= .rotd_size ) set .@r,rand( .rotd_size );
+			set $today_rotd,.@r;
+			donpcevent "ROTD::OnRefresh";
+			announce "[ROTD] A raça de monstros mudou para: "+$rotd$[$today_rotd]+"! Mate-os para ganhar "+.exp_bonus+"% de EXP extra!",bc_all;
+			close;
+		default:
+			mes "Volte quando quiser!";
+			close;
+		}
+	}
+	end;
+
+OnInit:
+	set .gm_level,80;
+	set .bid_cost,200000;
+	set .exp_bonus,100;
+	set .reward_id,7539;	// Poring Coin
+	set .party_level_range,15;
+	setarray $rotd$[0],"Amorfo","Morto-vivo","Bruto","Planta","Inseto","Peixe","Demônio","Humanoide","Anjo","Dragão";
+	set .rotd_size,getarraysize( $rotd$ );
+	set .rotd_menu$,"";
+	for ( set .@i,0; .@i < .rotd_size; set .@i,.@i + 1 )
+		set .rotd_menu$,.rotd_menu$ + $rotd$[.@i] + ":";
+	set .rotd_menu$,.rotd_menu$ + "^0055FFRaça aleatória^000000";
+	if ( $today_rotd >= .rotd_size ) set $today_rotd,0;
+	delwaitingroom;
+	waitingroom "[ROTD]:"+$rotd$[$today_rotd]+" ",0;
+	end;
+
+OnRefresh:
+	delwaitingroom;
+	waitingroom "[ROTD]:"+$rotd$[$today_rotd]+" ",0;
+	end;
+
+// toda hora cheia: o leilão decide a raça
+OnMinute00:
+	set .@max,0;
+	for ( set .@i,0; .@i < .rotd_size; set .@i,.@i + 1 )
+		if ( $rotd_bid[.@i] > .@max ) set .@max,$rotd_bid[.@i];
+	if ( .@max > 0 ) {
+		set .@n,0;
+		for ( set .@i,0; .@i < .rotd_size; set .@i,.@i + 1 )
+			if ( $rotd_bid[.@i] == .@max ) { set .@win[.@n],.@i; set .@n,.@n + 1; }
+		set $today_rotd,.@win[rand( .@n )];
+		announce "[ROTD] A raça da hora é: "+$rotd$[$today_rotd]+", vencedora do leilão com "+callfunc("F_InsertComma",.@max)+" zeny! Mate-os para ganhar "+.exp_bonus+"% de EXP extra!",bc_all;
+	} else {
+		set .@old,$today_rotd;
+		do { set $today_rotd,rand( .rotd_size ); } while ( $today_rotd == .@old );
+		announce "[ROTD] Sem lances: a raça da hora foi sorteada: "+$rotd$[$today_rotd]+"! Mate-os para ganhar "+.exp_bonus+"% de EXP extra!",bc_all;
+	}
+	for ( set .@i,0; .@i < .rotd_size; set .@i,.@i + 1 )
+		set $rotd_bid[.@i],0;
+	donpcevent "ROTD::OnRefresh";
+	end;
+
+// meio da hora: lembrete
+OnMinute30:
+	announce "[ROTD] Raça atual: "+$rotd$[$today_rotd]+" (+"+.exp_bonus+"% de EXP). Dê seu lance na próxima raça com o NPC ROTD em Prontera!",bc_all;
+	end;
+
+OnNPCKillEvent:
+	if ( getmonsterinfo( killedrid,MOB_RACE ) != $today_rotd ) end;
+	if ( checkhomcall() == 0 ) end;
+	if ( rand(200) == 1 ) getitem .reward_id,1;
+	// bônus = % da EXP que o monstro já daria com o rate do servidor; getexp não aplica rate de novo
+	set .@mob_base_exp,( getmonsterinfo( killedrid,MOB_BASEEXP ) * getbattleflag("base_exp_rate") / 100 * .exp_bonus / 100 );
+	set .@mob_job_exp,( getmonsterinfo( killedrid,MOB_JOBEXP ) * getbattleflag("job_exp_rate") / 100 * .exp_bonus / 100 );
+	set .@partyid,getcharid(1);
+	if ( .@partyid ) {
+		set .@aid,getcharid(3);
+		set .@baselevel,BaseLevel;
+		set .@map$,strcharinfo(3);
+		getpartymember .@partyid,1;
+		getpartymember .@partyid,2;
+		set .@count,$@partymembercount;
+		for ( set .@i,0; .@i < .@count; set .@i,.@i + 1 ) {
+			if ( isloggedin( $@partymemberaid[.@i],$@partymembercid[.@i] ) )
+				if ( attachrid( $@partymemberaid[.@i] ) )
+					if ( strcharinfo(3) == .@map$ && ( BaseLevel - .@baselevel ) <= .party_level_range && ( BaseLevel - .@baselevel ) >= -.party_level_range && Hp >= 1 ) {
+						getexp .@mob_base_exp / .@count,.@mob_job_exp / .@count;
+						dispbottom "[ROTD Party] : "+( .@mob_base_exp / .@count )+" EXP";
+					}
+		}
+		attachrid( .@aid );
+	}
+	else {
+		getexp .@mob_base_exp,.@mob_job_exp;
+		dispbottom "[ROTD SOLO] : "+.@mob_base_exp+" EXP";
+	}
+	end;
+}
+
+// pontos extras para conversar com o ROTD (outras cidades)
+
+jawaii,203,296,5	script	ROTD [TIP]	732,{
+	doevent "ROTD::OnTalkRotd";
+	end;
+OnInit:
+OnTimer3000:
+	delwaitingroom;
+	waitingroom "[ROTD]:"+$rotd$[$today_rotd]+" ",0;
+	initnpctimer;
+	end;
+}
+
+ayothaya,68,151,5	script	ROTD [RT]	732,{
+	doevent "ROTD::OnTalkRotd";
+	end;
+OnInit:
+OnTimer3000:
+	delwaitingroom;
+	waitingroom "[ROTD]:"+$rotd$[$today_rotd]+" ",0;
+	initnpctimer;
+	end;
+}
+
+malangdo,135,270,4	script	ROTD [REV]	732,{
+	doevent "ROTD::OnTalkRotd";
+	end;
+OnInit:
+OnTimer3000:
+	delwaitingroom;
+	waitingroom "[ROTD]:"+$rotd$[$today_rotd]+" ",0;
+	initnpctimer;
+	end;
+}
+
+lighthalzen,147,258,4	script	ROTD [OUT]	732,{
+	doevent "ROTD::OnTalkRotd";
+	end;
+OnInit:
+OnTimer3000:
+	delwaitingroom;
+	waitingroom "[ROTD]:"+$rotd$[$today_rotd]+" ",0;
+	initnpctimer;
+	end;
+}
+
+hugel,141,150,5	script	ROTD [WA]	732,{
+	doevent "ROTD::OnTalkRotd";
+	end;
+OnInit:
+OnTimer3000:
+	delwaitingroom;
+	waitingroom "[ROTD]:"+$rotd$[$today_rotd]+" ",0;
+	initnpctimer;
+	end;
+}
+
+lighthalzen,309,317,4	script	ROTD [AF]	732,{
+	doevent "ROTD::OnTalkRotd";
+	end;
+OnInit:
+OnTimer3000:
+	delwaitingroom;
+	waitingroom "[ROTD]:"+$rotd$[$today_rotd]+" ",0;
+	initnpctimer;
+	end;
+}
