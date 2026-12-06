@@ -51,6 +51,7 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 4. Restringir o RDP (3389) por IP no Firewall HeavyHost; trocar a senha do Administrator do Windows (ainda é a do painel).
 5. Domínio: `achadosdoethan.com.br` (Cloudflare; registros A de `@` e `www` para 177.155.199.116, **nuvem cinza**, senão o jogo não passa). **HTTPS no ar desde 06/12/2026**: `Caddyfile` atende o domínio, o `www` e `http://177.155.199.116`; FluxCP com `ServerAddress` = domínio e `ForceHTTPS` = true (backups: `*.bak-dominio` ao lado de cada arquivo). O cliente do jogo continua apontando para o IP.
    Menu agrupado, `servidor.html` e URLs do domínio foram juntados à `mvp-timer` (a branch da pasta no ar) em 06/12/2026. O menu é repetido em cada `.html`: página nova precisa entrar em **todos**. **Não fazer `git checkout` de outra branch em `C:\Users\Administrator\siteRagv3` sem conferir**: a pasta é a raiz do site e `server\npc` é a pasta de NPCs do rAthena (junction `C:\rathena\npc\ragnaverse`). E-mail `suporte@ragnaverse.com` ainda é de domínio inexistente.
+8. **Decisões do dono adiadas (site):** (a) regras do servidor: rascunho em `docs/regras-rascunho.md`, faltam decidir multi-conta (4), devolução em golpes (6) e recurso de punição (9), e confirmar a regra do `@afk` (3); (b) **canal de suporte**: nenhum publicado de propósito; quando houver domínio definitivo (e-mails), Discord e WhatsApp, atualizar `servidor.html` ("Problemas comuns"), o rodapé e `js/site-config.js` (`contactEmail`); (c) trocar de domínio quando o definitivo existir (o provisório é `achadosdoethan.com.br`); (d) link do cliente em `js/v2.js` (`CLIENT_URL`/`CLIENT_HASH`); (e) incluir em "O que mudou" (`noticias.html`) os NPCs novos (Healer, Ranking de MVP, ROTD, Cronômetro de MVP, Caixas Premium) depois de confirmar que o map-server os carregou. Relatório de referência do RagnaUp: seção "Ideias" do Lote 2/3 (selos de status, FAQ por sintoma, regras, menu com descrição).
 6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
 7. **BG do servidor antigo (Extended Battleground, 03/12/2026): instalada.** Os 8 modos estão no jogo e no site
    (wiki e ranking), todos testados em dupla. O pacote é de
@@ -66,6 +67,10 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 ## Atalhos do dono na VPS (Área de Trabalho)
 Dois atalhos `.bat` abrem o Claude Code na pasta do repo: um com `claude --continue` (continuar a conversa) e outro com `claude` (nova conversa).
 Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "leia o arquivo X e execute".
+
+## Deploy automatico do site (fluxo normal, sem Claude na VPS)
+`ragnarok-vps/auto-deploy.ps1` (tarefa agendada `RagnaVerse-AutoDeploy`, a cada 5 min, instalada com `-Instalar`): atualiza a pasta do site a partir da `main` do GitHub, **so** com fast-forward, so se a pasta estiver na `main` e limpa, e **nunca reinicia servico**. Log em `C:\ragnaverse\auto-deploy.log`. Se `server\npc` mudar, cria `C:\ragnaverse\npcs-mudaram.txt` (precisa de `@reloadscript` ou restart do map-server, decisao do dono).
+Fluxo: pedir aqui -> o Claude do GitHub faz a branch e abre PR -> o dono faz o merge -> a VPS atualiza sozinha. O Claude da VPS fica para infraestrutura (servicos, rAthena, FluxCP, firewall), nao para publicar o site. Mudancas feitas direto na VPS (sem Git) travam o auto-deploy (pasta suja): commitar antes.
 
 ## Mudanças feitas pelo sócio (sem Git)
 O sócio mexe direto na VPS. Fluxo e regras em `ragnarok-vps/GUIA-MUDANCAS.md`: atalhos em `ragnarok-vps/atalhos/`
