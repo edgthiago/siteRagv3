@@ -4,6 +4,12 @@ Resumo do que foi mexido no rAthena (NPCs, eventos, sistemas, rates). Uma entrad
 Como registrar: `ragnarok-vps/GUIA-MUDANCAS.md`. Detalhes completos (arquivos antes/depois) ficam na VPS em `C:\backups\mudancas\<data_hora>\`.
 Nunca coloque senhas aqui: o repositório é público.
 
+## 2026-12-06 — MVP morto continua morto depois de reiniciar o servidor
+- Antes, todo restart do map-server fazia todos os MVPs nascerem na hora. Agora o servidor grava a morte de cada MVP (mapa, posição, hora e quem matou) e, ao subir, só deixa nascer quem já cumpriu o tempo de respawn; os outros esperam o tempo que faltava e a lápide é refeita no mesmo lugar.
+- Lápide do MVP aparece em 1 segundo (antes, 9): `mvp_tomb_delay: 1000` em `conf\import\battle_conf.txt` (fora do Git).
+- Mudança no código C++ do map-server (patch de terceiros adaptado; fica fora do repositório, no branch local `ebg` da VPS). Executável antigo guardado em `C:\backups\mvpspawn-antes`.
+- Para valer: map-server reiniciado em 06/12 (testado em jogo). O efeito aparece a partir do restart seguinte a uma morte de MVP.
+
 ## 2026-12-05 — Evento MVP vs MVP corrigido e ligado
 - Dois MVPs sorteados entre todos os do servidor (49) lutam em quiz_01; jogadores entram com @mvpjoin e apostam com @mvpbet (300.000z; acerto paga 1.500.000z; empate devolve). Automatico 16h e 20h, nunca durante WoE ou Dice. GM: @mvpstart (e @mvpstart forcar ignora a WoE).
 - Arquivos: server/npc/mvpvsmvp.txt, server/npc/ativos.txt. Para valer: @reloadscript.
