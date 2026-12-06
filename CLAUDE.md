@@ -72,6 +72,13 @@ Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "l
 `ragnarok-vps/auto-deploy.ps1` (tarefa agendada `RagnaVerse-AutoDeploy`, a cada 5 min, instalada com `-Instalar`): atualiza a pasta do site a partir da `main` do GitHub, **so** com fast-forward, so se a pasta estiver na `main` e limpa, e **nunca reinicia servico**. Log em `C:\ragnaverse\auto-deploy.log`. Se `server\npc` mudar, cria `C:\ragnaverse\npcs-mudaram.txt` (precisa de `@reloadscript` ou restart do map-server, decisao do dono).
 Fluxo: pedir aqui -> o Claude do GitHub faz a branch e abre PR -> o dono faz o merge -> a VPS atualiza sozinha. O Claude da VPS fica para infraestrutura (servicos, rAthena, FluxCP, firewall), nao para publicar o site. Mudancas feitas direto na VPS (sem Git) travam o auto-deploy (pasta suja): commitar antes.
 
+## Fluxo de trabalho seguro (regras)
+1. **Cada coisa viaja em um so sentido.** Site: GitHub -> VPS (so pelo auto-deploy, ninguem edita o site na VPS). Jogo/NPCs: feitos na VPS (Claude da VPS/socio, com `registrar-mudancas.ps1`) e, se forem para o Git, vao para uma branch `vps/AAAA-MM-DD`, **nunca commit na `main` local da VPS** (a historia divergiria e o auto-deploy para).
+2. **Nada entra na `main` sem PR e sem a checagem verde** (`tools/verificar-site.py`, rodada pelo GitHub Actions em cada PR: links, ancoras, menu igual em todas as paginas, JS, arquivos sensiveis). Rodar antes de abrir PR: `python3 tools/verificar-site.py`.
+3. **Todo deploy tem rede de seguranca:** o auto-deploy testa o site depois de atualizar e volta sozinho para o commit anterior se falhar (`git reset --keep`).
+4. **O jogo nunca e reiniciado automaticamente.** NPCs novos: `@reloadscript` ou restart do map-server, decisao do dono (aviso em `C:\ragnaverse\npcs-mudaram.txt`).
+5. **Dono liga no GitHub** (Settings > Branches): exigir PR e a checagem "verificar" na `main`.
+
 ## Mudanças feitas pelo sócio (sem Git)
 O sócio mexe direto na VPS. Fluxo e regras em `ragnarok-vps/GUIA-MUDANCAS.md`: atalhos em `ragnarok-vps/atalhos/`
 (`registrar-mudancas.ps1 -Antes/-Depois/-Restaurar` e `install-npcs.ps1`). Fotos e relatórios em `C:\backups\mudancas\<data_hora>\`,
