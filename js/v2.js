@@ -168,6 +168,41 @@
   if (document.getElementById('home-roadmap')) getJSON('/data/roadmap.json').then(setRoadmapHome);
   if (document.getElementById('roadmap-list')) getJSON('/data/roadmap.json').then(setRoadmapPage);
 
+  // ---------- Guerra de MVPs (pagina guerra-mvp.html) ----------
+  var RODADA_NOME = { 1: 'Quartas de final', 2: 'Semifinal', 3: 'Final' };
+  function gmTable(heads, rows) {
+    var w = document.createElement('div'); w.className = 'table-wrap';
+    var t = document.createElement('table'); t.className = 'cmd-table'; t.style.minWidth = '0';
+    var tr = document.createElement('tr'); heads.forEach(function (h) { var th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
+    var thead = document.createElement('thead'); thead.appendChild(tr); t.appendChild(thead);
+    var tb = document.createElement('tbody');
+    rows.forEach(function (r) { var row = document.createElement('tr'); r.forEach(function (c) { var td = document.createElement('td'); td.textContent = c; row.appendChild(td); }); tb.appendChild(row); });
+    t.appendChild(tb); w.appendChild(t); return w;
+  }
+  function setGuerra(d) {
+    var ed = document.getElementById('guerra-edicao'), rk = document.getElementById('guerra-ranking');
+    if (!ed || !rk) return;
+    ed.textContent = ''; rk.textContent = '';
+    function note(box, txt) { var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
+    if (!d || !d.available) { note(ed, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, 'Dados indisponíveis no momento.'); return; }
+    if (!d.edicao) { note(ed, 'Ainda não aconteceu nenhuma edição da Guerra de MVPs.'); }
+    else {
+      var e = d.edicao, quando = new Date(e.inicio).toLocaleString('pt-BR', { timeZone: C.timezone || 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      var st = e.status === 'concluida' ? 'concluída' : (e.status === 'cancelada' ? 'cancelada' : 'em andamento');
+      note(ed, 'Edição de ' + quando + ' (' + st + ')' + (e.campeao ? '. Campeão: ' + e.campeao + '.' : '.'));
+      if (d.lutas.length) {
+        var rows = d.lutas.map(function (l) {
+          var v = l.vencedor === 1 ? l.a : (l.vencedor === 2 ? l.b : (l.vencedor === 3 ? 'Empate (apostas devolvidas)' : 'Em disputa'));
+          return [RODADA_NOME[l.rodada] || ('Rodada ' + l.rodada), l.a + ' x ' + l.b, l.apostas_a + ' x ' + l.apostas_b, v];
+        });
+        ed.appendChild(gmTable(['Rodada', 'Luta', 'Apostas', 'Vencedor'], rows));
+      }
+    }
+    if (!d.ranking.length) note(rk, 'Ainda não há apostadores no ranking.');
+    else rk.appendChild(gmTable(['#', 'Jogador', 'Pontos', 'Acertos / apostas'], d.ranking.map(function (r, i) { return [String(i + 1), r.nome, String(r.pontos), r.acertos + ' / ' + r.apostas]; })));
+  }
+  if (document.getElementById('guerra-edicao')) { var gmLoad = function () { getJSON('/api/?endpoint=guerra').then(setGuerra); }; gmLoad(); setInterval(gmLoad, 30000); }
+
   // ---------- Hora do servidor (rodape) ----------
   var copy = document.querySelector('.footer .copy');
   if (copy) {

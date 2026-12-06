@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-br" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Guerra de MVPs | RagnaVerse</title>
+    <meta name="description" content="Torneio semanal de 8 MVPs: chaveamento, apostas por luta e ranking de apostadores.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="http://177.155.199.116/guerra-mvp.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Guerra de MVPs | RagnaVerse">
+    <meta property="og:description" content="Torneio semanal de 8 MVPs: chaveamento, apostas por luta e ranking de apostadores.">
+    <meta property="og:image" content="http://177.155.199.116/assets/og-banner.jpg">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
+</head>
+<body>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="index.html#ficha">Ficha do servidor</a>
+                <a href="index.html#classes">Classes</a>
+                <a href="wiki.html">Wiki</a>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
+                <a href="download.html">Download</a>
+                <a href="noticias.html">Notícias</a>
+                <a href="/roadmap.html">Roadmap</a>
+                <a href="/guerra-mvp.html" aria-current="page">Guerra de MVPs</a>
+                <!-- DOACOES: link do menu oculto enquanto as doacoes nao estiverem abertas. Para reativar, remova o comentario: <a href="doacoes.html">Doações</a> -->
+            </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="conteudo">
+        <section class="page-head"><div class="wrap">
+            <h1>Guerra de MVPs</h1>
+            <p>Torneio semanal de 8 MVPs em mata-mata. Você aposta em cada luta, dentro do jogo.</p>
+        </div></section>
+
+        <div class="wrap page-body">
+            <p class="note" style="border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--panel)"><b>Em breve:</b> a primeira edição ainda não aconteceu. A data será avisada no jogo e nas notícias. O ranking abaixo começa vazio.</p>
+            <section aria-labelledby="gm-reg">
+                <h2 id="gm-reg">Como funciona</h2>
+                <ul class="note" style="line-height:1.7">
+                    <li>Planejado para todo sábado às 21:00 (horário de Brasília). A entrada fica aberta por 2 minutos com <code>@guerrajoin</code>.</li>
+                    <li>8 MVPs sorteados lutam em quartas de final, semifinais e final: 7 lutas, cerca de 30 minutos.</li>
+                    <li>Em cada luta, as apostas ficam abertas por 40 segundos com <code>@guerrabet</code>. A aposta custa 300.000z; quem acerta recebe 1.500.000z.</li>
+                    <li>Cada acerto vale pontos no ranking: 1 nas quartas, 2 na semifinal e 3 na final. Veja o seu top 5 no jogo com <code>@guerrarank</code>.</li>
+                    <li>Não acontece durante a WoE.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="gm-ed">
+                <h2 id="gm-ed">Última edição</h2>
+                <div id="guerra-edicao"><p class="note">Carregando...</p></div>
+            </section>
+
+            <section aria-labelledby="gm-rk">
+                <h2 id="gm-rk">Ranking de apostadores</h2>
+                <div id="guerra-ranking"><p class="note">Carregando...</p></div>
+                <p class="note">Contas da equipe não aparecem. A página atualiza sozinha a cada 30 segundos.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-row">
+                <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="wiki.html">Wiki</a>
+                    <a href="download.html">Download</a>
+                    <a href="noticias.html">Notícias</a>
+                    <a href="/roadmap.html">Roadmap</a>
+                    <a href="/guerra-mvp.html" aria-current="page">Guerra de MVPs</a>
+                <a href="doacoes.html">Doações</a>
+                    <a href="#" class="js-discord" hidden>Discord</a>
+                    <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
+                </nav>
+            </div>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
+        </div>
+    </footer>
+
+    <script src="js/site-config.js"></script>
+    <script src="js/v2.js" defer></script>
+</body>
+</html>
