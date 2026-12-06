@@ -68,6 +68,10 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 Dois atalhos `.bat` abrem o Claude Code na pasta do repo: um com `claude --continue` (continuar a conversa) e outro com `claude` (nova conversa).
 Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "leia o arquivo X e execute".
 
+## Deploy automatico do site (fluxo normal, sem Claude na VPS)
+`ragnarok-vps/auto-deploy.ps1` (tarefa agendada `RagnaVerse-AutoDeploy`, a cada 5 min, instalada com `-Instalar`): atualiza a pasta do site a partir da `main` do GitHub, **so** com fast-forward, so se a pasta estiver na `main` e limpa, e **nunca reinicia servico**. Log em `C:\ragnaverse\auto-deploy.log`. Se `server\npc` mudar, cria `C:\ragnaverse\npcs-mudaram.txt` (precisa de `@reloadscript` ou restart do map-server, decisao do dono).
+Fluxo: pedir aqui -> o Claude do GitHub faz a branch e abre PR -> o dono faz o merge -> a VPS atualiza sozinha. O Claude da VPS fica para infraestrutura (servicos, rAthena, FluxCP, firewall), nao para publicar o site. Mudancas feitas direto na VPS (sem Git) travam o auto-deploy (pasta suja): commitar antes.
+
 ## Mudanças feitas pelo sócio (sem Git)
 O sócio mexe direto na VPS. Fluxo e regras em `ragnarok-vps/GUIA-MUDANCAS.md`: atalhos em `ragnarok-vps/atalhos/`
 (`registrar-mudancas.ps1 -Antes/-Depois/-Restaurar` e `install-npcs.ps1`). Fotos e relatórios em `C:\backups\mudancas\<data_hora>\`,
