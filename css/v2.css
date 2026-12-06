@@ -418,3 +418,18 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
   .nav { gap: 0; margin-left: 0; }
   .nav a, .nav-dd-t { padding: 8px 8px; font-size: .92rem; }
 }
+
+/* Ranking de MVP: podio com os 3 primeiros */
+.mvp-podio { display: flex; flex-direction: row; justify-content: center; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin: 10px 0 22px; }
+.mvp-col { display: flex; flex-direction: column; align-items: center; width: 210px; }
+.mvp-fig { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px 14px; }
+.mvp-fig b { font-family: var(--font-display); font-size: 1.15rem; }
+.mvp-cls, .mvp-pr { color: var(--muted); font-size: .85rem; }
+.mvp-k { color: #ffb224; font-weight: 700; }
+.mvp-av svg { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+.mvp-ped { width: 100%; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; color: #0a0f24; border-radius: 10px 10px 0 0; padding-top: 8px; }
+.mvp-col-1 .mvp-ped { height: 90px; background: linear-gradient(#ffd45c, #c9961a); }
+.mvp-col-2 .mvp-ped { height: 62px; background: linear-gradient(#e3e8f2, #98a2b8); }
+.mvp-col-3 .mvp-ped { height: 44px; background: linear-gradient(#e0a070, #a8662f); }
+.mvp-col-1 .mvp-av svg { width: 150px; height: 195px; }
+@media (max-width: 720px) { .mvp-podio { gap: 8px; } .mvp-col { width: 31%; min-width: 100px; } .mvp-col-1 .mvp-av svg { width: 110px; height: 143px; } .mvp-av svg { width: 90px; height: 117px; } }

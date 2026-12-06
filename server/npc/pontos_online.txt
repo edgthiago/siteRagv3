@@ -37,7 +37,7 @@ OnTimer60000:
 			#RV_PONTOS += 1;
 			// Quem esta em @afk nao tem conexao: nao mandar mensagem para ele.
 			if (!RV_AFK && !.@auto[.@i])
-				dispbottom "[Pontos Online] Voce ganhou 1 ponto por 1 hora online! Total: " + #RV_PONTOS;
+				dispbottom "[Pontos Online] Você ganhou 1 ponto por 1 hora online! Total: " + #RV_PONTOS;
 		}
 	}
 	detachrid;
@@ -51,6 +51,6 @@ OnInit:
 	end;
 
 OnPontos:
-	dispbottom "[Pontos Online] Saldo: " + #RV_PONTOS + " ponto(s). Tempo acumulado para o proximo: " + #RV_MIN + "/60 min.";
+	dispbottom "[Pontos Online] Saldo: " + #RV_PONTOS + " ponto(s). Tempo acumulado para o próximo: " + #RV_MIN + "/60 min.";
 	end;
 }

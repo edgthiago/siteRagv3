@@ -389,6 +389,62 @@ class RagnaLive {
         });
     }
 
+    /**
+     * Ranking de MVP: periodo (mes), top 10 do mes com o visual do personagem, Hall da Fama
+     * (top 3 do periodo anterior) e premios. Tabelas mvpladder / mvp_ranking_* (install-mvp-ranking.ps1).
+     */
+    public function mvp() {
+        return $this->cached('mvp', function () {
+            $out = ['available' => false, 'periodo' => null, 'ranking' => [], 'hall' => ['periodo' => null, 'top' => []]];
+            try {
+                $pdo = $this->pdo();
+                $r = $pdo->query("SELECT `valor` FROM `mvp_ranking_meta` WHERE `chave` = 'periodo'")->fetch();
+                $out['periodo'] = $r ? $r['valor'] : date('Y-m');
+                // GM nao pontua no jogo, mas filtra pelo grupo tambem (mesma regra do top da home)
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $rows = $pdo->query(
+                    "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, g.`name` AS guild, SUM(m.`kills`) AS k
+                       FROM `mvpladder` m
+                       JOIN `char` c ON c.`char_id` = m.`char_id`
+                       JOIN `login` l ON l.`account_id` = c.`account_id`
+                  LEFT JOIN `guild` g ON g.`guild_id` = c.`guild_id`
+                      WHERE l.`group_id` NOT IN ($hidden)
+                      GROUP BY c.`char_id`
+                      ORDER BY k DESC, MAX(m.`ultima`) ASC
+                      LIMIT 10"
+                )->fetchAll();
+                foreach ($rows as $i => $x) {
+                    $out['ranking'][] = [
+                        'pos' => $i + 1, 'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
+                        'level' => (int) $x['base_level'], 'guild' => $x['guild'], 'kills' => (int) $x['k'],
+                        'look' => ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
+                            'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe']],
+                    ];
+                }
+                $p = $pdo->query("SELECT `periodo` FROM `mvp_ranking_historico` ORDER BY `data` DESC LIMIT 1")->fetch();
+                if ($p) {
+                    $out['hall']['periodo'] = $p['periodo'];
+                    $st = $pdo->prepare("SELECT `posicao`, `nome`, `classe`, `sexo`, `cabelo`, `cor_cabelo`, `cor_roupa`, `topo`, `meio`, `baixo`, `robe`, `kills`, `premio`
+                                           FROM `mvp_ranking_historico` WHERE `periodo` = ? ORDER BY `posicao`");
+                    $st->execute([$p['periodo']]);
+                    foreach ($st->fetchAll() as $x) {
+                        $out['hall']['top'][] = [
+                            'pos' => (int) $x['posicao'], 'name' => $x['nome'], 'class' => rv_job_name($x['classe']), 'family' => rv_job_family($x['classe']),
+                            'kills' => (int) $x['kills'], 'premio' => $x['premio'],
+                            'look' => ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
+                                'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe']],
+                        ];
+                    }
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::mvp: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
     public function drops($limit = 5) {
         $limit = max(1, min(20, (int) $limit));
         return $this->cached('drops' . $limit, function () use ($limit) {
