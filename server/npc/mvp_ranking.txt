@@ -1,5 +1,5 @@
 //===== RagnaVerse: Ranking de MVP ====================================================
-//= 3 estatuas em Prontera com o VISUAL dos 3 primeiros do ranking, o NPC "Cacador MVP"
+//= 3 estatuas em Prontera com o VISUAL dos 3 primeiros do ranking, o NPC "Caçador MVP"
 //= (ranking, desempenho, premios, Hall da Fama) e PREMIACAO AUTOMATICA todo mes.
 //= Base: "MvP Ladder" (pasta NPC da Area de Trabalho). Tabelas: ragnarok-vps\install-mvp-ranking.ps1
 //=
@@ -59,7 +59,7 @@ OnFechar:
 	if (getgmlevel() < 99) end;
 	mes "[Ranking MVP]";
 	mes "Fechar o ranking AGORA?";
-	mes "O Top 3 recebe o premio, entra no Hall da Fama e o ranking e zerado.";
+	mes "O Top 3 recebe o prêmio, entra no Hall da Fama e o ranking é zerado.";
 	next;
 	if (select("Cancelar:Fechar e premiar") != 2) close;
 	close2;
@@ -70,7 +70,7 @@ OnFechar:
 OnReset:
 	if (getgmlevel() < 99) end;
 	query_sql("TRUNCATE mvpladder");
-	dispbottom "Ranking MVP zerado SEM premiacao.";
+	dispbottom "Ranking MVP zerado SEM premiação.";
 	callsub L_Estatuas;
 	end;
 
@@ -134,7 +134,7 @@ L_Premiar:
 		+ "FROM mvpladder m INNER JOIN `char` c ON c.char_id = m.char_id GROUP BY c.char_id ORDER BY k DESC, MAX(m.ultima) ASC LIMIT 3",
 		.@cid, .@aid, .@name$, .@class, .@sex$, .@hair, .@hair_color, .@clothes_color, .@body, .@head_top, .@head_mid, .@head_bottom, .@robe, .@kills);
 	if (!.@n) return;
-	.@anuncio$ = "[ Ranking MVP ] Fim do periodo " + .@per$ + "! ";
+	.@anuncio$ = "[ Ranking MVP ] Fim do período " + .@per$ + "! ";
 	for (.@i = 0; .@i < .@n; ++.@i) {
 		.@txt$ = callsub(L_TxtPremio, .@i);
 		query_sql("REPLACE INTO mvp_ranking_historico (periodo, posicao, char_id, nome, classe, sexo, cabelo, cor_cabelo, cor_roupa, corpo, topo, meio, baixo, robe, kills, premio, data) VALUES ('"
@@ -146,13 +146,13 @@ L_Premiar:
 		deletearray .@am;
 		if (.prem_ticket[.@i] > 0) { .@it[.@qt] = .prem_ticket[.@i]; .@am[.@qt] = 1; ++.@qt; }
 		if (.prem_coin[.@i] > 0) { .@it[.@qt] = Poring_Coin; .@am[.@qt] = .prem_coin[.@i]; ++.@qt; }
-		.@corpo$ = "Parabens! Voce ficou em " + (.@i + 1) + "º lugar no Ranking MVP (" + .@per$ + ") com " + .@kills[.@i] + " MVPs. Premio: " + .@txt$ + ".";
-		if (.@qt > 0) mail .@cid[.@i], "Ranking MVP", "Premio Top " + (.@i + 1) + " MVP", .@corpo$, 0, .@it, .@am;
+		.@corpo$ = "Parabéns! Você ficou em " + (.@i + 1) + "º lugar no Ranking MVP (" + .@per$ + ") com " + .@kills[.@i] + " MVPs. Prêmio: " + .@txt$ + ".";
+		if (.@qt > 0) mail .@cid[.@i], "Ranking MVP", "Prêmio Top " + (.@i + 1) + " MVP", .@corpo$, 0, .@it, .@am;
 		else mail .@cid[.@i], "Ranking MVP", "Top " + (.@i + 1) + " MVP", .@corpo$;
 		.@anuncio$ += (.@i + 1) + "º " + .@name$[.@i] + " (" + .@kills[.@i] + ") ";
 	}
 	query_sql("TRUNCATE mvpladder");
-	announce .@anuncio$ + "- premios enviados por RODEX! Novo ranking comecou.", bc_all;
+	announce .@anuncio$ + "- prêmios enviados por RODEX! Novo ranking começou.", bc_all;
 	callsub L_Estatuas;
 	return;
 
@@ -167,18 +167,18 @@ L_TxtPremio:
 
 //---- NPC do ranking ----------------------------------------------------------------
 prontera,134,166,5	script	Cacador MVP	733,{
-	.@npc$ = "[Cacador MVP]";
+	.@npc$ = "[Caçador MVP]";
 	.@max = getvariableofnpc(.showtotal, "mvpladder");
 	while (1) {
 		mes .@npc$;
-		mes "Ola, ^A020F0" + strcharinfo(0) + "^000000!";
-		mes "O ranking vale pelo mes e os 3 primeiros ganham premio automatico na virada.";
+		mes "Olá, ^A020F0" + strcharinfo(0) + "^000000!";
+		mes "O ranking vale pelo mês e os 3 primeiros ganham prêmio automático na virada.";
 		next;
-		switch (select("^339966[+]^000000 Ranking do mes", "^008aff[+]^000000 Meu desempenho", "^008aff[+]^000000 MVPs mais cacados", "^A020F0[+]^000000 Premios do Top 3", "^FF8000[+]^000000 Hall da Fama (mes passado)", "Sair")) {
+		switch (select("^339966[+]^000000 Ranking do mês", "^008aff[+]^000000 Meu desempenho", "^008aff[+]^000000 MVPs mais caçados", "^A020F0[+]^000000 Prêmios do Top 3", "^FF8000[+]^000000 Hall da Fama (mês passado)", "Sair")) {
 		case 1:
 			.@nb = query_sql("SELECT c.name, SUM(m.kills) AS k FROM mvpladder m INNER JOIN `char` c ON c.char_id = m.char_id GROUP BY c.char_id ORDER BY k DESC, MAX(m.ultima) ASC LIMIT " + .@max, .@nm$, .@k);
 			mes .@npc$;
-			if (!.@nb) { mes "O ranking esta vazio por enquanto. Va cacar MVPs!"; next; break; }
+			if (!.@nb) { mes "O ranking está vazio por enquanto. Vá caçar MVPs!"; next; break; }
 			for (.@i = 0; .@i < .@nb; ++.@i)
 				mes "^996600" + (.@i + 1) + ": ^006699" + .@nm$[.@i] + " ^00AA00[" + .@k[.@i] + "]^FF0000 MVPs^000000";
 			next;
@@ -187,35 +187,35 @@ prontera,134,166,5	script	Cacador MVP	733,{
 			query_sql("SELECT IFNULL(SUM(kills),0) FROM mvpladder WHERE char_id = " + getcharid(0), .@meu);
 			query_sql("SELECT COUNT(*) + 1 FROM (SELECT char_id, SUM(kills) AS k FROM mvpladder GROUP BY char_id) t WHERE t.k > " + .@meu, .@pos);
 			mes .@npc$;
-			if (!.@meu) mes "Voce ainda nao matou nenhum MVP neste mes.";
+			if (!.@meu) mes "Você ainda não matou nenhum MVP neste mês.";
 			else {
-				mes "MVPs mortos neste mes: ^00AA00" + .@meu + "^000000";
-				mes "Sua posicao: ^0000ff" + .@pos + "º^000000" + (.@pos <= 3 ? " (dentro do premio!)" : "");
+				mes "MVPs mortos neste mês: ^00AA00" + .@meu + "^000000";
+				mes "Sua posição: ^0000ff" + .@pos + "º^000000" + (.@pos <= 3 ? " (dentro do prêmio!)" : "");
 			}
 			next;
 			break;
 		case 3:
 			.@nb = query_sql("SELECT mob_id, SUM(kills) AS k FROM mvpladder GROUP BY mob_id ORDER BY k DESC LIMIT " + .@max, .@mob, .@k);
 			mes .@npc$;
-			if (!.@nb) { mes "Nenhum MVP foi morto neste mes ainda."; next; break; }
+			if (!.@nb) { mes "Nenhum MVP foi morto neste mês ainda."; next; break; }
 			for (.@i = 0; .@i < .@nb; ++.@i)
 				mes "^996600" + (.@i + 1) + ": ^006699" + getmonsterinfo(.@mob[.@i], MOB_NAME) + " ^00AA00[" + .@k[.@i] + " vezes]^000000";
 			next;
 			break;
 		case 4:
 			mes .@npc$;
-			mes "^FF8000Premios do Top 3 (todo dia 1):^000000";
+			mes "^FF8000Prêmios do Top 3 (todo dia 1):^000000";
 			for (.@i = 0; .@i < 3; ++.@i)
 				mes "" + (.@i + 1) + "º: " + callfunc("F_MvpTxtPremio", .@i);
 			mes " ";
-			mes "A estatua em Prontera mostra o visual de quem esta no Top 3.";
+			mes "A estátua em Prontera mostra o visual de quem está no Top 3.";
 			next;
 			break;
 		case 5:
 			.@nb = query_sql("SELECT periodo, posicao, nome, kills FROM mvp_ranking_historico WHERE periodo = (SELECT periodo FROM (SELECT periodo FROM mvp_ranking_historico ORDER BY data DESC LIMIT 1) x) ORDER BY posicao", .@per$, .@po, .@nm$, .@k);
 			mes .@npc$;
-			if (!.@nb) { mes "Ainda nao houve uma premiacao."; next; break; }
-			mes "^FF8000Periodo " + .@per$[0] + "^000000";
+			if (!.@nb) { mes "Ainda não houve uma premiação."; next; break; }
+			mes "^FF8000Período " + .@per$[0] + "^000000";
 			for (.@i = 0; .@i < .@nb; ++.@i)
 				mes "^996600" + .@po[.@i] + "º: ^006699" + .@nm$[.@i] + " ^00AA00[" + .@k[.@i] + " MVPs]^000000";
 			next;
@@ -249,7 +249,7 @@ function	script	F_MvpTxtPremio	{
 	mes "^006699Nome: " + .@nome$;
 	.@g$ = getelementofarray(getvariableofnpc(.statue_guild$, "mvpladder"), .@id);
 	mes "^00AAAAGuild: " + (.@g$ == "" ? "^AAAAAANenhuma" : .@g$);
-	mes "^00AA00MVPs mortos no mes: [" + getelementofarray(getvariableofnpc(.statue_kills, "mvpladder"), .@id) + "]";
+	mes "^00AA00MVPs mortos no mês: [" + getelementofarray(getvariableofnpc(.statue_kills, "mvpladder"), .@id) + "]";
 	close;
 
 OnInit:
