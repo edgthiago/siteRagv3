@@ -283,6 +283,39 @@ class RagnaLive {
         });
     }
 
+    /** Tesouro Perdido: ultimas 10 cacadas + top 10 cacadores (tabelas tesouro_*). */
+    public function tesouro() {
+        return $this->cached('tesouro', function () {
+            $out = ['available' => false, 'cacadas' => [], 'ranking' => []];
+            try {
+                $pdo = $this->pdo();
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $rows = $pdo->query("SELECT inicio, status, mapa, tempo_s, achado_por, achadores FROM tesouro_edicoes WHERE status <> 'andamento' ORDER BY id DESC LIMIT 10")->fetchAll();
+                foreach ($rows as $r) {
+                    $out['cacadas'][] = [
+                        'inicio' => date('c', strtotime($r['inicio'])), 'status' => $r['status'], 'mapa' => $r['mapa'],
+                        'tempo_s' => $r['tempo_s'] === null ? null : (int) $r['tempo_s'],
+                        'achado_por' => $r['achado_por'], 'achadores' => (int) $r['achadores'],
+                    ];
+                }
+                $rows = $pdo->query(
+                    "SELECT r.`nome`, r.`tesouros`, r.`premios`
+                       FROM `tesouro_ranking` r
+                       LEFT JOIN `login` l ON l.`account_id` = r.`account_id`
+                      WHERE COALESCE(l.`group_id`, 0) NOT IN ($hidden)
+                      ORDER BY r.`tesouros` DESC, r.`premios` DESC LIMIT 10"
+                )->fetchAll();
+                foreach ($rows as $r) {
+                    $out['ranking'][] = ['nome' => $r['nome'], 'tesouros' => (int) $r['tesouros'], 'premios' => (int) $r['premios']];
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::tesouro: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
     public function drops($limit = 5) {
         $limit = max(1, min(20, (int) $limit));
         return $this->cached('drops' . $limit, function () use ($limit) {

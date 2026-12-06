@@ -1,0 +1,201 @@
+//===== RagnaVerse ===========================================
+//= Tesouro Perdido: caca ao tesouro com pistas, em mapas abertos do mundo.
+//= Um bau escondido aparece num lugar aleatorio de um mapa sorteado. A cada 90 segundos
+//= uma pista nova e anunciada: regiao -> nome do mapa -> faixa de coordenadas -> coordenadas.
+//= Quem clicar no bau primeiro ganha; os 2 seguintes (ate 30s depois) ganham menos.
+//=
+//= Premio: so Poring Coin (troca na Loja de Eventos). O bau NAO dropa itens, entao o
+//= drop 10000x do servidor nao influencia. 1o 25 / 2o 10 / 3o 5 (em $@tesouro_coin, no OnInit).
+//=
+//= Comandos: @tesouro (pistas atuais) / @tesourorank (top 5)
+//=           @tesourostart (GM 99: inicia agora; "@tesourostart forcar" ignora a WoE)
+//= Tabelas: tesouro_* (ragnarok-vps/install-tesouro-perdido.ps1).
+//= Horarios: 15:45 e 21:20 (fora da WoE). Ver a agenda em CLAUDE.md antes de mudar.
+//= ARQUIVO SO EM ASCII (sem acentos).
+//============================================================
+
+-	script	Tesouro_Evento	FAKE_NPC,{
+
+OnClock1545:
+OnClock2120:
+OnIniciar:
+	if (.start) {
+		if (playerattached()) dispbottom "[Tesouro Perdido] Ja esta em andamento.";
+		end;
+	}
+	.@gm = playerattached();
+	.@gmname$ = strcharinfo(0);
+	if (.@gm) detachrid;
+	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
+	if (!.@forcar && (agitcheck() || agitcheck2())) {
+		debugmes "[Tesouro Perdido] Nao iniciado: WoE em andamento.";
+		if (.@gm) message .@gmname$, "Nao iniciado: WoE em andamento. Use @tesourostart forcar para iniciar mesmo assim.";
+		end;
+	}
+
+	.start = 1;
+	$@tesouro_on = 0;
+	$@tesouro_n = 0;
+	deletearray $@tesouro_aid[0], getarraysize($@tesouro_aid);
+	deletearray $@tesouro_nome$[0], getarraysize($@tesouro_nome$);
+
+	// sorteia o mapa e acha uma celula andavel (um Poring temporario nasce numa celula valida)
+	.sel = rand(.mapn);
+	.m$ = .mapa$[.sel];
+	monster .m$, 0, 0, "--ja--", 1002, 1;
+	.@gid = $@mobid[0];
+	getunitdata .@gid, .@d;
+	.x = .@d[UMOB_X];
+	.y = .@d[UMOB_Y];
+	unitkill .@gid;
+	.@nome$ = "Tesouro#" + .m$;
+	movenpc .@nome$, .x, .y;
+	enablenpc .@nome$;
+
+	query_sql("INSERT INTO tesouro_edicoes (inicio, mapa) VALUES (NOW(), '" + escape_sql(.m$) + "')");
+	query_sql("SELECT MAX(id) FROM tesouro_edicoes", .ed);
+	$@tesouro_t0 = gettimetick(2);
+	$@tesouro_on = 1;
+
+	.stage = 1;
+	announce .npc$ + " Um TESOURO PERDIDO foi escondido em algum lugar! Pista 1: ele esta " + .regiao$[.sel] + ". Novas pistas a cada 90 segundos. Use @tesouro para rever.", bc_all;
+	.@t = 0;
+	.@achou_em = 0;
+	while (.@t < .t_max) {
+		sleep 2000;
+		.@t += 2;
+		if ($@tesouro_n >= 3) break;
+		if ($@tesouro_n >= 1) {
+			if (!.@achou_em) .@achou_em = .@t;
+			if (.@t - .@achou_em >= .janela) break;
+			continue;
+		}
+		if (.stage < 2 && .@t >= 90) {
+			.stage = 2;
+			announce .npc$ + " Pista 2: o mapa e " + .nome$[.sel] + " (" + .m$ + ").", bc_all;
+		} else if (.stage < 3 && .@t >= 180) {
+			.stage = 3;
+			announce .npc$ + " Pista 3: no mapa " + .nome$[.sel] + ", o bau esta com X entre " + (.x / 100 * 100) + " e " + (.x / 100 * 100 + 99) + " e Y entre " + (.y / 100 * 100) + " e " + (.y / 100 * 100 + 99) + ".", bc_all;
+		} else if (.stage < 4 && .@t >= 270) {
+			.stage = 4;
+			announce .npc$ + " Pista 4: coordenadas exatas: " + .m$ + " " + .x + "," + .y + "! Corram!", bc_all;
+		}
+	}
+	$@tesouro_on = 0;
+	disablenpc .@nome$;
+	if ($@tesouro_n < 1) {
+		announce .npc$ + " Ninguem achou o tesouro. Ele estava em " + .nome$[.sel] + " (" + .m$ + " " + .x + "," + .y + ") e sumiu. Ate a proxima!", bc_all;
+		query_sql("UPDATE tesouro_edicoes SET fim=NOW(), status='ninguem', x=" + .x + ", y=" + .y + " WHERE id=" + .ed);
+	} else {
+		query_sql("UPDATE tesouro_edicoes SET fim=NOW(), status='achado', x=" + .x + ", y=" + .y + ", tempo_s=" + $@tesouro_tach + ", achado_por='" + escape_sql($@tesouro_nome$[0]) + "', achadores=" + $@tesouro_n + " WHERE id=" + .ed);
+		announce .npc$ + " O tesouro foi encerrado. Achado por " + $@tesouro_nome$[0] + " em " + (($@tesouro_tach) / 60) + "min" + (($@tesouro_tach) % 60) + "s!", bc_all;
+	}
+	.start = 0;
+	end;
+
+OnEventInfo:
+	if (!.start) {
+		message strcharinfo(0), "Nao ha Tesouro Perdido agora. Horarios: 15:45 e 21:20 (Brasilia).";
+		end;
+	}
+	message strcharinfo(0), "Tesouro Perdido! Pista 1: " + .regiao$[.sel] + ".";
+	if (.stage >= 2) message strcharinfo(0), "Pista 2: mapa " + .nome$[.sel] + " (" + .m$ + ").";
+	if (.stage >= 3) message strcharinfo(0), "Pista 3: X entre " + (.x / 100 * 100) + " e " + (.x / 100 * 100 + 99) + ", Y entre " + (.y / 100 * 100) + " e " + (.y / 100 * 100 + 99) + ".";
+	if (.stage >= 4) message strcharinfo(0), "Pista 4: " + .m$ + " " + .x + "," + .y + ".";
+	end;
+
+OnEventRank:
+	.@n = query_sql("SELECT nome, tesouros, premios FROM tesouro_ranking ORDER BY tesouros DESC, premios DESC LIMIT 5", .@nome$, .@t, .@p);
+	if (!.@n) {
+		message strcharinfo(0), "O ranking do Tesouro Perdido ainda esta vazio.";
+		end;
+	}
+	dispbottom "=== Tesouro Perdido: top cacadores ===";
+	for (.@i = 0; .@i < .@n; .@i++)
+		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@t[.@i] + " tesouros em 1o lugar (" + .@p[.@i] + " premios)";
+	end;
+
+OnInit:
+	// ---------- configuracao ----------
+	.npc$ = "[Tesouro Perdido]";
+	.t_max = 600;                         // tempo maximo da cacada: 10 min
+	.janela = 30;                         // segundos de espera depois do 1o achador
+	$@tesouro_lvmin = 30;                 // nivel minimo para abrir o bau
+	$@tesouro_on = 0;
+	setarray $@tesouro_coin, 25, 10, 5;   // Poring Coin do 1o, 2o e 3o
+	// mapas abertos (todos ativos em conf\maps_athena.conf): codigo, nome, regiao
+	.mapn = 0;
+	freeloop(1);
+	callsub S_Mapa, "prt_fild01", "Campo de Prontera 01", "nos arredores de Prontera";
+	callsub S_Mapa, "prt_fild03", "Campo de Prontera 03", "nos arredores de Prontera";
+	callsub S_Mapa, "prt_fild08", "Campo de Prontera 08", "nos arredores de Prontera";
+	callsub S_Mapa, "gef_fild00", "Campo de Geffen 00", "nos arredores de Geffen";
+	callsub S_Mapa, "gef_fild04", "Campo de Geffen 04", "nos arredores de Geffen";
+	callsub S_Mapa, "pay_fild01", "Campo de Payon 01", "nos arredores de Payon";
+	callsub S_Mapa, "pay_fild04", "Campo de Payon 04", "nos arredores de Payon";
+	callsub S_Mapa, "moc_fild01", "Campo de Morroc 01", "nos arredores de Morroc";
+	callsub S_Mapa, "moc_fild07", "Campo de Morroc 07", "nos arredores de Morroc";
+	callsub S_Mapa, "cmd_fild01", "Campo de Comodo 01", "nos arredores de Comodo";
+	freeloop(0);
+	.start = 0;
+	bindatcmd "tesouro", strnpcinfo(3) + "::OnEventInfo";
+	bindatcmd "tesourorank", strnpcinfo(3) + "::OnEventRank";
+	bindatcmd "tesourostart", strnpcinfo(3) + "::OnIniciar", 99, 99;
+	debugmes "[Tesouro Perdido] " + .mapn + " mapas na lista.";
+	end;
+
+S_Mapa:
+	.mapa$[.mapn] = getarg(0);
+	.nome$[.mapn] = getarg(1);
+	.regiao$[.mapn] = getarg(2);
+	.mapn++;
+	return;
+}
+
+// ---------- baus (um por mapa; ficam desligados e escondidos ate o evento) ----------
+prt_fild01,10,10,0	script	Tesouro#prt_fild01	1_ETC_01,{
+	mes "[Bau]";
+	if (!$@tesouro_on) {
+		mes "Esta vazio e coberto de teias... Ja foi aberto ou o tempo acabou.";
+		close;
+	}
+	if (BaseLevel < $@tesouro_lvmin) {
+		mes "O bau esta trancado. Volte com nivel " + $@tesouro_lvmin + " ou mais.";
+		close;
+	}
+	if (inarray($@tesouro_aid, getcharid(3)) >= 0) {
+		mes "Voce ja pegou a sua parte do tesouro.";
+		close;
+	}
+	.@pos = $@tesouro_n;
+	if (.@pos >= 3) {
+		mes "Outros aventureiros chegaram antes. Nada sobrou.";
+		close;
+	}
+	$@tesouro_aid[.@pos] = getcharid(3);
+	$@tesouro_nome$[.@pos] = strcharinfo(0);
+	$@tesouro_n = .@pos + 1;
+	.@moedas = $@tesouro_coin[.@pos];
+	if (.@pos == 0) {
+		$@tesouro_tach = gettimetick(2) - $@tesouro_t0;
+		announce "[Tesouro Perdido] " + strcharinfo(0) + " ENCONTROU O TESOURO PERDIDO! Os 2 proximos que chegarem em 30 segundos tambem levam um premio!", bc_all;
+	}
+	getitem Poring_Coin, .@moedas;
+	.@primeiro = (.@pos == 0) ? 1 : 0;
+	query_sql("INSERT INTO tesouro_ranking (account_id, nome, tesouros, premios, ultima) VALUES (" + getcharid(3) + ", '" + escape_sql(strcharinfo(0)) + "', " + .@primeiro + ", 1, NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), tesouros=tesouros+" + .@primeiro + ", premios=premios+1, ultima=NOW()");
+	mes "Voce abriu o tesouro! Foi o " + (.@pos + 1) + "o a chegar.";
+	mes "Premio: ^0000FF" + .@moedas + " Poring Coin^000000.";
+	close;
+OnInit:
+	disablenpc strnpcinfo(0);
+	end;
+}
+prt_fild03,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#prt_fild03	1_ETC_01
+prt_fild08,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#prt_fild08	1_ETC_01
+gef_fild00,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#gef_fild00	1_ETC_01
+gef_fild04,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#gef_fild04	1_ETC_01
+pay_fild01,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#pay_fild01	1_ETC_01
+pay_fild04,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#pay_fild04	1_ETC_01
+moc_fild01,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#moc_fild01	1_ETC_01
+moc_fild07,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#moc_fild07	1_ETC_01
+cmd_fild01,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#cmd_fild01	1_ETC_01
