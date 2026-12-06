@@ -7,7 +7,10 @@
    .\ragnarok-vps\auto-deploy.ps1               roda uma vez agora (e e o que a tarefa executa)
 
  Regras de seguranca (o script NAO faz nada fora disso):
-   - So atualiza se a pasta estiver na branch main e SEM alteracoes locais.
+   - So atualiza se a pasta estiver na branch main e SEM alteracoes locais FORA de server\
+     (mudancas em server\ sao do jogo/socio e nao travam o site; se colidirem com a main, o git recusa e o log avisa).
+   - Depois de atualizar, testa o site (/index.html e /api/?endpoint=status). Se algo falhar, VOLTA sozinho
+     para o commit anterior (git reset --keep: preserva alteracoes locais) e registra no log.
    - So faz "fast-forward" (git merge --ff-only). Se a historia divergir, nao mexe e registra no log.
    - Nunca reinicia servico nenhum (nem do jogo, nem o Caddy). O site e estatico: basta trocar os arquivos.
    - Se arquivos de server\npc mudaram, avisa no log e cria C:\ragnaverse\npcs-mudaram.txt:
@@ -61,8 +64,9 @@ $g = @("-c", "safe.directory=$($Repo -replace '\\','/')", "-C", $Repo)
 
 $branch = (& $git @g rev-parse --abbrev-ref HEAD 2>&1 | Out-String).Trim()
 if ($branch -ne "main") { Escreve "PULADO: a pasta esta na branch '$branch', nao na main"; exit 0 }
-$sujo = (& $git @g status --porcelain 2>&1 | Out-String).Trim()
-if ($sujo) { Escreve "PULADO: ha alteracoes locais nao commitadas"; exit 0 }
+$sujo = (& $git @g status --porcelain 2>&1 | Out-String) -split "`r?`n" | Where-Object { $_.Trim() -ne "" }
+$foraDoServer = @($sujo | Where-Object { $_.Substring(3).Trim('"').Replace("\", "/") -notlike "server/*" })
+if ($foraDoServer.Count -gt 0) { Escreve ("PULADO: alteracoes locais fora de server\ (commite ou descarte): " + (($foraDoServer | ForEach-Object { $_.Trim() }) -join "; ")); exit 0 }
 
 & $git @g fetch origin main 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) { Escreve "ERRO: git fetch falhou (sem rede?)"; exit 1 }
@@ -77,6 +81,31 @@ $mudou = (& $git @g diff --name-only $local $remoto | Out-String).Trim() -split 
 & $git @g merge --ff-only origin/main 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) { Escreve "ERRO: merge --ff-only falhou"; exit 1 }
 Escreve ("ATUALIZADO {0} -> {1} ({2} arquivos)" -f $local.Substring(0,7), $remoto.Substring(0,7), $mudou.Count)
+
+# ---- teste de fumaca: se falhar, volta para o commit anterior ----
+# Chama o Caddy local (127.0.0.1:80) com Host = o IP publico, que e o bloco http sem redirecionamento para https.
+function Testa-Url($caminho) {
+    try {
+        $req = [System.Net.HttpWebRequest]::Create("http://127.0.0.1" + $caminho)
+        $req.Host = "177.155.199.116"
+        $req.AllowAutoRedirect = $false
+        $req.Timeout = 15000
+        $resp = $req.GetResponse()
+        $codigo = [int]$resp.StatusCode
+        $resp.Close()
+        return ($codigo -eq 200)
+    } catch { return $false }
+}
+$ok = $true
+foreach ($u in @("/index.html", "/api/?endpoint=status")) {
+    if (-not (Testa-Url $u)) { $ok = $false; Escreve "FALHA no teste: $u" }
+}
+if (-not $ok) {
+    & $git @g reset --keep $local 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { Escreve ("REVERTIDO para {0}: o site falhou no teste depois da atualizacao. Veja a PR/commit {1}." -f $local.Substring(0,7), $remoto.Substring(0,7)) }
+    else { Escreve ("ERRO GRAVE: teste falhou e nao foi possivel voltar para {0}. Intervencao manual." -f $local.Substring(0,7)) }
+    exit 1
+}
 
 $npcs = $mudou | Where-Object { $_ -like "server/npc/*" }
 if ($npcs) {
