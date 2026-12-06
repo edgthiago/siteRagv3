@@ -15,9 +15,11 @@
    - Nunca reinicia servico nenhum (nem do jogo, nem o Caddy). O site e estatico: basta trocar os arquivos.
    - Se arquivos de server\npc mudaram, avisa no log e cria C:\ragnaverse\npcs-mudaram.txt:
      os NPCs novos so valem depois de @reloadscript ou reinicio do map-server (voce decide quando).
+ O fetch usa https://github.com/edgthiago/siteRagv3.git (repositorio publico, sem credencial). O remote "origin" da pasta
+ (SSH) continua sendo usado so por quem faz push.
  Log: C:\ragnaverse\auto-deploy.log
 #>
-param([switch]$Instalar, [switch]$Remover, [string]$Repo = "C:\Users\Administrator\siteRagv3")
+param([switch]$Instalar, [switch]$Remover, [string]$Repo = "C:\Users\Administrator\siteRagv3", [string]$Url = "https://github.com/edgthiago/siteRagv3.git")
 
 $TaskName = "RagnaVerse-AutoDeploy"
 $Log = "C:\ragnaverse\auto-deploy.log"
@@ -68,8 +70,10 @@ $sujo = (& $git @g status --porcelain 2>&1 | Out-String) -split "`r?`n" | Where-
 $foraDoServer = @($sujo | Where-Object { $_.Substring(3).Trim('"').Replace("\", "/") -notlike "server/*" })
 if ($foraDoServer.Count -gt 0) { Escreve ("PULADO: alteracoes locais fora de server\ (commite ou descarte): " + (($foraDoServer | ForEach-Object { $_.Trim() }) -join "; ")); exit 0 }
 
-& $git @g fetch origin main 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0) { Escreve "ERRO: git fetch falhou (sem rede?)"; exit 1 }
+# Busca por HTTPS publico (o repositorio e publico): nao depende de chave SSH nem de login do usuario SYSTEM.
+$env:GIT_TERMINAL_PROMPT = "0"
+$saida = (& $git @g fetch $Url "+refs/heads/main:refs/remotes/origin/main" 2>&1 | Out-String).Trim()
+if ($LASTEXITCODE -ne 0) { Escreve ("ERRO: git fetch falhou: " + ($saida -replace "\s+", " ")); exit 1 }
 $local = (& $git @g rev-parse HEAD | Out-String).Trim()
 $remoto = (& $git @g rev-parse origin/main | Out-String).Trim()
 if ($local -eq $remoto) { exit 0 }
