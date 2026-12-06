@@ -203,6 +203,26 @@
   }
   if (document.getElementById('guerra-edicao')) { var gmLoad = function () { getJSON('/api/?endpoint=guerra').then(setGuerra); }; gmLoad(); setInterval(gmLoad, 30000); }
 
+  // ---------- Invasao de MVP (pagina invasao-mvp.html) ----------
+  function setInvasao(d) {
+    var hi = document.getElementById('invasao-historico'), rk = document.getElementById('invasao-ranking');
+    if (!hi || !rk) return;
+    hi.textContent = ''; rk.textContent = '';
+    function note(box, txt) { var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
+    if (!d || !d.available) { note(hi, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, 'Dados indisponíveis no momento.'); return; }
+    var fmt = new Intl.DateTimeFormat('pt-BR', { timeZone: C.timezone || 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    if (!d.invasoes.length) note(hi, 'Ainda não aconteceu nenhuma invasão.');
+    else hi.appendChild(gmTable(['Quando', 'MVP', 'Guerreiros', 'Resultado', 'Golpe final'], d.invasoes.map(function (v) {
+      var res = v.status === 'vitoria' ? 'Vitória em ' + Math.floor(v.tempo_s / 60) + 'min' + (v.tempo_s % 60) + 's' : (v.status === 'derrota' ? 'O MVP escapou' : 'Em andamento');
+      return [fmt.format(new Date(v.inicio)), v.boss, String(v.jogadores), res, v.golpe_final || '-'];
+    })));
+    if (!d.ranking.length) note(rk, 'Ainda não há guerreiros no ranking.');
+    else rk.appendChild(gmTable(['#', 'Jogador', 'Vitórias', 'Golpes finais', 'Sobrevivências', 'Participações'], d.ranking.map(function (r, i) {
+      return [String(i + 1), r.nome, String(r.vitorias), String(r.golpes_finais), String(r.sobrevivencias), String(r.participacoes)];
+    })));
+  }
+  if (document.getElementById('invasao-historico')) { var ivLoad = function () { getJSON('/api/?endpoint=invasao').then(setInvasao); }; ivLoad(); setInterval(ivLoad, 30000); }
+
   // ---------- Hora do servidor (rodape) ----------
   var copy = document.querySelector('.footer .copy');
   if (copy) {

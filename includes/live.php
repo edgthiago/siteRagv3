@@ -249,6 +249,40 @@ class RagnaLive {
         });
     }
 
+    /** Invasao de MVP: ultimas 10 invasoes + top 10 guerreiros (tabelas invasao_mvp_*). */
+    public function invasao() {
+        return $this->cached('invasao', function () {
+            $out = ['available' => false, 'invasoes' => [], 'ranking' => []];
+            try {
+                $pdo = $this->pdo();
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $rows = $pdo->query("SELECT inicio, status, boss, jogadores, tempo_s, golpe_final FROM invasao_mvp_edicoes WHERE status <> 'cancelada' ORDER BY id DESC LIMIT 10")->fetchAll();
+                foreach ($rows as $r) {
+                    $out['invasoes'][] = [
+                        'inicio' => date('c', strtotime($r['inicio'])), 'status' => $r['status'], 'boss' => $r['boss'],
+                        'jogadores' => (int) $r['jogadores'], 'tempo_s' => $r['tempo_s'] === null ? null : (int) $r['tempo_s'],
+                        'golpe_final' => $r['golpe_final'],
+                    ];
+                }
+                $rows = $pdo->query(
+                    "SELECT r.`nome`, r.`vitorias`, r.`golpes_finais`, r.`sobrevivencias`, r.`participacoes`
+                       FROM `invasao_mvp_ranking` r
+                       LEFT JOIN `login` l ON l.`account_id` = r.`account_id`
+                      WHERE COALESCE(l.`group_id`, 0) NOT IN ($hidden)
+                      ORDER BY r.`vitorias` DESC, r.`golpes_finais` DESC, r.`participacoes` ASC LIMIT 10"
+                )->fetchAll();
+                foreach ($rows as $r) {
+                    $out['ranking'][] = ['nome' => $r['nome'], 'vitorias' => (int) $r['vitorias'], 'golpes_finais' => (int) $r['golpes_finais'],
+                        'sobrevivencias' => (int) $r['sobrevivencias'], 'participacoes' => (int) $r['participacoes']];
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::invasao: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
     public function drops($limit = 5) {
         $limit = max(1, min(20, (int) $limit));
         return $this->cached('drops' . $limit, function () use ($limit) {
