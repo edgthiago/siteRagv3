@@ -328,7 +328,7 @@
   }
   function mvpPodio(box, lista, destaque) {
     box.textContent = '';
-    var ordem = [2, 1, 3], row = document.createElement('div'); row.className = 'mvp-podio';
+    var ordem = [1, 2, 3], row = document.createElement('div'); row.className = 'mvp-podio';
     ordem.forEach(function (pos) {
       var p = lista.filter(function (x) { return x.pos === pos; })[0];
       var col = document.createElement('div'); col.className = 'mvp-col mvp-col-' + pos;
