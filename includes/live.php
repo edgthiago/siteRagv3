@@ -316,6 +316,40 @@ class RagnaLive {
         });
     }
 
+    /** Ponto Quente: ultimas 10 disputas + top 10 reis (tabelas pontoquente_*). */
+    public function pontoquente() {
+        return $this->cached('pontoquente', function () {
+            $out = ['available' => false, 'disputas' => [], 'ranking' => []];
+            try {
+                $pdo = $this->pdo();
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $rows = $pdo->query("SELECT inicio, status, mapa, jogadores, vencedor, pontos FROM pontoquente_edicoes WHERE status <> 'andamento' ORDER BY id DESC LIMIT 10")->fetchAll();
+                foreach ($rows as $r) {
+                    $out['disputas'][] = [
+                        'inicio' => date('c', strtotime($r['inicio'])), 'status' => $r['status'], 'mapa' => $r['mapa'],
+                        'jogadores' => (int) $r['jogadores'], 'vencedor' => $r['vencedor'],
+                        'pontos' => $r['pontos'] === null ? null : (int) $r['pontos'],
+                    ];
+                }
+                $rows = $pdo->query(
+                    "SELECT r.`nome`, r.`vitorias`, r.`podios`, r.`participacoes`, r.`pontos_total`
+                       FROM `pontoquente_ranking` r
+                       LEFT JOIN `login` l ON l.`account_id` = r.`account_id`
+                      WHERE COALESCE(l.`group_id`, 0) NOT IN ($hidden)
+                      ORDER BY r.`vitorias` DESC, r.`podios` DESC, r.`pontos_total` DESC LIMIT 10"
+                )->fetchAll();
+                foreach ($rows as $r) {
+                    $out['ranking'][] = ['nome' => $r['nome'], 'vitorias' => (int) $r['vitorias'], 'podios' => (int) $r['podios'],
+                        'participacoes' => (int) $r['participacoes'], 'pontos_total' => (int) $r['pontos_total']];
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::pontoquente: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
     public function drops($limit = 5) {
         $limit = max(1, min(20, (int) $limit));
         return $this->cached('drops' . $limit, function () use ($limit) {

@@ -1,0 +1,219 @@
+//===== RagnaVerse ===========================================
+//= Ponto Quente: disputa de dominio em movimento, em campo aberto.
+//= Um mapa e sorteado e anunciado. Depois de 90s de concentracao, um "ponto quente" (area
+//= de 13x13 celulas) aparece num lugar aleatorio e MUDA DE LUGAR a cada 40 segundos.
+//= Quem estiver dentro dele soma 1 ponto a cada 2 segundos. O evento dura 8 minutos.
+//= Como o ponto anda, nao da para ficar parado: e preciso correr atras dele.
+//=
+//= Premio: so Poring Coin. 1o 25 / 2o 15 / 3o 8, e 3 de participacao para quem somou
+//= pelo menos 30 pontos (60s dentro do ponto). Quem estiver offline recebe no proximo login.
+//= Nao contam: @afk, loja automatica (autotrade) e um 2o personagem do mesmo IP no mesmo instante.
+//=
+//= Comandos: @pontoquente (situacao e ponto atual) / @pontoquenterank (top 5)
+//=           @pontoquentestart (GM 99: inicia agora; "forcar" ignora a WoE)
+//= Tabelas: pontoquente_* (ragnarok-vps/install-ponto-quente.ps1).
+//= Horarios: 11:00 e 17:30 (fora da WoE).
+//= ARQUIVO SO EM ASCII (sem acentos).
+//============================================================
+
+-	script	Ponto_Quente	FAKE_NPC,{
+
+OnClock1100:
+OnClock1730:
+OnIniciar:
+	if (.start) {
+		if (playerattached()) dispbottom "[Ponto Quente] Ja esta em andamento.";
+		end;
+	}
+	.@gm = playerattached();
+	.@gmname$ = strcharinfo(0);
+	if (.@gm) detachrid;
+	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
+	if (!.@forcar && (agitcheck() || agitcheck2())) {
+		debugmes "[Ponto Quente] Nao iniciado: WoE em andamento.";
+		if (.@gm) message .@gmname$, "Nao iniciado: WoE em andamento. Use @pontoquentestart forcar para iniciar mesmo assim.";
+		end;
+	}
+	.start = 1;
+	.ativo = 0;
+	deletearray .p_aid[0], getarraysize(.p_aid);
+	deletearray .p_nome$[0], getarraysize(.p_nome$);
+	deletearray .p_pts[0], getarraysize(.p_pts);
+	.p_n = 0;
+
+	.sel = rand(.mapn);
+	.m$ = .mapa$[.sel];
+	query_sql("INSERT INTO pontoquente_edicoes (inicio, mapa) VALUES (NOW(), '" + escape_sql(.m$) + "')");
+	query_sql("SELECT MAX(id) FROM pontoquente_edicoes", .ed);
+	announce .npc$ + " PONTO QUENTE em " + .nome$[.sel] + " (" + .m$ + ")! Em 90 segundos aparece uma zona que muda de lugar a cada 40s. Quem ficar dentro dela soma pontos. Va para o mapa!", bc_all;
+	sleep 60000;
+	announce .npc$ + " Faltam 30 segundos! Concentracao em " + .nome$[.sel] + " (" + .m$ + ").", bc_all;
+	sleep 30000;
+
+	.ativo = 1;
+	.@t = 0;
+	.@prox = 0;
+	while (.@t < .t_max) {
+		if (.@t >= .@prox) {
+			callsub S_NovoPonto;
+			.@prox += .t_move;
+		}
+		sleep 2000;
+		.@t += 2;
+		callsub S_Tick;
+	}
+	.ativo = 0;
+	callsub S_Premiar;
+	.start = 0;
+	end;
+
+// escolhe uma celula andavel do mapa (um Poring temporario nasce numa celula valida)
+S_NovoPonto:
+	monster .m$, 0, 0, "--ja--", 1002, 1;
+	.@gid = $@mobid[0];
+	getunitdata .@gid, .@d;
+	.x = .@d[UMOB_X];
+	.y = .@d[UMOB_Y];
+	unitkill .@gid;
+	mapannounce .m$, .npc$ + " O PONTO QUENTE esta agora perto de " + .x + "," + .y + " (raio " + .raio + "). Corram!", bc_map;
+	if (.@t == 0) announce .npc$ + " O ponto quente comecou em " + .m$ + "! Primeira posicao: " + .x + "," + .y + ".", bc_all;
+	return;
+
+// soma pontos a quem esta dentro do ponto (1 por conta, 1 por IP)
+S_Tick:
+	.@n = getareaunits(BL_PC, .m$, .x - .raio, .y - .raio, .x + .raio, .y + .raio, .@gid);
+	deletearray .@ips$[0], getarraysize(.@ips$);
+	.@ni = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@gid[.@i])) continue;
+		.@ok = 1;
+		if (RV_AFK || checkvending() || Hp < 1) .@ok = 0;
+		.@aid = getcharid(3);
+		.@ip$ = getcharip();
+		if (.@ok && inarray(.@ips$, .@ip$) >= 0) .@ok = 0;
+		.@nm$ = strcharinfo(0);
+		detachrid;
+		if (!.@ok) continue;
+		.@ips$[.@ni] = .@ip$;
+		.@ni++;
+		.@k = inarray(.p_aid, .@aid);
+		if (.@k < 0) {
+			.@k = .p_n;
+			.p_aid[.@k] = .@aid;
+			.p_nome$[.@k] = .@nm$;
+			.p_pts[.@k] = 0;
+			.p_n++;
+		}
+		.p_pts[.@k] += 1;
+	}
+	return;
+
+S_Premiar:
+	if (.p_n < 1) {
+		announce .npc$ + " Ninguem pontuou no Ponto Quente. Ate a proxima!", bc_all;
+		query_sql("UPDATE pontoquente_edicoes SET fim=NOW(), status='vazio' WHERE id=" + .ed);
+		return;
+	}
+	// ordena por pontos (selecao simples; poucos jogadores)
+	for (.@i = 0; .@i < .p_n; .@i++) .@ord[.@i] = .@i;
+	for (.@i = 0; .@i < .p_n - 1; .@i++)
+		for (.@j = .@i + 1; .@j < .p_n; .@j++)
+			if (.p_pts[.@ord[.@j]] > .p_pts[.@ord[.@i]]) {
+				.@tmp = .@ord[.@i];
+				.@ord[.@i] = .@ord[.@j];
+				.@ord[.@j] = .@tmp;
+			}
+	for (.@i = 0; .@i < .p_n; .@i++) {
+		.@k = .@ord[.@i];
+		.@moedas = 0;
+		if (.@i < 3) .@moedas = .coin[.@i];
+		else .@moedas = .coin_part;
+		if (.p_pts[.@k] < .pts_min) .@moedas = 0;
+		.@vit = (.@i == 0 && .@moedas > 0) ? 1 : 0;
+		.@pod = (.@i < 3 && .@moedas > 0) ? 1 : 0;
+		query_sql("INSERT INTO pontoquente_ranking (account_id, nome, vitorias, podios, participacoes, pontos_total, ultima) VALUES (" + .p_aid[.@k] + ", '" + escape_sql(.p_nome$[.@k]) + "', " + .@vit + ", " + .@pod + ", 1, " + .p_pts[.@k] + ", NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), vitorias=vitorias+" + .@vit + ", podios=podios+" + .@pod + ", participacoes=participacoes+1, pontos_total=pontos_total+" + .p_pts[.@k] + ", ultima=NOW()");
+		if (.@moedas > 0) callsub S_Pagar, .p_aid[.@k], .@moedas, "[Ponto Quente] Voce fez " + .p_pts[.@k] + " pontos e ganhou " + .@moedas + " Poring Coin.";
+	}
+	.@w = .@ord[0];
+	announce .npc$ + " FIM! Rei do Ponto Quente: " + .p_nome$[.@w] + " com " + .p_pts[.@w] + " pontos!" + (.p_n > 1 ? " 2o: " + .p_nome$[.@ord[1]] + " (" + .p_pts[.@ord[1]] + ")" : "") + (.p_n > 2 ? " 3o: " + .p_nome$[.@ord[2]] + " (" + .p_pts[.@ord[2]] + ")" : ""), bc_all;
+	query_sql("UPDATE pontoquente_edicoes SET fim=NOW(), status='encerrado', jogadores=" + .p_n + ", vencedor='" + escape_sql(.p_nome$[.@w]) + "', pontos=" + .p_pts[.@w] + " WHERE id=" + .ed);
+	return;
+
+// entrega (ou guarda para o proximo login) -> callsub S_Pagar, <account id>, <moedas>, <mensagem>
+S_Pagar:
+	.@aid = getarg(0);
+	.@v = getarg(1);
+	if (isloggedin(.@aid) && attachrid(.@aid)) {
+		getitem Poring_Coin, .@v;
+		message strcharinfo(0), getarg(2);
+		detachrid;
+		return;
+	}
+	$pontoquente_pend[.@aid] += .@v;
+	return;
+
+OnPCLoginEvent:
+	.@aid = getcharid(3);
+	if ($pontoquente_pend[.@aid] > 0) {
+		.@v = $pontoquente_pend[.@aid];
+		$pontoquente_pend[.@aid] = 0;
+		getitem Poring_Coin, .@v;
+		dispbottom "[Ponto Quente] Voce recebeu " + .@v + " Poring Coin do evento.";
+	}
+	end;
+
+OnEventInfo:
+	if (!.start) {
+		message strcharinfo(0), "Nao ha Ponto Quente agora. Horarios: 11:00 e 17:30 (Brasilia).";
+		end;
+	}
+	if (!.ativo) message strcharinfo(0), "Ponto Quente: concentracao em " + .nome$[.sel] + " (" + .m$ + "). A zona aparece em instantes.";
+	else message strcharinfo(0), "Ponto Quente em " + .m$ + ": a zona esta perto de " + .x + "," + .y + " (raio " + .raio + ").";
+	end;
+
+OnEventRank:
+	.@n = query_sql("SELECT nome, vitorias, podios, pontos_total FROM pontoquente_ranking ORDER BY vitorias DESC, podios DESC, pontos_total DESC LIMIT 5", .@nome$, .@v, .@p, .@pt);
+	if (!.@n) {
+		message strcharinfo(0), "O ranking do Ponto Quente ainda esta vazio.";
+		end;
+	}
+	dispbottom "=== Ponto Quente: top reis ===";
+	for (.@i = 0; .@i < .@n; .@i++)
+		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@v[.@i] + " vitorias, " + .@p[.@i] + " podios (" + .@pt[.@i] + " pontos)";
+	end;
+
+OnInit:
+	// ---------- configuracao ----------
+	.npc$ = "[Ponto Quente]";
+	.t_max = 480;                         // duracao da disputa: 8 min
+	.t_move = 40;                         // o ponto muda de lugar a cada 40s
+	.raio = 6;                            // area 13x13
+	.pts_min = 30;                        // minimo de pontos para ganhar premio
+	setarray .coin, 25, 15, 8;            // Poring Coin do 1o, 2o e 3o
+	.coin_part = 3;                       // participacao (>= .pts_min)
+	.mapn = 0;
+	freeloop(1);
+	callsub S_Mapa, "prt_fild01", "Campo de Prontera 01";
+	callsub S_Mapa, "prt_fild08", "Campo de Prontera 08";
+	callsub S_Mapa, "gef_fild00", "Campo de Geffen 00";
+	callsub S_Mapa, "gef_fild04", "Campo de Geffen 04";
+	callsub S_Mapa, "pay_fild01", "Campo de Payon 01";
+	callsub S_Mapa, "pay_fild04", "Campo de Payon 04";
+	callsub S_Mapa, "moc_fild01", "Campo de Morroc 01";
+	callsub S_Mapa, "moc_fild07", "Campo de Morroc 07";
+	callsub S_Mapa, "cmd_fild01", "Campo de Comodo 01";
+	freeloop(0);
+	.start = 0;
+	.ativo = 0;
+	bindatcmd "pontoquente", strnpcinfo(3) + "::OnEventInfo";
+	bindatcmd "pontoquenterank", strnpcinfo(3) + "::OnEventRank";
+	bindatcmd "pontoquentestart", strnpcinfo(3) + "::OnIniciar", 99, 99;
+	debugmes "[Ponto Quente] " + .mapn + " mapas na lista.";
+	end;
+
+S_Mapa:
+	.mapa$[.mapn] = getarg(0);
+	.nome$[.mapn] = getarg(1);
+	.mapn++;
+	return;
+}
