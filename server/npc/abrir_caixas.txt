@@ -1,5 +1,5 @@
 //===== RagnaVerse: Auxiliar de Caixas Premium =========================================
-//= Abre TODAS as caixas de um tipo de uma vez (Old Blue Box, Old Purple Box, Gift Box, Cookie Bag).
+//= Abre TODAS as caixas de um tipo de uma vez (Velha Caixa Azul, Velha Caixa Roxa, Caixa de Presente).
 //= Base: "abrir_caixas" do servidor antigo (autor: Celio), reescrito.
 //=
 //= Por que o original travava o servidor por alguns segundos:
@@ -9,7 +9,7 @@
 //= Agora: abre em lotes de 10 (um delitem por lote), confere peso/espaco so entre lotes e faz
 //= uma pausa curta (sleep2) a cada lote para os outros jogadores nao sentirem. Os itens saem
 //= pelo mesmo grupo do item real (getgroupitem), igual a abrir a caixa na mochila.
-//= Para outra caixa: acrescente em .id[] / .grp[] / .vezes[] (grupos em db\pre-re\item_group_db.yml).
+//= Para outra caixa: acrescente em .id[] / .nome$[] / .grp[] / .vezes[] (grupos em db\pre-re\item_group_db.yml).
 //= Textos sem acentos: o cliente usa codepage do Windows.
 //=====================================================================================
 
@@ -25,7 +25,7 @@ quiz_02,346,386,5	script	Aux de Caixas Premium	4_ed_orb,{
 	next;
 	.@menu$ = "Nao, por enquanto!:";
 	for (.@i = 0; .@i < getarraysize(.id); ++.@i)
-		.@menu$ += "^993030Abrir^000000 " + getitemname(.id[.@i]) + " (" + countitem(.id[.@i]) + "):";
+		.@menu$ += "^993030Abrir^000000 " + .nome$[.@i] + " (" + countitem(.id[.@i]) + "):";
 	.@sel = select(.@menu$) - 2;
 	if (.@sel < 0) {
 		mes "[^0000ff" + strnpcinfo(0) + "^000000]";
@@ -35,10 +35,10 @@ quiz_02,346,386,5	script	Aux de Caixas Premium	4_ed_orb,{
 	.@caixa = .id[.@sel];
 	mes "[^0000ff" + strnpcinfo(0) + "^000000]";
 	if (countitem(.@caixa) < 1) {
-		mes "^992020Voce nao tem nenhuma " + getitemname(.@caixa) + "!^000000";
+		mes "^992020Voce nao tem nenhuma " + .nome$[.@sel] + "!^000000";
 		close;
 	}
-	mes "Vou abrir suas ^309930" + getitemname(.@caixa) + "^000000. Pode demorar alguns segundos, aguarde.";
+	mes "Vou abrir suas ^309930" + .nome$[.@sel] + "^000000. Pode demorar alguns segundos, aguarde.";
 	close2;
 
 	.@abertas = 0;
@@ -62,7 +62,7 @@ quiz_02,346,386,5	script	Aux de Caixas Premium	4_ed_orb,{
 	freeloop(false);
 
 	mes "[^0000ff" + strnpcinfo(0) + "^000000]";
-	mes "Abri ^309930" + .@abertas + "^000000 " + getitemname(.@caixa) + ".";
+	mes "Abri ^309930" + .@abertas + "^000000 " + .nome$[.@sel] + ".";
 	if (.@motivo == 1) {
 		mes "Parei porque voce atingiu ^992020" + .peso_max + "% do peso maximo^000000. Guarde alguns itens e fale comigo de novo.";
 	} else if (.@motivo == 2) {
@@ -74,9 +74,10 @@ quiz_02,346,386,5	script	Aux de Caixas Premium	4_ed_orb,{
 
 OnInit:
 	// ---- configuracao ----
-	setarray .id[0], 603, 617, 644, 12130;                       // Old Blue Box, Old Purple Box, Gift Box, Cookie Bag
-	setarray .grp[0], IG_BLUEBOX, IG_VIOLETBOX, IG_GIFTBOX, IG_COOKIEBAG;
-	setarray .vezes[0], 1, 1, 1, 3;                              // a Cookie Bag real da 3 sorteios por caixa
+	setarray .id[0], 603, 617, 644;                              // ids das caixas
+	setarray .nome$[0], "Velha Caixa Azul", "Velha Caixa Roxa", "Caixa de Presente";
+	setarray .grp[0], IG_BLUEBOX, IG_VIOLETBOX, IG_GIFTBOX;
+	setarray .vezes[0], 1, 1, 1;                                 // sorteios por caixa
 	.lote_max = 10;     // caixas por lote
 	.peso_max = 90;     // para ao chegar nesta % do peso
 	.slots_max = 75;    // para com este numero de itens diferentes na mochila (sobra espaco para o lote)
