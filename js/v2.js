@@ -435,6 +435,7 @@
   if (cl && CLIENT_URL) {
     cl.href = CLIENT_URL; cl.removeAttribute('aria-disabled');
     var note = document.getElementById('client-note'); if (note) note.hidden = true;
+    var ctag = document.getElementById('client-tag'); if (ctag) ctag.hidden = true;
   }
   var hs = document.getElementById('hash-sec'), hv = document.getElementById('client-hash');
   if (hs && hv && CLIENT_HASH) { hv.textContent = CLIENT_HASH; hs.hidden = false; }
@@ -450,7 +451,7 @@
         var h = document.createElement('h3'); h.textContent = n.title || '';
         var m = document.createElement('p'); m.className = 'meta';
         var d = n.created_at ? new Date(String(n.created_at).replace(' ', 'T')) : null;
-        m.textContent = [d && !isNaN(d) ? d.toLocaleDateString('pt-BR') : '', n.author || ''].filter(Boolean).join(' · ');
+        if (d && !isNaN(d)) { var tm = document.createElement('time'); tm.setAttribute('datetime', d.toISOString().slice(0, 10)); tm.textContent = d.toLocaleDateString('pt-BR'); m.appendChild(tm); if (n.author) m.appendChild(document.createTextNode(' · ' + n.author)); } else { m.textContent = n.author || ''; }
         var p = document.createElement('p'); p.textContent = n.content || '';
         a.appendChild(h); a.appendChild(m); a.appendChild(p); newsBox.appendChild(a);
       });

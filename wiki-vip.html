@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
     <title>VIP | Wiki RagnaVerse</title>
-    <meta name="description" content="Situação do VIP no RagnaVerse: o sistema ainda não está ativo no servidor.">
+    <meta name="description" content="VIP do RagnaVerse: bônus de EXP e drop, preços em cash, como ativar e o que ele não é.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://achadosdoethan.com.br/wiki-vip.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="VIP | Wiki RagnaVerse">
-    <meta property="og:description" content="Situação do VIP no RagnaVerse: o sistema ainda não está ativo no servidor.">
+    <meta property="og:description" content="VIP do RagnaVerse: bônus de EXP e drop, preços em cash, como ativar e o que ele não é.">
     <meta property="og:image" content="https://achadosdoethan.com.br/assets/og-banner.jpg">
     <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary_large_image">
@@ -21,6 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/v2.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
+<noscript><style>.js-live{display:none!important}</style></noscript>
 </head>
 <body>
     <a href="#conteudo" class="skip">Pular para o conteúdo</a>
@@ -32,7 +33,7 @@
                 <a href="/index.html">Início</a>
                 <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Guia</button><div class="nav-dd-menu"><a href="/wiki.html">Wiki</a><a href="/wiki-comandos.html">Comandos</a><a href="/wiki-vip.html" aria-current="page">VIP</a><a href="/#classes">Classes</a></div></div>
                 <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Servidor</button><div class="nav-dd-menu"><a href="/servidor.html">Rates e sistemas</a><a href="/noticias.html">Notícias</a><a href="/roadmap.html">Roadmap</a><a href="/ranking-mvp.html">Ranking de MVP</a><a href="/mvp-timer.html">Cronômetro de MVP</a></div></div>
-                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Eventos</button><div class="nav-dd-menu"><a href="/eventos.html">Agenda diária</a><a href="/guerra-mvp.html">Guerra de MVPs</a><a href="/invasao-mvp.html">Invasão de MVP</a><a href="/tesouro-perdido.html">Tesouro Perdido</a><a href="/ponto-quente.html">Ponto Quente</a><a href="/desafio-real.html">Desafio Real</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Eventos</button><div class="nav-dd-menu"><a href="/eventos.html">Agenda diária</a><a href="/fluxcp/?module=wiki&amp;action=battleground">Battleground</a></div></div>
                 <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
                 <a href="/download.html">Download</a>
             </nav>
@@ -48,15 +49,60 @@
     </header>
 
     <main id="conteudo">
-        <section class="page-head"><div class="wrap">
+        <section class="page-head page-head-art art-wiki"><div class="wrap">
             <h1>VIP</h1>
-            <p>O VIP ainda não está ativo no servidor. Jogar é grátis.</p>
+            <p>Opcional. Jogar no RagnaVerse é grátis, e o VIP só dá conforto e bônus.</p>
         </div></section>
 
         <div class="wrap page-body">
-            <section aria-labelledby="sit-t">
-                <h2 id="sit-t">Situação do VIP</h2>
-                <p class="note">O sistema de VIP ainda não foi ativado neste servidor: nenhuma conta recebe bônus de VIP e não há como ativá-lo hoje. Se isso mudar, avisamos nas Notícias e esta página passa a mostrar o que o VIP dá e como ativar.</p>
+            <section aria-labelledby="ben-t">
+                <h2 id="ben-t">O que o VIP dá <span class="rm-tag concluido">Disponível</span></h2>
+                <dl class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+                    <div class="kpi"><dt>EXP</dt><dd>+50%</dd><dd class="kpi-d">Sobre o EXP que você já ganha.</dd></div>
+                    <div class="kpi"><dt>Drop</dt><dd>+50%</dd><dd class="kpi-d">Sobre a chance de drop de itens.</dd></div>
+                    <div class="kpi"><dt>Armazém</dt><dd>Maior</dd><dd class="kpi-d">Mais espaço para guardar itens.</dd></div>
+                </dl>
+                <p class="note">E acesso à <strong>Sala VIP</strong>, uma área só para contas VIP.</p>
+            </section>
+
+            <section aria-labelledby="tk-t">
+                <h2 id="tk-t">Tickets e preços em cash</h2>
+                <div class="table-wrap" role="region" aria-label="Preços do Ticket VIP, role para o lado" tabindex="0">
+                    <table class="cmd-table">
+                        <thead><tr><th scope="col">Ticket</th><th scope="col">Duração</th><th scope="col">Preço</th><th scope="col">Por dia</th></tr></thead>
+                        <tbody>
+                            <tr><td>Ticket VIP 1 dia</td><td>1 dia</td><td>1.000 de cash</td><td>1.000</td></tr>
+                            <tr><td>Ticket VIP 7 dias</td><td>7 dias</td><td>5.000 de cash</td><td>cerca de 714</td></tr>
+                            <tr><td>Ticket VIP 30 dias <span class="rm-tag concluido">Melhor custo</span></td><td>30 dias</td><td>15.000 de cash</td><td>500</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section aria-labelledby="ps-t">
+                <h2 id="ps-t">Como ativar</h2>
+                <ol class="num-steps" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+                    <li><h3>Tenha cash</h3><p>Hoje o cash é creditado pela equipe. Peça a ela. Não existe compra de cash com dinheiro real.</p></li>
+                    <li><h3>Compre o ticket</h3><p>Na Loja de Cash do jogo, escolha o Ticket VIP de 1, 7 ou 30 dias.</p></li>
+                    <li><h3>Use o item</h3><p>Use o ticket no inventário para ativar o VIP pela duração escolhida.</p></li>
+                </ol>
+            </section>
+
+            <section aria-labelledby="on-t">
+                <h2 id="on-t">Onde usar</h2>
+                <div class="cols">
+                    <div class="card"><h3>Porteiro VIP</h3><p>Em Prontera, nas coordenadas 145, 194. Ele leva você à Sala VIP.</p></div>
+                    <div class="card"><h3>Comando <code>@salavip</code></h3><p>Digite no chat para ir à Sala VIP sem andar até o Porteiro.</p></div>
+                </div>
+            </section>
+
+            <section aria-labelledby="nao-t">
+                <h2 id="nao-t">O que o VIP não é</h2>
+                <ul class="top-list">
+                    <li>Não é obrigatório: quem não é VIP joga normalmente.</li>
+                    <li>Não é vendido por dinheiro real no site. Doações em dinheiro não existem hoje.</li>
+                    <li>Não é o comando <code>@vip</code> do jogo, que continua sendo exclusivo da equipe.</li>
+                </ul>
             </section>
         </div>
     </main>
