@@ -9,6 +9,12 @@ Nunca coloque senhas aqui: o repositório é público.
 - Arquivos: server/npc/mvpvsmvp.txt, server/npc/ativos.txt. Para valer: @reloadscript.
 - Como desligar: comentar a linha em server/npc/ativos.txt e @reloadscript.
 
+## 2026-12-06 — Aviso de MVP no jogo (@avisomvp)
+- Quem MATA um MVP no mapa onde ele nasce marca o horario sozinho. Com @avisomvp ligado, so essa pessoa recebe a mensagem (5 min antes e quando pode renascer). Ninguem mais ve. @avisomvp lista / limpar; GM 99: @avisomvp teste. Marcacoes somem no reinicio do servidor (os MVPs renascem). Nao conta MVP de evento.
+- Arquivos: server/npc/aviso_mvp.txt, server/npc/aviso_mvp_dados.txt (gerado por ragnarok-vps/gerar-mvps-json.ps1), server/npc/ativos.txt.
+- Para valer: @reloadscript.
+- Como desligar: comentar as duas linhas em server/npc/ativos.txt e @reloadscript.
+
 <!-- Modelo:
 ## AAAA-MM-DD — título curto (quem fez)
 - O quê / como funciona para o jogador (horário, prêmio, onde fica o NPC).
