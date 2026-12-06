@@ -262,6 +262,31 @@
   }
   if (document.getElementById('pq-historico')) { var pqLoad = function () { getJSON('/api/?endpoint=pontoquente').then(setPontoQuente); }; pqLoad(); setInterval(pqLoad, 30000); }
 
+  // ---------- Desafio Real (pagina desafio-real.html) ----------
+  function setDesafioReal(d) {
+    var ca = document.getElementById('dr-castelo'), hi = document.getElementById('dr-historico'), rk = document.getElementById('dr-ranking');
+    if (!ca || !hi || !rk) return;
+    ca.textContent = ''; hi.textContent = ''; rk.textContent = '';
+    function note(box, txt) { var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
+    if (!d || !d.available) { note(ca, 'Dados indisponíveis no momento.'); note(hi, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, 'Dados indisponíveis no momento.'); return; }
+    var fmt = new Intl.DateTimeFormat('pt-BR', { timeZone: C.timezone || 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    var p = document.createElement('p');
+    var b = document.createElement('b'); b.textContent = d.castelo.nome;
+    p.appendChild(document.createTextNode('Castelo da semana: ')); p.appendChild(b);
+    p.appendChild(document.createTextNode(d.castelo.guild ? '. Dona atual: ' + d.castelo.guild + '.' : '. Ainda sem dona: a guild que conquistar na próxima WoE passa a ter o Desafio Real.'));
+    ca.appendChild(p);
+    function dur(s) { return s === null ? '-' : Math.floor(s / 60) + 'min' + (s % 60) + 's'; }
+    if (!d.desafios.length) note(hi, 'Ainda não aconteceu nenhum desafio.');
+    else hi.appendChild(gmTable(['Quando', 'Castelo', 'Guild', 'MVP', 'Membros', 'Resultado'], d.desafios.map(function (v) {
+      return [fmt.format(new Date(v.inicio)), v.castelo, v.guild, v.boss, String(v.jogadores), v.status === 'vitoria' ? 'Vitória em ' + dur(v.tempo_s) : 'O MVP escapou'];
+    })));
+    if (!d.ranking.length) note(rk, 'Ainda não há guilds no ranking.');
+    else rk.appendChild(gmTable(['#', 'Guild', 'Vitórias', 'Derrotas', 'Melhor tempo'], d.ranking.map(function (r, i) {
+      return [String(i + 1), r.guild, String(r.vitorias), String(r.derrotas), dur(r.melhor_tempo_s)];
+    })));
+  }
+  if (document.getElementById('dr-historico')) { var drLoad = function () { getJSON('/api/?endpoint=castelo').then(setDesafioReal); }; drLoad(); setInterval(drLoad, 30000); }
+
   // ---------- Hora do servidor (rodape) ----------
   var copy = document.querySelector('.footer .copy');
   if (copy) {
