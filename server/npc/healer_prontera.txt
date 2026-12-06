@@ -1,0 +1,97 @@
+//===== RagnaVerse: Healer de Prontera (buffs por tipo de jogador) =====
+// Substitui o "Healer#prt" padrão (a linha dele em npc/custom/healer.txt fica comentada).
+// Menu: Normal / VIP / Casa / GM. Cada opção cura HP/SP e aplica os buffs do nível dela
+// (VIP inclui os do Normal; Casa inclui os do VIP; GM inclui tudo).
+//   Normal: Aumentar Agilidade + Bênção
+//   VIP   : + Kyrie Eleison + Angelus + comidinhas +2 em todos os status
+//   Casa  : + Glória + comidinhas +4 em todos os status
+//   GM    : todos os buffs de suporte listados em S_Buff + comidinhas +10
+// "Casa" = conta com casa alugada ativa (rent_isrenting, das casas). "VIP" = vip_status ativo.
+
+prontera,162,193,4	script	Healer#prt	909,{
+	set .@gm,( getgmlevel() >= .gm_level );
+	set .@vip,( vip_status(VIP_STATUS_ACTIVE) ? 1 : 0 );
+	set .@casa,( callfunc( "rent_isrenting",getcharid(3) ) ? 1 : 0 );
+
+	mes "[ ^0055FFHealer^000000 ]";
+	mes "Eu curo e abençoo os aventureiros de Prontera. Os buffs duram "+( .buff_ms / 60000 )+" minutos.";
+	mes " ";
+	mes "^0000FFNormal^000000: Agilidade + Bênção";
+	set .@cv$,( .@vip ? "^00AA00" : "^777777" );
+	mes .@cv$+"VIP^000000: + Kyrie, Angelus e comidinhas +2";
+	set .@cc$,( .@casa ? "^00AA00" : "^777777" );
+	mes .@cc$+"Casa^000000: + Glória e comidinhas +4";
+	set .@m,select( "Buffs Normal",
+		( .@vip ? "" : "^777777" )+"Buffs VIP",
+		( .@casa ? "" : "^777777" )+"Buffs da Casa",
+		( .@gm ? "^FF0000[GM]^000000 Todos os buffs" : "" ),
+		"Cancelar" );
+	if ( .@m == 2 && !.@vip ) {
+		next;
+		mes "[ ^0055FFHealer^000000 ]";
+		mes "Esta opção é só para ^FF0000VIP^000000. O Ticket VIP é vendido na Loja de Cash.";
+		close;
+	}
+	if ( .@m == 3 && !.@casa ) {
+		next;
+		mes "[ ^0055FFHealer^000000 ]";
+		mes "Esta opção é só para quem tem uma ^FF0000casa alugada^000000 ativa.";
+		close;
+	}
+	if ( .@m == 4 && !.@gm ) close;
+	if ( .@m == 5 ) close;
+	callsub S_Buff,.@m;
+	next;
+	mes "[ ^0055FFHealer^000000 ]";
+	mes "Pronto! Boa caçada!";
+	close;
+
+// nivel: 1 normal, 2 vip, 3 casa, 4 gm
+S_Buff:
+	set .@n,getarg(0);
+	set .@t,.buff_ms;
+	specialeffect2 EF_HEAL2;
+	percentheal 100,100;
+	// Normal
+	specialeffect2 EF_INCAGILITY;
+	sc_start SC_INCREASEAGI,.@t,10;
+	specialeffect2 EF_BLESSING;
+	sc_start SC_BLESSING,.@t,10;
+	if ( .@n >= 2 ) {
+		sc_start SC_KYRIE,.@t,10;
+		sc_start SC_ANGELUS,.@t,10;
+	}
+	if ( .@n >= 3 )
+		sc_start SC_GLORIA,.@t,5;
+	if ( .@n == 4 ) {
+		sc_start SC_IMPOSITIO,.@t,5;
+		sc_start SC_SUFFRAGIUM,.@t,3;
+		sc_start SC_MAGNIFICAT,.@t,5;
+		sc_start SC_ASSUMPTIO,.@t,5;
+		sc_start SC_ENDURE,.@t,10;
+		sc_start SC_CONCENTRATE,.@t,10;
+		sc_start SC_LOUD,.@t,1;
+		sc_start SC_WINDWALK,.@t,10;
+		sc_start SC_ADRENALINE,.@t,5;
+		sc_start SC_TWOHANDQUICKEN,.@t,10;
+	}
+	// comidinhas (+N em todos os status)
+	set .@f,0;
+	if ( .@n == 2 ) set .@f,2;
+	else if ( .@n == 3 ) set .@f,4;
+	else if ( .@n == 4 ) set .@f,10;
+	if ( .@f ) {
+		sc_start SC_STRFOOD,.@t,.@f;
+		sc_start SC_AGIFOOD,.@t,.@f;
+		sc_start SC_VITFOOD,.@t,.@f;
+		sc_start SC_INTFOOD,.@t,.@f;
+		sc_start SC_DEXFOOD,.@t,.@f;
+		sc_start SC_LUKFOOD,.@t,.@f;
+	}
+	return;
+
+OnInit:
+	set .gm_level,80;
+	set .buff_ms,1200000;	// 20 minutos
+	end;
+}
