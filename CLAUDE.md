@@ -49,7 +49,7 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 2. Esconder créditos de doação nos menus da conta e da loja do FluxCP (comentário para reativar).
 3. Confirmar que o log de drops (`enable-drop-log.ps1`) foi aplicado e o map-server reiniciado; gerar novo backup e **copiar o zip para o PC do dono**.
 4. Restringir o RDP (3389) por IP no Firewall HeavyHost; trocar a senha do Administrator do Windows (ainda é a do painel).
-5. Domínio + HTTPS (o Caddy emite certificado sozinho quando houver domínio apontando); trocar `ragnaverse.tech/.com` em canonical/sitemap/e-mails (ver `js/site-config.js`).
+5. Domínio: `achadosdoethan.com.br` (Cloudflare; registro A para 177.155.199.116, **nuvem cinza**, senão o jogo não passa). Site/canonical/sitemap já usam ele; falta trocar o endereço no `C:\ragnaverse\Caddyfile` e o `BaseURI`/cookie do FluxCP na VPS. E-mail `suporte@ragnaverse.com` ainda é de domínio inexistente.
 6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
 7. **BG do servidor antigo (Extended Battleground, 03/12/2026): instalada.** Os 8 modos estão no jogo e no site
    (wiki e ranking), todos testados em dupla. O pacote é de
