@@ -350,6 +350,45 @@ class RagnaLive {
         });
     }
 
+    /** Desafio Real: castelo da semana + dono, ultimos 10 desafios e top 10 guilds (tabelas castelo_real_*). */
+    public function castelo() {
+        return $this->cached('castelo', function () {
+            $out = ['available' => false, 'castelo' => null, 'desafios' => [], 'ranking' => []];
+            try {
+                $pdo = $this->pdo();
+                // ids de castelo da pre-renovacao (db/pre-re/castle_db.yml)
+                $mapas = ['aldeg_cas01' => [0, 'Neuschwanstein'], 'aldeg_cas02' => [1, 'Hohenschwangau'], 'aldeg_cas03' => [2, 'Nuernberg'], 'aldeg_cas04' => [3, 'Wuerzburg'], 'aldeg_cas05' => [4, 'Rothenburg'],
+                    'gefg_cas01' => [5, 'Repherion'], 'gefg_cas02' => [6, 'Eeyolbriggar'], 'gefg_cas03' => [7, 'Yesnelph'], 'gefg_cas04' => [8, 'Bergel'], 'gefg_cas05' => [9, 'Mersetzdeitz'],
+                    'payg_cas01' => [10, 'Bright Arbor'], 'payg_cas02' => [11, 'Scarlet Palace'], 'payg_cas03' => [12, 'Holy Shadow'], 'payg_cas04' => [13, 'Sacred Altar'], 'payg_cas05' => [14, 'Bamboo Grove Hill'],
+                    'prtg_cas01' => [15, 'Kriemhild'], 'prtg_cas02' => [16, 'Swanhild'], 'prtg_cas03' => [17, 'Fadhgridh'], 'prtg_cas04' => [18, 'Skoegul'], 'prtg_cas05' => [19, 'Gondul']];
+                $mapa = 'prtg_cas01';
+                $r = $pdo->query("SELECT `mapa` FROM `castelo_real_config` WHERE `id` = 1")->fetch();
+                if ($r && isset($mapas[$r['mapa']])) $mapa = $r['mapa'];
+                $st = $pdo->prepare("SELECT g.`name` FROM `guild_castle` c JOIN `guild` g ON g.`guild_id` = c.`guild_id` WHERE c.`castle_id` = ? AND c.`guild_id` > 0");
+                $st->execute([$mapas[$mapa][0]]);
+                $g = $st->fetch();
+                $out['castelo'] = ['mapa' => $mapa, 'nome' => $mapas[$mapa][1], 'guild' => $g ? $g['name'] : null];
+                $rows = $pdo->query("SELECT inicio, status, castelo, guild_nome, boss, jogadores, tempo_s FROM castelo_real_desafios WHERE status IN ('vitoria','derrota') ORDER BY id DESC LIMIT 10")->fetchAll();
+                foreach ($rows as $r) {
+                    $out['desafios'][] = [
+                        'inicio' => date('c', strtotime($r['inicio'])), 'status' => $r['status'], 'castelo' => isset($mapas[$r['castelo']]) ? $mapas[$r['castelo']][1] : $r['castelo'],
+                        'guild' => $r['guild_nome'], 'boss' => $r['boss'], 'jogadores' => (int) $r['jogadores'],
+                        'tempo_s' => $r['tempo_s'] === null ? null : (int) $r['tempo_s'],
+                    ];
+                }
+                $rows = $pdo->query("SELECT guild_nome, vitorias, derrotas, melhor_tempo_s FROM castelo_real_guilds ORDER BY vitorias DESC, derrotas ASC LIMIT 10")->fetchAll();
+                foreach ($rows as $r) {
+                    $out['ranking'][] = ['guild' => $r['guild_nome'], 'vitorias' => (int) $r['vitorias'], 'derrotas' => (int) $r['derrotas'],
+                        'melhor_tempo_s' => $r['melhor_tempo_s'] === null ? null : (int) $r['melhor_tempo_s']];
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::castelo: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
     public function drops($limit = 5) {
         $limit = max(1, min(20, (int) $limit));
         return $this->cached('drops' . $limit, function () use ($limit) {

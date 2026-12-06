@@ -10,3 +10,4 @@ mvpvsmvp.txt    # MVP vs MVP: 16:00 e 20:00, @mvpjoin/@mvpbet, aposta 300.000z p
 #invasao_mvp.txt    # desligado: Invasao de MVP (chefe cooperativo, 17:00 e 21:45). Rodar install-invasao-mvp.ps1 e testar com @invasaostart antes de ligar
 #tesouro_perdido.txt    # desligado: Tesouro Perdido (caca ao tesouro, 15:45 e 21:20). Rodar install-tesouro-perdido.ps1 e testar com @tesourostart antes de ligar
 #ponto_quente.txt    # desligado: Ponto Quente (zona que muda de lugar, 11:00 e 17:30). Rodar install-ponto-quente.ps1 e testar com @pontoquentestart antes de ligar
+#desafio_real.txt    # desligado: Desafio Real (MVP no castelo, exclusivo da guild dona, 20:30). Rodar install-desafio-real.ps1, definir @castelosemana e testar com @desafiostart antes de ligar

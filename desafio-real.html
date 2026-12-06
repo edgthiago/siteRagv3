@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-br" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Desafio Real | RagnaVerse</title>
+    <meta name="description" content="Evento exclusivo da guild dona do castelo da semana: um MVP invade o castelo todo dia e só os membros da guild enfrentam. Veja como funciona, prêmios e ranking.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="http://177.155.199.116/desafio-real.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Desafio Real | RagnaVerse">
+    <meta property="og:description" content="Evento exclusivo da guild dona do castelo da semana: um MVP invade o castelo todo dia e só os membros da guild enfrentam. Veja como funciona, prêmios e ranking.">
+    <meta property="og:image" content="http://177.155.199.116/assets/og-banner.jpg">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
+</head>
+<body>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="index.html#ficha">Ficha do servidor</a>
+                <a href="index.html#classes">Classes</a>
+                <a href="wiki.html">Wiki</a>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
+                <a href="download.html">Download</a>
+                <a href="noticias.html">Notícias</a>
+                <a href="/roadmap.html">Roadmap</a>
+                <a href="/guerra-mvp.html">Guerra de MVPs</a>
+                <a href="/invasao-mvp.html">Invasão de MVP</a>
+                <a href="/tesouro-perdido.html">Tesouro Perdido</a>
+                <a href="/ponto-quente.html">Ponto Quente</a>
+                <a href="/desafio-real.html" aria-current="page">Desafio Real</a>
+                <!-- DOACOES: link do menu oculto enquanto as doacoes nao estiverem abertas. Para reativar, remova o comentario: <a href="doacoes.html">Doações</a> -->
+            </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="conteudo">
+        <section class="page-head"><div class="wrap">
+            <h1>Desafio Real</h1>
+            <p>O evento exclusivo da guild dona do castelo da semana: todo dia um MVP invade o castelo, e só os membros da guild que o conquistou podem enfrentá-lo juntos.</p>
+        </div></section>
+
+        <div class="wrap page-body">
+            <p class="note" style="border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--panel)"><b>Em breve:</b> o Desafio Real ainda não começou a acontecer. Esta página explica como vai funcionar. O histórico e o ranking abaixo começam vazios e se preenchem sozinhos.</p>
+
+            <section aria-labelledby="dr-cs">
+                <h2 id="dr-cs">O castelo da semana</h2>
+                <div id="dr-castelo"><p class="note">Carregando...</p></div>
+                <p class="note">Em cada WoE só um castelo é liberado. A guild que o conquista é a dona até a próxima WoE, e o castelo da semana muda quando a equipe libera outro.</p>
+            </section>
+
+            <section aria-labelledby="dr-oq">
+                <h2 id="dr-oq">O que é</h2>
+                <p>Todos os dias às <b>20:30</b> (horário de Brasília), fora da WoE, um MVP sorteado invade o castelo da semana. O anúncio mostra o nome do MVP e da guild dona. Só os membros dessa guild entram, com o comando <code>@desafioreal</code>, e lutam juntos contra ele. Nenhuma outra guild consegue entrar.</p>
+                <p class="note">O MVP é sorteado entre os que têm nível de 60 a 99 e vida base de até 1.500.000. Você só descobre quem é no anúncio.</p>
+            </section>
+
+            <section aria-labelledby="dr-pp">
+                <h2 id="dr-pp">Passo a passo</h2>
+                <ol style="line-height:1.8;color:#c5cfef;padding-left:22px">
+                    <li><b>Anúncio:</b> todo o servidor vê que o castelo foi invadido e qual guild pode defendê-lo.</li>
+                    <li><b>Entrada (3 minutos):</b> os membros da guild dona digitam <code>@desafioreal</code> e são levados ao castelo.</li>
+                    <li><b>Luta (até 15 minutos):</b> a vida do MVP cresce 50% por membro além do primeiro. Quando chega a 50%, ele chama a Guarda Real (2 guardas por membro, no máximo 10).</li>
+                    <li><b>Fim:</b> se o MVP cair, a guild vence e todos recebem o prêmio. Se o tempo acabar, ele escapa e todos recebem um prêmio de consolo.</li>
+                    <li>Ao final todos voltam para Prontera, e o prêmio já está na mochila.</li>
+                </ol>
+            </section>
+
+            <section aria-labelledby="dr-pr">
+                <h2 id="dr-pr">Prêmios</h2>
+                <p>O prêmio é <b>Poring Coin</b>, trocada na Loja de Eventos. O MVP e a Guarda Real <b>não dropam itens</b>, para não inflar a economia do servidor.</p>
+                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                    <thead><tr><th>Situação</th><th>Poring Coin</th></tr></thead>
+                    <tbody>
+                        <tr><td>Vitória: participação (menos de 3 mortes)</td><td>20</td></tr>
+                        <tr><td>Bônus Sobrevivente: não morreu nenhuma vez</td><td>+8</td></tr>
+                        <tr><td>Bônus Golpe Final: deu o último golpe no MVP</td><td>+8</td></tr>
+                        <tr><td>Derrota (tempo esgotado): consolo para quem entrou</td><td>5</td></tr>
+                    </tbody>
+                </table></div>
+                <p class="note">Quem estiver offline quando o desafio acabar recebe o prêmio no próximo login. O ranking conta vitórias e derrotas da guild: o jogo não informa ao script o dano de cada jogador, então não existe ranking de dano.</p>
+            </section>
+
+            <section aria-labelledby="dr-cmd">
+                <h2 id="dr-cmd">Comandos</h2>
+                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                    <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>@desafioreal</code></td><td>Entra no castelo (só membros da guild dona, na abertura) ou volta a ele depois de morrer.</td></tr>
+                        <tr><td><code>@desafio</code></td><td>Mostra o castelo da semana, a guild dona e se há desafio agora.</td></tr>
+                        <tr><td><code>@desafiorank</code></td><td>Mostra o top 5 de guilds no jogo.</td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+
+            <section aria-labelledby="dr-hist">
+                <h2 id="dr-hist">Últimos desafios</h2>
+                <div id="dr-historico"><p class="note">Carregando...</p></div>
+            </section>
+
+            <section aria-labelledby="dr-rk">
+                <h2 id="dr-rk">Ranking de guilds</h2>
+                <div id="dr-ranking"><p class="note">Carregando...</p></div>
+                <p class="note">A página atualiza sozinha a cada 30 segundos.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-row">
+                <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="wiki.html">Wiki</a>
+                    <a href="download.html">Download</a>
+                    <a href="noticias.html">Notícias</a>
+                    <a href="/roadmap.html">Roadmap</a>
+                    <a href="/guerra-mvp.html">Guerra de MVPs</a>
+                <a href="/invasao-mvp.html">Invasão de MVP</a>
+                <a href="/tesouro-perdido.html">Tesouro Perdido</a>
+                <a href="/ponto-quente.html">Ponto Quente</a>
+                <a href="/desafio-real.html" aria-current="page">Desafio Real</a>
+                <a href="doacoes.html">Doações</a>
+                    <a href="#" class="js-discord" hidden>Discord</a>
+                    <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
+                </nav>
+            </div>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
+        </div>
+    </footer>
+
+    <script src="js/site-config.js"></script>
+    <script src="js/v2.js" defer></script>
+</body>
+</html>
