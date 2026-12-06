@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Tesouro Perdido | RagnaVerse</title>
+    <meta name="description" content="Caça ao tesouro com pistas: um baú escondido num campo aberto e o servidor inteiro atrás dele. Veja como funciona, prêmios e ranking.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="http://177.155.199.116/tesouro-perdido.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Tesouro Perdido | RagnaVerse">
+    <meta property="og:description" content="Caça ao tesouro com pistas: um baú escondido num campo aberto e o servidor inteiro atrás dele. Veja como funciona, prêmios e ranking.">
+    <meta property="og:image" content="http://177.155.199.116/assets/og-banner.jpg">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap">
+</head>
+<body>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="index.html#ficha">Ficha do servidor</a>
+                <a href="index.html#classes">Classes</a>
+                <a href="wiki.html">Wiki</a>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
+                <a href="download.html">Download</a>
+                <a href="noticias.html">Notícias</a>
+                <a href="/roadmap.html">Roadmap</a>
+                <a href="/guerra-mvp.html">Guerra de MVPs</a>
+                <a href="/invasao-mvp.html">Invasão de MVP</a>
+                <a href="/tesouro-perdido.html" aria-current="page">Tesouro Perdido</a>
+                <!-- DOACOES: link do menu oculto enquanto as doacoes nao estiverem abertas. Para reativar, remova o comentario: <a href="doacoes.html">Doações</a> -->
+            </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="conteudo">
+        <section class="page-head"><div class="wrap">
+            <h1>Tesouro Perdido</h1>
+            <p>Uma caça ao tesouro com pistas: um baú é escondido num campo aberto do mundo e o servidor inteiro corre atrás dele. O mais rápido leva o prêmio maior.</p>
+        </div></section>
+
+        <div class="wrap page-body">
+            <p class="note" style="border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--panel)"><b>Em breve:</b> o Tesouro Perdido ainda não começou a acontecer. Esta página explica como vai funcionar. O histórico e o ranking abaixo começam vazios e se preenchem sozinhos a cada caçada.</p>
+
+            <section aria-labelledby="tp-oq">
+                <h2 id="tp-oq">O que é</h2>
+                <p>Em horários fixos, o servidor sorteia um mapa aberto (campos ao redor de Prontera, Geffen, Payon, Morroc e Comodo) e esconde um baú numa posição aleatória dele. Ninguém sabe onde fica: as pistas saem aos poucos, no anúncio geral, e ficam cada vez mais precisas. Quem tem pressa e escolhe bem o caminho chega primeiro.</p>
+                <p class="note">É um evento solo e aberto a todos a partir do nível 30. Não há PvP nem aposta.</p>
+            </section>
+
+            <section aria-labelledby="tp-q">
+                <h2 id="tp-q">Quando acontece</h2>
+                <p>Planejado para todos os dias às <b>15:45</b> e <b>21:20</b> (horário de Brasília). Não começa durante a WoE. A caçada dura no máximo 10 minutos.</p>
+            </section>
+
+            <section aria-labelledby="tp-pp">
+                <h2 id="tp-pp">As pistas</h2>
+                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                    <thead><tr><th>Quando</th><th>Pista</th></tr></thead>
+                    <tbody>
+                        <tr><td>Início</td><td>A região: "nos arredores de Payon", por exemplo.</td></tr>
+                        <tr><td>Após 1min30s</td><td>O mapa exato (nome e código).</td></tr>
+                        <tr><td>Após 3 minutos</td><td>Uma faixa de coordenadas: X e Y entre dois valores de 100 em 100.</td></tr>
+                        <tr><td>Após 4min30s</td><td>As coordenadas exatas do baú.</td></tr>
+                    </tbody>
+                </table></div>
+                <p class="note">Perdeu um anúncio? Digite <code>@tesouro</code> e o jogo mostra todas as pistas já reveladas.</p>
+            </section>
+
+            <section aria-labelledby="tp-pr">
+                <h2 id="tp-pr">Prêmios</h2>
+                <p>O prêmio é <b>Poring Coin</b>, a mesma moeda dos outros eventos, trocada na Loja de Eventos. O baú <b>não dropa itens</b>: só moedas, para não inflar a economia do servidor.</p>
+                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                    <thead><tr><th>Quem chega</th><th>Poring Coin</th></tr></thead>
+                    <tbody>
+                        <tr><td>1º a abrir o baú</td><td>25</td></tr>
+                        <tr><td>2º (até 30 segundos depois do 1º)</td><td>10</td></tr>
+                        <tr><td>3º (dentro da mesma janela)</td><td>5</td></tr>
+                    </tbody>
+                </table></div>
+                <p class="note">Cada conta pega uma parte só. Se ninguém achar em 10 minutos, o baú some e o anúncio revela onde ele estava.</p>
+            </section>
+
+            <section aria-labelledby="tp-cmd">
+                <h2 id="tp-cmd">Comandos</h2>
+                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                    <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>@tesouro</code></td><td>Mostra as pistas da caçada em andamento (ou os horários, se não houver).</td></tr>
+                        <tr><td><code>@tesourorank</code></td><td>Mostra o top 5 de caçadores no jogo.</td></tr>
+                    </tbody>
+                </table></div>
+            </section>
+
+            <section aria-labelledby="tp-hist">
+                <h2 id="tp-hist">Últimas caçadas</h2>
+                <div id="tesouro-historico"><p class="note">Carregando...</p></div>
+            </section>
+
+            <section aria-labelledby="tp-rk">
+                <h2 id="tp-rk">Ranking de caçadores</h2>
+                <div id="tesouro-ranking"><p class="note">Carregando...</p></div>
+                <p class="note">Conta quantas vezes cada jogador chegou em 1º lugar. Contas da equipe não aparecem. A página atualiza sozinha a cada 30 segundos.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-row">
+                <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="wiki.html">Wiki</a>
+                    <a href="download.html">Download</a>
+                    <a href="noticias.html">Notícias</a>
+                    <a href="/roadmap.html">Roadmap</a>
+                    <a href="/guerra-mvp.html">Guerra de MVPs</a>
+                <a href="/invasao-mvp.html">Invasão de MVP</a>
+                <a href="/tesouro-perdido.html" aria-current="page">Tesouro Perdido</a>
+                <a href="doacoes.html">Doações</a>
+                    <a href="#" class="js-discord" hidden>Discord</a>
+                    <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
+                </nav>
+            </div>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
+        </div>
+    </footer>
+
+    <script src="js/site-config.js"></script>
+    <script src="js/v2.js" defer></script>
+</body>
+</html>

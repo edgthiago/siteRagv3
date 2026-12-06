@@ -223,6 +223,26 @@
   }
   if (document.getElementById('invasao-historico')) { var ivLoad = function () { getJSON('/api/?endpoint=invasao').then(setInvasao); }; ivLoad(); setInterval(ivLoad, 30000); }
 
+  // ---------- Tesouro Perdido (pagina tesouro-perdido.html) ----------
+  function setTesouro(d) {
+    var hi = document.getElementById('tesouro-historico'), rk = document.getElementById('tesouro-ranking');
+    if (!hi || !rk) return;
+    hi.textContent = ''; rk.textContent = '';
+    function note(box, txt) { var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
+    if (!d || !d.available) { note(hi, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, 'Dados indisponíveis no momento.'); return; }
+    var fmt = new Intl.DateTimeFormat('pt-BR', { timeZone: C.timezone || 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    if (!d.cacadas.length) note(hi, 'Ainda não aconteceu nenhuma caçada.');
+    else hi.appendChild(gmTable(['Quando', 'Mapa', 'Resultado', 'Achado por'], d.cacadas.map(function (v) {
+      var res = v.status === 'achado' ? 'Achado em ' + Math.floor(v.tempo_s / 60) + 'min' + (v.tempo_s % 60) + 's' : 'Ninguém achou';
+      return [fmt.format(new Date(v.inicio)), v.mapa, res, v.achado_por || '-'];
+    })));
+    if (!d.ranking.length) note(rk, 'Ainda não há caçadores no ranking.');
+    else rk.appendChild(gmTable(['#', 'Jogador', 'Vezes em 1º', 'Prêmios'], d.ranking.map(function (r, i) {
+      return [String(i + 1), r.nome, String(r.tesouros), String(r.premios)];
+    })));
+  }
+  if (document.getElementById('tesouro-historico')) { var tpLoad = function () { getJSON('/api/?endpoint=tesouro').then(setTesouro); }; tpLoad(); setInterval(tpLoad, 30000); }
+
   // ---------- Hora do servidor (rodape) ----------
   var copy = document.querySelector('.footer .copy');
   if (copy) {

@@ -8,3 +8,4 @@ point_guild.txt    # Point Guild: @pointguild (GM) cria marcador; lider ativa 4 
 mvpvsmvp.txt    # MVP vs MVP: 16:00 e 20:00, @mvpjoin/@mvpbet, aposta 300.000z paga 1.500.000z (GM: @mvpstart)
 #guerra_mvp.txt    # desligado: Guerra de MVPs (torneio de 8 MVPs, sabado 21:00). Rodar install-guerra-mvp.ps1 e testar com @guerrastart antes de ligar
 #invasao_mvp.txt    # desligado: Invasao de MVP (chefe cooperativo, 17:00 e 21:45). Rodar install-invasao-mvp.ps1 e testar com @invasaostart antes de ligar
+#tesouro_perdido.txt    # desligado: Tesouro Perdido (caca ao tesouro, 15:45 e 21:20). Rodar install-tesouro-perdido.ps1 e testar com @tesourostart antes de ligar
