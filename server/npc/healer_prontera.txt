@@ -1,0 +1,102 @@
+//===== RagnaVerse: Healer de Prontera (buffs por tipo de jogador) =====
+// Substitui o "Healer#prt" padrão (a linha dele em npc/custom/healer.txt fica comentada).
+// Sem janela: ao clicar aplica automaticamente o melhor nível do jogador (GM > Casa > VIP > Normal). Cada nível cura HP/SP e aplica os buffs do nível dela
+// (VIP inclui os do Normal; Casa inclui os do VIP; GM inclui tudo).
+//   Normal (2 min): Aumentar Agilidade + Bênção
+//   VIP    (5 min): + Kyrie Eleison + Angelus + comidinhas +2 em todos os status
+//   Casa   (5 min): + Glória + comidinhas +4 em todos os status
+//   GM    (20 min): todos os buffs de suporte listados em RV_HealerBuff + comidinhas +10
+// "Casa" = conta com casa alugada ativa (rent_isrenting, das casas). "VIP" = vip_status ativo.
+// (desativado durante a WoE) Quem tem casa também recebe os buffs da Casa por mensagem (whisper) ao NPC "Buff", 1 vez por minuto:
+//   /w "NPC:Buff" buff
+
+// nivel: 1 normal, 2 vip, 3 casa, 4 gm
+function	script	RV_HealerBuff	{
+	set .@n,getarg(0);
+	if ( .@n == 1 ) set .@t,120000;			// 2 min
+	else if ( .@n == 4 ) set .@t,1200000;	// 20 min
+	else set .@t,300000;					// 5 min (vip e casa)
+	specialeffect2 EF_HEAL2;
+	percentheal 100,100;
+	specialeffect2 EF_INCAGILITY;
+	sc_start SC_INCREASEAGI,.@t,10;
+	specialeffect2 EF_BLESSING;
+	sc_start SC_BLESSING,.@t,10;
+	if ( .@n >= 2 ) {
+		sc_start SC_KYRIE,.@t,10;
+		sc_start SC_ANGELUS,.@t,10;
+	}
+	if ( .@n >= 3 )
+		sc_start SC_GLORIA,.@t,5;
+	if ( .@n == 4 ) {
+		sc_start SC_IMPOSITIO,.@t,5;
+		sc_start SC_SUFFRAGIUM,.@t,3;
+		sc_start SC_MAGNIFICAT,.@t,5;
+		sc_start SC_ASSUMPTIO,.@t,5;
+		sc_start SC_ENDURE,.@t,10;
+		sc_start SC_CONCENTRATE,.@t,10;
+		sc_start SC_LOUD,.@t,1;
+		sc_start SC_WINDWALK,.@t,10;
+		sc_start SC_ADRENALINE,.@t,5;
+		sc_start SC_TWOHANDQUICKEN,.@t,10;
+	}
+	// comidinhas (+N em todos os status)
+	set .@f,0;
+	if ( .@n == 2 ) set .@f,2;
+	else if ( .@n == 3 ) set .@f,4;
+	else if ( .@n == 4 ) set .@f,10;
+	if ( .@f ) {
+		sc_start SC_STRFOOD,.@t,.@f;
+		sc_start SC_AGIFOOD,.@t,.@f;
+		sc_start SC_VITFOOD,.@t,.@f;
+		sc_start SC_INTFOOD,.@t,.@f;
+		sc_start SC_DEXFOOD,.@t,.@f;
+		sc_start SC_LUKFOOD,.@t,.@f;
+	}
+	return;
+}
+
+prontera,162,193,4	script	Healer#prt	909,{
+	// automatico ao clicar, sem janela: aplica o melhor nivel a que o jogador tem direito (GM > Casa > VIP > Normal)
+	if ( getgmlevel() >= .gm_level ) {
+		set .@n,4;
+		set .@nome$,"GM (20 min)";
+	} else if ( callfunc( "rent_isrenting",getcharid(3) ) ) {
+		set .@n,3;
+		set .@nome$,"Casa (5 min)";
+	} else if ( vip_status(VIP_STATUS_ACTIVE) ) {
+		set .@n,2;
+		set .@nome$,"VIP (5 min)";
+	} else {
+		set .@n,1;
+		set .@nome$,"Normal (2 min)";
+	}
+	callfunc "RV_HealerBuff",.@n;
+	message strcharinfo(0),"[Healer] Buffs "+.@nome$+" aplicados!";
+	end;
+OnInit:
+	set .gm_level,80;
+	end;
+}
+
+// Pedido por mensagem (só casa): /w "NPC:Buff" buff   -> buffs da Casa, 1 vez por minuto
+-	script	Buff	-1,{
+OnWhisperGlobal:
+	if ( Hp <= 0 ) end;
+	if ( agitcheck() || agitcheck2() ) {
+		message strcharinfo(0),"[Buff] Pedido por mensagem desativado durante a WoE.";
+		end;
+	}
+	if ( !callfunc( "rent_isrenting",getcharid(3) ) ) {
+		message strcharinfo(0),"[Buff] Só para quem tem casa alugada ativa.";
+		end;
+	}
+	if ( rv_buff_cd > gettimetick(2) ) {
+		message strcharinfo(0),"[Buff] Aguarde "+( rv_buff_cd - gettimetick(2) )+" segundo(s) para pedir de novo.";
+		end;
+	}
+	set rv_buff_cd,gettimetick(2) + 60;
+	callfunc "RV_HealerBuff",3;
+	message strcharinfo(0),"[Buff] Buffs da Casa aplicados (5 minutos).";
+	end;
+}

@@ -11,3 +11,9 @@ mvpvsmvp.txt    # MVP vs MVP: 16:00 e 20:00, @mvpjoin/@mvpbet, aposta 300.000z p
 #tesouro_perdido.txt    # desligado: Tesouro Perdido (caca ao tesouro, 15:45 e 21:20). Rodar install-tesouro-perdido.ps1 e testar com @tesourostart antes de ligar
 #ponto_quente.txt    # desligado: Ponto Quente (zona que muda de lugar, 11:00 e 17:30). Rodar install-ponto-quente.ps1 e testar com @pontoquentestart antes de ligar
 #desafio_real.txt    # desligado: Desafio Real (MVP no castelo, exclusivo da guild dona, 20:30). Rodar install-desafio-real.ps1, definir @castelosemana e testar com @desafiostart antes de ligar
+rotd.txt    # ROTD (Raca do Dia): bonus de EXP 100% + 0.5% de Poring Coin ao matar a raca do dia; NPC em Prontera 164,204 e nas cidades (Jawaii, Ayothaya, Malangdo, Lighthalzen, Hugel); troca de raca por 1KK (GM: menu proprio)
+mvp_ranking.txt    # Ranking de MVP: estatuas Top 3 em Prontera, Cacador MVP e premio mensal por RODEX (rodar install-mvp-ranking.ps1 antes; GM: @fecharranking)
+healer_prontera.txt    # Healer de Prontera: menu Normal/VIP/Casa/GM com buffs e comidinhas (substitui o Healer#prt padrao; linha dele comentada em C:\rathena\npc\custom\healer.txt, backup .ragnaverse.bak)
+aviso_mvp_dados.txt    # Aviso de MVP (dados): tempos de respawn gerados por ragnarok-vps\gerar-mvps-json.ps1; carregar ANTES do aviso_mvp.txt
+aviso_mvp.txt    # Aviso de MVP: @avisomvp avisa SO quem matou o MVP quando ele puder renascer (5 min antes e na hora). Cronometro no site e para quem nao matou
+abrir_caixas.txt    # Auxiliar de Caixas Premium (Sala VIP, quiz_02 346,386): abre todas as caixas de uma vez, em lotes (sem travar o servidor)

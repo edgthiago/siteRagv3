@@ -1,0 +1,168 @@
+//===== RagnaVerse: Aviso de MVP (@avisomvp) ==========================================
+//= Quem MATA um MVP no mapa onde ele nasce naturalmente tem o horario marcado
+//= automaticamente. Se ligou o aviso (@avisomvp), recebe uma mensagem SO PARA ELE quando
+//= falta 5 minutos e quando o MVP pode renascer. Quem nao matou nao recebe nada
+//= (para esses existe o Cronometro de MVP no site, onde cada um marca a hora).
+//=
+//= Detalhes:
+//=  - Os tempos vem de aviso_mvp_dados.txt (gerado de npc\pre-re por gerar-mvps-json.ps1).
+//=  - MVPs de evento (Invasao, Guerra, MVP vs MVP) morrem em mapas de evento: nao contam.
+//=  - Se o servidor reiniciar, os MVPs renascem na hora: marcacoes anteriores sao descartadas.
+//=  - Vale para quem deu o golpe final (nao para o grupo todo).
+//=  - Comandos: @avisomvp (liga/desliga)  @avisomvp lista  @avisomvp limpar
+//=             GM 99: @avisomvp teste (simula um MVP abrindo em 30 segundos)
+//= Textos sem acentos: o cliente usa codepage do Windows.
+//=====================================================================================
+
+-	script	AvisoMVP	-1,{
+
+OnInit:
+	// ---- configuracao ----
+	.pre = 5;         // avisa tantos minutos ANTES da janela abrir (0 = so ao abrir)
+	.guarda = 30;     // minutos depois do fim da janela ate esquecer a marcacao
+	.gm_teste = 99;   // nivel de GM que pode usar @avisomvp teste
+	// ---- fim da configuracao ----
+	if (!$@avmvp_boot) $@avmvp_boot = gettimetick(2);  // $@ some quando o servidor reinicia (e nao no @reloadscript)
+	bindatcmd "avisomvp", strnpcinfo(0) + "::OnCmd", 0, 99;
+	initnpctimer;
+	end;
+
+// confere os jogadores online a cada 15 segundos
+OnTimer15000:
+	stopnpctimer;
+	.@n = getunits(BL_PC, .@gid);
+	for (.@i = 0; .@i < .@n; ++.@i) {
+		if (attachrid(.@gid[.@i])) {
+			callsub L_Checar;
+			detachrid;
+		}
+	}
+	initnpctimer;
+	end;
+
+// ao entrar no jogo: avisa se a janela abriu enquanto estava fora
+OnPCLoginEvent:
+	sleep2 4000;
+	callsub L_Checar;
+	end;
+
+// ---- MVP morto por jogador ----
+OnNPCKillEvent:
+	if (getmonsterinfo(killedrid, MOB_MVPEXP) <= 0) end;
+	.@mapa$ = strcharinfo(3);
+	.@d$ = "AvisoMVP_Dados";
+	.@tot = getvariableofnpc(.n, .@d$);
+	.@ix = -1;
+	for (.@i = 0; .@i < .@tot; ++.@i) {
+		if (getvariableofnpc(.id[.@i], .@d$) == killedrid && getvariableofnpc(.mapa$[.@i], .@d$) == .@mapa$) {
+			.@ix = .@i;
+			break;
+		}
+	}
+	if (.@ix < 0) end;      // nao e um spawn natural de MVP (evento, invocacao, outro mapa)
+	.@min = getvariableofnpc(.min[.@ix], .@d$);
+	.@var = getvariableofnpc(.var[.@ix], .@d$);
+	.@agora = gettimetick(2);
+	// procura a entrada do mesmo MVP/mapa; senao um espaco livre; senao acrescenta
+	.@slot = -1;
+	.@tam = getarraysize(avmvp_id);
+	for (.@j = 0; .@j < .@tam; ++.@j) {
+		if (avmvp_id[.@j] == killedrid && avmvp_map$[.@j] == .@mapa$) { .@slot = .@j; break; }
+		if (.@slot < 0 && avmvp_id[.@j] == 0) .@slot = .@j;
+	}
+	if (.@slot < 0) .@slot = .@tam;
+	avmvp_id[.@slot] = killedrid;
+	avmvp_map$[.@slot] = .@mapa$;
+	avmvp_k[.@slot] = .@agora;
+	avmvp_ini[.@slot] = .@agora + .@min * 60;
+	avmvp_fim[.@slot] = .@agora + (.@min + .@var) * 60;
+	avmvp_f[.@slot] = 0;
+	if (avmvp_on)
+		announce "[Aviso MVP] " + getmonsterinfo(killedrid, MOB_NAME) + " marcado. Pode renascer em " + .@min + " minutos (em " + .@mapa$ + ").", bc_self, 0xFFCC33;
+	end;
+
+// ---- @avisomvp ----
+OnCmd:
+	.@p$ = (.@atcmd_numparameters > 0) ? .@atcmd_parameters$[0] : "";
+	if (.@p$ == "lista") {
+		callsub L_Lista;
+		end;
+	}
+	if (.@p$ == "limpar") {
+		deletearray avmvp_id[0], getarraysize(avmvp_id);
+		deletearray avmvp_map$[0], getarraysize(avmvp_map$);
+		deletearray avmvp_k[0], getarraysize(avmvp_k);
+		deletearray avmvp_ini[0], getarraysize(avmvp_ini);
+		deletearray avmvp_fim[0], getarraysize(avmvp_fim);
+		deletearray avmvp_f[0], getarraysize(avmvp_f);
+		dispbottom "[Aviso MVP] Marcacoes apagadas.";
+		end;
+	}
+	if (.@p$ == "teste" && getgmlevel() >= .gm_teste) {
+		// Baphomet em prt_maze03: a janela abre em 30 segundos e dura 10 minutos
+		.@agora = gettimetick(2);
+		avmvp_id[0] = 1039; avmvp_map$[0] = "prt_maze03"; avmvp_k[0] = .@agora;
+		avmvp_ini[0] = .@agora + 30; avmvp_fim[0] = .@agora + 630; avmvp_f[0] = 1;
+		avmvp_on = 1;
+		dispbottom "[Aviso MVP] TESTE: Baphomet abre em 30 segundos (voce deve receber o aviso).";
+		end;
+	}
+	if (.@p$ != "") {
+		dispbottom "[Aviso MVP] Use: @avisomvp (liga/desliga), @avisomvp lista, @avisomvp limpar.";
+		end;
+	}
+	avmvp_on = !avmvp_on;
+	if (avmvp_on) {
+		dispbottom "[Aviso MVP] LIGADO. Quando voce matar um MVP, aviso quando ele puder renascer (" + .pre + " min antes e na hora).";
+		dispbottom "[Aviso MVP] Veja os tempos com @avisomvp lista. Quem nao matou pode usar o Cronometro de MVP no site.";
+		callsub L_Checar;
+	} else {
+		dispbottom "[Aviso MVP] DESLIGADO. Suas marcacoes continuam sendo guardadas; use @avisomvp para ligar de novo.";
+	}
+	end;
+
+// ---- confere as marcacoes do jogador atual e manda os avisos ----
+L_Checar:
+	if (!avmvp_on) return;
+	.@agora = gettimetick(2);
+	.@tam = getarraysize(avmvp_id);
+	for (.@i = 0; .@i < .@tam; ++.@i) {
+		if (avmvp_id[.@i] == 0) continue;
+		// reiniciou o servidor depois da morte (MVP ja renasceu) ou ja passou da hora: esquece
+		if (avmvp_k[.@i] < $@avmvp_boot || .@agora > avmvp_fim[.@i] + .guarda * 60) {
+			avmvp_id[.@i] = 0;
+			continue;
+		}
+		.@nome$ = getmonsterinfo(avmvp_id[.@i], MOB_NAME);
+		if (.@agora >= avmvp_ini[.@i]) {
+			if (!(avmvp_f[.@i] & 2)) {
+				avmvp_f[.@i] |= 3;
+				if (.@agora <= avmvp_fim[.@i])
+					announce "[Aviso MVP] " + .@nome$ + " PODE TER RENASCIDO em " + avmvp_map$[.@i] + "! Janela de mais " + ((avmvp_fim[.@i] - .@agora) / 60) + " minutos.", bc_self, 0x55FF55;
+			}
+		} else if (.pre > 0 && .@agora >= avmvp_ini[.@i] - .pre * 60 && !(avmvp_f[.@i] & 1)) {
+			avmvp_f[.@i] |= 1;
+			announce "[Aviso MVP] " + .@nome$ + " pode renascer em " + ((avmvp_ini[.@i] - .@agora + 59) / 60) + " minuto(s) em " + avmvp_map$[.@i] + ".", bc_self, 0xFFCC33;
+		}
+	}
+	return;
+
+L_Lista:
+	.@agora = gettimetick(2);
+	.@tam = getarraysize(avmvp_id);
+	.@c = 0;
+	dispbottom "[Aviso MVP] Aviso " + (avmvp_on ? "LIGADO" : "DESLIGADO (use @avisomvp)") + ". Seus MVPs marcados:";
+	for (.@i = 0; .@i < .@tam; ++.@i) {
+		if (avmvp_id[.@i] == 0 || avmvp_k[.@i] < $@avmvp_boot || .@agora > avmvp_fim[.@i] + .guarda * 60) continue;
+		++.@c;
+		.@nome$ = getmonsterinfo(avmvp_id[.@i], MOB_NAME) + " (" + avmvp_map$[.@i] + "): ";
+		if (.@agora < avmvp_ini[.@i])
+			dispbottom .@nome$ + "abre em " + ((avmvp_ini[.@i] - .@agora + 59) / 60) + " min.";
+		else if (.@agora <= avmvp_fim[.@i])
+			dispbottom .@nome$ + "PODE TER RENASCIDO (janela por mais " + ((avmvp_fim[.@i] - .@agora) / 60) + " min).";
+		else
+			dispbottom .@nome$ + "ja devia ter renascido.";
+	}
+	if (!.@c) dispbottom "Nenhum. Mate um MVP no mapa dele e ele entra aqui sozinho.";
+	return;
+}

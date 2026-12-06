@@ -287,6 +287,76 @@
   }
   if (document.getElementById('dr-historico')) { var drLoad = function () { getJSON('/api/?endpoint=castelo').then(setDesafioReal); }; drLoad(); setInterval(drLoad, 30000); }
 
+  // ---------- Ranking de MVP (pagina ranking-mvp.html) ----------
+  // Desenho do personagem: ilustracao feita de cor de cabelo, sexo, classe e se usa chapeu. A estatua no jogo mostra o visual exato.
+  var MVP_HAIR = ['#6b4a2b', '#e0c04a', '#c94a4a', '#4a7bd0', '#4aa86b', '#8a5ad0', '#d97fb4', '#2b2b33', '#e8e8ee'];
+  var MVP_FAM = { novice: '#9aa4bd', sword: '#c0463c', mage: '#3f6fd0', archer: '#3f9a5c', acolyte: '#e8e2cf', merchant: '#a87a3c', thief: '#6a4a9a', special: '#d0a030' };
+  var MVP_ARMA = {
+    sword: '<path d="M80 92 L80 40" stroke="#dfe6f5" stroke-width="3"/><path d="M74 92 H86" stroke="#c9a23a" stroke-width="3"/>',
+    mage: '<path d="M80 96 L80 42" stroke="#8a5a2b" stroke-width="3"/><circle cx="80" cy="38" r="6" fill="#7fd0ff"/>',
+    archer: '<path d="M78 48 Q96 70 78 96" stroke="#8a5a2b" stroke-width="3" fill="none"/><path d="M78 48 L78 96" stroke="#dfe6f5" stroke-width="1"/>',
+    acolyte: '<path d="M50 70 V90 M42 78 H58" stroke="#c9a23a" stroke-width="3"/>',
+    merchant: '<rect x="68" y="80" width="16" height="14" rx="3" fill="#6b4a1f"/>',
+    thief: '<path d="M80 96 L84 70" stroke="#dfe6f5" stroke-width="3"/>',
+    special: '<path d="M80 60 l3 7 7 1 -5 5 2 7 -7 -4 -7 4 2 -7 -5 -5 7 -1z" fill="#ffd45c"/>'
+  };
+  function mvpAvatar(p) {
+    var l = p.look, hair = MVP_HAIR[l.hair_color % MVP_HAIR.length] || MVP_HAIR[0], cor = MVP_FAM[p.family] || MVP_FAM.novice, f = l.sex === 'F';
+    var s = '<svg viewBox="0 0 100 130" width="120" height="156" role="img" aria-label="Personagem ' + p.class + '" xmlns="http://www.w3.org/2000/svg">';
+    s += '<ellipse cx="50" cy="122" rx="30" ry="6" fill="rgba(0,0,0,.35)"/>';
+    s += '<rect x="34" y="88" width="12" height="30" rx="4" fill="#2c3354"/><rect x="54" y="88" width="12" height="30" rx="4" fill="#2c3354"/>';
+    s += '<rect x="30" y="52" width="40" height="44" rx="10" fill="' + cor + '"/>';
+    s += '<rect x="22" y="56" width="10" height="30" rx="5" fill="' + cor + '"/><rect x="68" y="56" width="10" height="30" rx="5" fill="' + cor + '"/>';
+    s += (MVP_ARMA[p.family] || '');
+    if (f) s += '<path d="M28 34 Q26 66 36 72 L36 40Z M72 34 Q74 66 64 72 L64 40Z" fill="' + hair + '"/>';
+    s += '<circle cx="50" cy="34" r="19" fill="#f2cfa5"/>';
+    s += '<path d="M30 34 Q30 12 50 13 Q70 12 70 34 Q62 22 50 24 Q38 22 30 34Z" fill="' + hair + '"/>';
+    s += '<circle cx="43" cy="37" r="2.2" fill="#2a2a3a"/><circle cx="57" cy="37" r="2.2" fill="#2a2a3a"/><path d="M45 45 Q50 49 55 45" stroke="#a5604a" stroke-width="1.6" fill="none"/>';
+    if (l.head_top > 0) s += '<path d="M33 18 L38 4 L45 14 L50 2 L55 14 L62 4 L67 18Z" fill="#e8c24a" stroke="#a8841c" stroke-width="1"/>';
+    return s + '</svg>';
+  }
+  function mvpFig(p, destaque) {
+    var d = document.createElement('div'); d.className = 'mvp-fig' + (destaque ? ' mvp-fig-' + p.pos : '');
+    var medalha = ['', '🥇', '🥈', '🥉'][p.pos] || '';
+    var av = document.createElement('div'); av.className = 'mvp-av'; av.innerHTML = mvpAvatar(p); d.appendChild(av);
+    var n = document.createElement('b'); n.textContent = medalha + ' ' + p.name; d.appendChild(n);
+    var c = document.createElement('span'); c.className = 'mvp-cls';
+    c.textContent = p.class + (p.level ? ' · nv ' + p.level : '') + (p.guild ? ' · ' + p.guild : ''); d.appendChild(c);
+    var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.kills + ' MVPs'; d.appendChild(k);
+    if (p.premio) { var pr = document.createElement('span'); pr.className = 'mvp-pr'; pr.textContent = 'Prêmio: ' + p.premio; d.appendChild(pr); }
+    return d;
+  }
+  function mvpPodio(box, lista, destaque) {
+    box.textContent = '';
+    var ordem = [1, 2, 3], row = document.createElement('div'); row.className = 'mvp-podio';
+    ordem.forEach(function (pos) {
+      var p = lista.filter(function (x) { return x.pos === pos; })[0];
+      var col = document.createElement('div'); col.className = 'mvp-col mvp-col-' + pos;
+      if (p) col.appendChild(mvpFig(p, destaque));
+      var ped = document.createElement('div'); ped.className = 'mvp-ped'; ped.textContent = pos + 'º'; col.appendChild(ped);
+      row.appendChild(col);
+    });
+    box.appendChild(row);
+  }
+  function setMvp(d) {
+    var po = document.getElementById('mvp-podio'), rk = document.getElementById('mvp-ranking'), hl = document.getElementById('mvp-hall'), pe = document.getElementById('mvp-periodo');
+    if (!po || !rk || !hl) return;
+    function note(box, txt) { box.textContent = ''; var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
+    if (!d || !d.available) { note(po, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, ''); note(hl, ''); return; }
+    if (pe && d.periodo) { var m = d.periodo.split('-'); pe.textContent = m[1] + '/' + m[0]; }
+    if (!d.ranking.length) { note(po, 'Ninguém matou um MVP neste mês ainda. O primeiro a cair no ranking aparece aqui!'); note(rk, 'Ranking vazio.'); }
+    else {
+      mvpPodio(po, d.ranking.slice(0, 3), true);
+      rk.textContent = '';
+      rk.appendChild(gmTable(['#', 'Personagem', 'Classe', 'Guild', 'MVPs mortos'], d.ranking.map(function (r) {
+        return [String(r.pos), r.name, r.class, r.guild || '-', String(r.kills)];
+      })));
+    }
+    if (!d.hall.top.length) note(hl, 'A primeira premiação acontece na virada do mês.');
+    else { var h = document.createElement('div'); mvpPodio(h, d.hall.top, false); hl.textContent = ''; var t = document.createElement('p'); t.className = 'note'; t.textContent = 'Período ' + d.hall.periodo; hl.appendChild(t); hl.appendChild(h); }
+  }
+  if (document.getElementById('mvp-podio')) { var mvpLoad = function () { getJSON('/api/?endpoint=mvp').then(setMvp); }; mvpLoad(); setInterval(mvpLoad, 30000); }
+
   // ---------- Hora do servidor (rodape) ----------
   var copy = document.querySelector('.footer .copy');
   if (copy) {
@@ -407,4 +477,18 @@
       if (empty) empty.hidden = shown > 0;
     });
   });
+
+  // Pagina de eventos: destaca o proximo horario (Brasilia, UTC-3)
+  var agDia = document.getElementById('agenda-dia');
+  if (agDia) {
+    var agora = new Date(Date.now() - 3 * 3600 * 1000), min = agora.getUTCHours() * 60 + agora.getUTCMinutes();
+    var linhas = agDia.querySelectorAll('tbody tr'), prox = null;
+    for (var i = 0; i < linhas.length; i++) { if (+linhas[i].getAttribute('data-h') >= min) { prox = linhas[i]; break; } }
+    if (!prox && linhas.length) prox = linhas[0];
+    if (prox) {
+      prox.style.background = 'rgba(255, 178, 36, .12)';
+      var ap = document.getElementById('agenda-prox');
+      if (ap) ap.textContent = 'Próximo: ' + prox.cells[1].textContent + ' às ' + prox.cells[0].textContent + '.';
+    }
+  }
 })();

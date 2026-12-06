@@ -33,7 +33,7 @@ OnIniciar:
 	.@gmname$ = strcharinfo(0);                  // quem chamou (@mvpstart) recebe o motivo se nao der para iniciar
 	if (.@gm) detachrid;
 	if (.mvpn < 2) {
-		debugmes "[MVP vs MVP] Menos de 2 MVPs na lista; evento nao iniciado.";
+		debugmes "[MVP vs MVP] Menos de 2 MVPs na lista; evento não iniciado.";
 		end;
 	}
 	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");   // @mvpstart forcar: ignora a WoE
@@ -43,7 +43,7 @@ OnIniciar:
 		end;
 	}
 	if ($eventdice) {                        // o Dice usa o mesmo mapa (quiz_01)
-		debugmes "[MVP vs MVP] Nao iniciado: Dice em andamento.";
+		debugmes "[MVP vs MVP] Não iniciado: Dice em andamento.";
 		if (.@gm) message .@gmname$, "Não iniciado: o evento Dice está em andamento.";
 		end;
 	}
@@ -77,7 +77,7 @@ OnIniciar:
 	sleep 3000;
 
 	if (getmapusers(.map$) < 1) {
-		announce .npc$ + " Não ha participantes suficientes. Evento cancelado.", bc_all;
+		announce .npc$ + " Não há participantes suficientes. Evento cancelado.", bc_all;
 		.start = 0;
 		end;
 	}
@@ -258,7 +258,7 @@ OnEventBet:
 	mes .npc$;
 	mes "Você tem certeza que quer apostar " + F_InsertComma(.bet_cost) + "z no MVP [" + .@s + "] " + (.@s == 1 ? .na$ : .nb$) + "?";
 	next;
-	if (select("Sim:Nao") == 2) close;
+	if (select("Sim:Não") == 2) close;
 	// o dialogo demora: confere tudo de novo
 	if (.start != 3) {
 		mes .npc$;
@@ -267,7 +267,7 @@ OnEventBet:
 	}
 	if (Zeny < .bet_cost || inarray(.bet_aid, getcharid(3)) >= 0) {
 		mes .npc$;
-		mes "Não foi possivel registrar a aposta. Nada foi cobrado.";
+		mes "Não foi possível registrar a aposta. Nada foi cobrado.";
 		close;
 	}
 	Zeny -= .bet_cost;
@@ -293,7 +293,7 @@ OnEventJoin:
 	}
 	.@m$ = strcharinfo(3);
 	if (getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_BATTLEGROUND) || compare(.@m$, "@")) {
-		message strcharinfo(0), "Não da para entrar daqui (PvP, WoE, Batalha Campal ou instância).";
+		message strcharinfo(0), "Não dá para entrar daqui (PvP, WoE, Batalha Campal ou instância).";
 		end;
 	}
 	setpcblock PCBLOCK_ATTACK | PCBLOCK_IMMUNE, true;

@@ -1,20 +1,20 @@
 //===== rAthena Script =======================================
-//= RagnaVerse - Evento PvP (Ãºltimo sobrevivente) em mapa fixo
-//===== InstalaÃ§Ã£o ===========================================
-//= Fica em server/npc/ do repositÃ³rio (ligado ao rAthena por ragnarok-vps/install-npcs.sh).
+//= RagnaVerse - Evento PvP (último sobrevivente) em mapa fixo
+//===== Instalação ===========================================
+//= Fica em server/npc/ do repositório (ligado ao rAthena por ragnarok-vps/install-npcs.sh).
 //= 1) Em server/npc/ativos.txt, tire o # da linha evento_pvp.txt
 //= 2) Na VPS (root):  bash /var/www/ragnaverse/ragnarok-vps/install-npcs.sh
 //= 3) No jogo, como GM:  @reloadscript
 //===== Requisitos ===========================================
-//= rAthena com getunits() e OnPCDieEvent (versÃµes 2020+).
+//= rAthena com getunits() e OnPCDieEvent (versões 2020+).
 //= O mapa precisa existir em db/map_index.txt e no GRF/cliente.
 //===== Como funciona ========================================
-//= - SÃ¡bado 18:00 de BrasÃ­lia (igual ao card do site) abre as inscriÃ§Ãµes.
-//=   ATENÃ‡ÃƒO: a VPS roda em UTC, entÃ£o o horÃ¡rio do script Ã© 21:00 (OnSat2100).
+//= - Sábado 18:00 de Brasília (igual ao card do site) abre as inscrições.
+//=   ATENÇÃO: a VPS roda em UTC, então o horário do script é 21:00 (OnSat2100).
 //= - Jogadores falam com o NPC em Prontera e se inscrevem.
-//= - Ao fechar, os inscritos online sÃ£o levados ao mapa de PvP.
-//= - Quem morre Ã© revivido e devolvido ao ponto de retorno.
-//= - O Ãºltimo em pÃ© ganha o prÃªmio. Tempo mÃ¡ximo evita empate infinito.
+//= - Ao fechar, os inscritos online são levados ao mapa de PvP.
+//= - Quem morre é revivido e devolvido ao ponto de retorno.
+//= - O último em pé ganha o prêmio. Tempo máximo evita empate infinito.
 //= - GM pode abrir na hora com:  @donpcevent Evento PvP#pvp::OnStart
 //=   e cancelar com:             @donpcevent Evento PvP#pvp::OnCancel
 //============================================================
@@ -36,56 +36,56 @@ prontera,150,185,5	script	Evento PvP#pvp	4_M_KNIGHT_GOLD,{
 	mes "[Evento PvP]";
 	switch ($@pvp_state) {
 	case 1:
-		mes "InscriÃ§Ãµes abertas!";
+		mes "Inscrições abertas!";
 		mes "Tempo restante: ^0000FF" + (($@pvp_time / 60)) + "min " + ($@pvp_time % 60) + "s^000000";
 		mes "Inscritos: ^0000FF" + getarraysize($@pvp_players) + "^000000";
 		next;
 		if (select("Inscrever-me:Sair") == 2) close;
 		if (BaseLevel < .min_lvl) {
 			mes "[Evento PvP]";
-			mes "NÃ­vel mÃ­nimo: " + .min_lvl + ".";
+			mes "Nível mínimo: " + .min_lvl + ".";
 			close;
 		}
 		if (inarray($@pvp_players, getcharid(3)) >= 0) {
 			mes "[Evento PvP]";
-			mes "VocÃª jÃ¡ estÃ¡ inscrito.";
+			mes "Você já está inscrito.";
 			close;
 		}
 		$@pvp_players[getarraysize($@pvp_players)] = getcharid(3);
 		mes "[Evento PvP]";
-		mes "InscriÃ§Ã£o feita! Fique online: vocÃª serÃ¡ levado ao mapa quando as inscriÃ§Ãµes fecharem.";
+		mes "Inscrição feita! Fique online: você será levado ao mapa quando as inscrições fecharem.";
 		close;
 	case 2:
-		mes "O evento estÃ¡ em andamento. Aguarde o prÃ³ximo!";
+		mes "O evento está em andamento. Aguarde o próximo!";
 		close;
 	default:
-		mes "NÃ£o hÃ¡ evento no momento.";
-		mes "PrÃ³ximo: ^0000FFsÃ¡bado Ã s 18h (BrasÃ­lia)^000000.";
-		mes "PrÃªmio: ^FF0000" + .reward_amt + "x " + getitemname(.reward_id) + "^000000";
+		mes "Não há evento no momento.";
+		mes "Próximo: ^0000FFsábado às 18h (Brasília)^000000.";
+		mes "Prêmio: ^FF0000" + .reward_amt + "x " + getitemname(.reward_id) + "^000000";
 		close;
 	}
 
 OnInit:
-	// ===== CONFIGURAÃ‡ÃƒO =====
+	// ===== CONFIGURAÇÃO =====
 	.map$        = "pvp_n_1-5"; // mapa do evento
-	.reg_time    = 180;         // segundos de inscriÃ§Ã£o
-	.max_time    = 600;         // duraÃ§Ã£o mÃ¡xima do combate (segundos)
-	.min_players = 2;           // mÃ­nimo de inscritos online para comeÃ§ar
-	.min_lvl     = 50;          // nÃ­vel mÃ­nimo
-	.reward_id   = 969;         // item do prÃªmio (969 = Gold)
+	.reg_time    = 180;         // segundos de inscrição
+	.max_time    = 600;         // duração máxima do combate (segundos)
+	.min_players = 2;           // mínimo de inscritos online para começar
+	.min_lvl     = 50;          // nível mínimo
+	.reward_id   = 969;         // item do prêmio (969 = Gold)
 	.reward_amt  = 5;           // quantidade
 	// =========================
 	$@pvp_state = 0;
 	end;
 
-// Agenda: sÃ¡bado 18:00 de BrasÃ­lia = 21:00 UTC (a VPS usa UTC). Outros horÃ¡rios: some 3h ao horÃ¡rio de BrasÃ­lia, ex.: quarta 21:00 BRT = OnThu0000:
+// Agenda: sábado 18:00 de Brasília = 21:00 UTC (a VPS usa UTC). Outros horários: some 3h ao horário de Brasília, ex.: quarta 21:00 BRT = OnThu0000:
 OnSat2100:
 OnStart:
 	if ($@pvp_state) end;
 	deletearray $@pvp_players;
 	$@pvp_state = 1;
 	$@pvp_time = .reg_time;
-	announce "[Evento PvP] InscriÃ§Ãµes abertas! Fale com o NPC em Prontera (150,185). PrÃªmio: " + .reward_amt + "x " + getitemname(.reward_id) + ".", bc_all, 0x22D3EE;
+	announce "[Evento PvP] Inscrições abertas! Fale com o NPC em Prontera (150,185). Prêmio: " + .reward_amt + "x " + getitemname(.reward_id) + ".", bc_all, 0x22D3EE;
 	initnpctimer;
 	end;
 
@@ -100,7 +100,7 @@ OnTimer1000:
 	if ($@pvp_state == 1) {
 		$@pvp_time--;
 		if ($@pvp_time == 60 || $@pvp_time == 30 || $@pvp_time == 10)
-			announce "[Evento PvP] InscriÃ§Ãµes fecham em " + $@pvp_time + "s!", bc_all, 0x22D3EE;
+			announce "[Evento PvP] Inscrições fecham em " + $@pvp_time + "s!", bc_all, 0x22D3EE;
 		if ($@pvp_time <= 0) callsub S_Begin;
 	} else if ($@pvp_state == 2) {
 		$@pvp_time--;
@@ -142,15 +142,15 @@ S_Begin:
 	}
 	$@pvp_state = 2;
 	$@pvp_time = .max_time;
-	announce "[Evento PvP] ComeÃ§ou com " + .@n + " jogadores! Ãšltimo em pÃ© vence!", bc_all, 0xFBBF24;
+	announce "[Evento PvP] Começou com " + .@n + " jogadores! Último em pé vence!", bc_all, 0xFBBF24;
 	return;
 
 S_Check:
-	.@n = getunits(BL_PC, .@aid, false, .map$);
+	.@n = getmapunits(BL_PC, .map$, .@aid);
 	if (.@n == 1) {
 		if (attachrid(.@aid[0])) {
 			getitem .reward_id, .reward_amt;
-			announce "[Evento PvP] Vencedor: " + strcharinfo(0) + "! ParabÃ©ns!", bc_all, 0xFBBF24;
+			announce "[Evento PvP] Vencedor: " + strcharinfo(0) + "! Parabéns!", bc_all, 0xFBBF24;
 			warp "SavePoint", 0, 0;
 			detachrid;
 		}
@@ -159,7 +159,7 @@ S_Check:
 		announce "[Evento PvP] Encerrado sem vencedor.", bc_all, 0xFF5555;
 		callsub S_Reset, 0;
 	} else if ($@pvp_time <= 0) {
-		announce "[Evento PvP] Tempo esgotado! Empate, sem prÃªmio.", bc_all, 0xFF5555;
+		announce "[Evento PvP] Tempo esgotado! Empate, sem prêmio.", bc_all, 0xFF5555;
 		callsub S_Reset, 1;
 	}
 	return;
@@ -167,7 +167,7 @@ S_Check:
 // S_Reset(<1 = tirar todos do mapa>)
 S_Reset:
 	if (getarg(0)) {
-		.@n = getunits(BL_PC, .@aid, false, .map$);
+		.@n = getmapunits(BL_PC, .map$, .@aid);
 		for (.@i = 0; .@i < .@n; .@i++) {
 			if (attachrid(.@aid[.@i])) { warp "SavePoint", 0, 0; detachrid; }
 		}

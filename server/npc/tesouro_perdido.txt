@@ -20,7 +20,7 @@ OnClock1545:
 OnClock2120:
 OnIniciar:
 	if (.start) {
-		if (playerattached()) dispbottom "[Tesouro Perdido] Ja esta em andamento.";
+		if (playerattached()) dispbottom "[Tesouro Perdido] Já está em andamento.";
 		end;
 	}
 	.@gm = playerattached();
@@ -28,8 +28,8 @@ OnIniciar:
 	if (.@gm) detachrid;
 	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
 	if (!.@forcar && (agitcheck() || agitcheck2())) {
-		debugmes "[Tesouro Perdido] Nao iniciado: WoE em andamento.";
-		if (.@gm) message .@gmname$, "Nao iniciado: WoE em andamento. Use @tesourostart forcar para iniciar mesmo assim.";
+		debugmes "[Tesouro Perdido] Não iniciado: WoE em andamento.";
+		if (.@gm) message .@gmname$, "Não iniciado: WoE em andamento. Use @tesourostart forcar para iniciar mesmo assim.";
 		end;
 	}
 
@@ -75,7 +75,7 @@ OnIniciar:
 			announce .npc$ + " Pista 2: o mapa e " + .nome$[.sel] + " (" + .m$ + ").", bc_all;
 		} else if (.stage < 3 && .@t >= 180) {
 			.stage = 3;
-			announce .npc$ + " Pista 3: no mapa " + .nome$[.sel] + ", o bau esta com X entre " + (.x / 100 * 100) + " e " + (.x / 100 * 100 + 99) + " e Y entre " + (.y / 100 * 100) + " e " + (.y / 100 * 100 + 99) + ".", bc_all;
+			announce .npc$ + " Pista 3: no mapa " + .nome$[.sel] + ", o baú está com X entre " + (.x / 100 * 100) + " e " + (.x / 100 * 100 + 99) + " e Y entre " + (.y / 100 * 100) + " e " + (.y / 100 * 100 + 99) + ".", bc_all;
 		} else if (.stage < 4 && .@t >= 270) {
 			.stage = 4;
 			announce .npc$ + " Pista 4: coordenadas exatas: " + .m$ + " " + .x + "," + .y + "! Corram!", bc_all;
@@ -84,7 +84,7 @@ OnIniciar:
 	$@tesouro_on = 0;
 	disablenpc .@nome$;
 	if ($@tesouro_n < 1) {
-		announce .npc$ + " Ninguem achou o tesouro. Ele estava em " + .nome$[.sel] + " (" + .m$ + " " + .x + "," + .y + ") e sumiu. Ate a proxima!", bc_all;
+		announce .npc$ + " Ninguém achou o tesouro. Ele estava em " + .nome$[.sel] + " (" + .m$ + " " + .x + "," + .y + ") e sumiu. Até a próxima!", bc_all;
 		query_sql("UPDATE tesouro_edicoes SET fim=NOW(), status='ninguem', x=" + .x + ", y=" + .y + " WHERE id=" + .ed);
 	} else {
 		query_sql("UPDATE tesouro_edicoes SET fim=NOW(), status='achado', x=" + .x + ", y=" + .y + ", tempo_s=" + $@tesouro_tach + ", achado_por='" + escape_sql($@tesouro_nome$[0]) + "', achadores=" + $@tesouro_n + " WHERE id=" + .ed);
@@ -95,7 +95,7 @@ OnIniciar:
 
 OnEventInfo:
 	if (!.start) {
-		message strcharinfo(0), "Nao ha Tesouro Perdido agora. Horarios: 15:45 e 21:20 (Brasilia).";
+		message strcharinfo(0), "Não há Tesouro Perdido agora. Horários: 15:45 e 21:20 (Brasília).";
 		end;
 	}
 	message strcharinfo(0), "Tesouro Perdido! Pista 1: " + .regiao$[.sel] + ".";
@@ -107,12 +107,12 @@ OnEventInfo:
 OnEventRank:
 	.@n = query_sql("SELECT nome, tesouros, premios FROM tesouro_ranking ORDER BY tesouros DESC, premios DESC LIMIT 5", .@nome$, .@t, .@p);
 	if (!.@n) {
-		message strcharinfo(0), "O ranking do Tesouro Perdido ainda esta vazio.";
+		message strcharinfo(0), "O ranking do Tesouro Perdido ainda está vazio.";
 		end;
 	}
-	dispbottom "=== Tesouro Perdido: top cacadores ===";
+	dispbottom "=== Tesouro Perdido: top caçadores ===";
 	for (.@i = 0; .@i < .@n; .@i++)
-		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@t[.@i] + " tesouros em 1o lugar (" + .@p[.@i] + " premios)";
+		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@t[.@i] + " tesouros em 1º lugar (" + .@p[.@i] + " prêmios)";
 	end;
 
 OnInit:
@@ -135,7 +135,7 @@ OnInit:
 	callsub S_Mapa, "pay_fild04", "Campo de Payon 04", "nos arredores de Payon";
 	callsub S_Mapa, "moc_fild01", "Campo de Morroc 01", "nos arredores de Morroc";
 	callsub S_Mapa, "moc_fild07", "Campo de Morroc 07", "nos arredores de Morroc";
-	callsub S_Mapa, "cmd_fild01", "Campo de Comodo 01", "nos arredores de Comodo";
+	callsub S_Mapa, "cmd_fild01", "Campo de Cômodo 01", "nos arredores de Cômodo";
 	freeloop(0);
 	.start = 0;
 	bindatcmd "tesouro", strnpcinfo(3) + "::OnEventInfo";
@@ -156,15 +156,15 @@ S_Mapa:
 prt_fild01,10,10,0	script	Tesouro#prt_fild01	1_ETC_01,{
 	mes "[Bau]";
 	if (!$@tesouro_on) {
-		mes "Esta vazio e coberto de teias... Ja foi aberto ou o tempo acabou.";
+		mes "Está vazio e coberto de teias... Já foi aberto ou o tempo acabou.";
 		close;
 	}
 	if (BaseLevel < $@tesouro_lvmin) {
-		mes "O bau esta trancado. Volte com nivel " + $@tesouro_lvmin + " ou mais.";
+		mes "O baú está trancado. Volte com nível " + $@tesouro_lvmin + " ou mais.";
 		close;
 	}
 	if (inarray($@tesouro_aid, getcharid(3)) >= 0) {
-		mes "Voce ja pegou a sua parte do tesouro.";
+		mes "Você já pegou a sua parte do tesouro.";
 		close;
 	}
 	.@pos = $@tesouro_n;
@@ -178,13 +178,13 @@ prt_fild01,10,10,0	script	Tesouro#prt_fild01	1_ETC_01,{
 	.@moedas = $@tesouro_coin[.@pos];
 	if (.@pos == 0) {
 		$@tesouro_tach = gettimetick(2) - $@tesouro_t0;
-		announce "[Tesouro Perdido] " + strcharinfo(0) + " ENCONTROU O TESOURO PERDIDO! Os 2 proximos que chegarem em 30 segundos tambem levam um premio!", bc_all;
+		announce "[Tesouro Perdido] " + strcharinfo(0) + " ENCONTROU O TESOURO PERDIDO! Os 2 próximos que chegarem em 30 segundos também levam um prêmio!", bc_all;
 	}
 	getitem Poring_Coin, .@moedas;
 	.@primeiro = (.@pos == 0) ? 1 : 0;
-	query_sql("INSERT INTO tesouro_ranking (account_id, nome, tesouros, premios, ultima) VALUES (" + getcharid(3) + ", '" + escape_sql(strcharinfo(0)) + "', " + .@primeiro + ", 1, NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), tesouros=tesouros+" + .@primeiro + ", premios=premios+1, ultima=NOW()");
-	mes "Voce abriu o tesouro! Foi o " + (.@pos + 1) + "o a chegar.";
-	mes "Premio: ^0000FF" + .@moedas + " Poring Coin^000000.";
+	query_sql("INSERT INTO tesouro_ranking (account_id, nome, tesouros, premios, ultima) VALUES (" + getcharid(3) + ", '" + escape_sql(strcharinfo(0)) + "', " + .@primeiro + ", 1, NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), tesouros=tesouros+" + .@primeiro + ", prêmios=prêmios+1, última=NOW()");
+	mes "Você abriu o tesouro! Foi o " + (.@pos + 1) + "º a chegar.";
+	mes "Prêmio: ^0000FF" + .@moedas + " Poring Coin^000000.";
 	close;
 OnInit:
 	disablenpc strnpcinfo(0);

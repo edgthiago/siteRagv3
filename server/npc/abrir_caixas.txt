@@ -1,0 +1,87 @@
+//===== RagnaVerse: Auxiliar de Caixas Premium =========================================
+//= Abre TODAS as caixas de um tipo de uma vez (Velha Caixa Azul, Velha Caixa Roxa, Caixa de Presente).
+//= Base: "abrir_caixas" do servidor antigo (autor: Celio), reescrito.
+//=
+//= Por que o original travava o servidor por alguns segundos:
+//=  - chamava getinventorylist A CADA caixa (copia o inventario inteiro para variaveis: com
+//=    milhares de caixas eram milhoes de operacoes) e fazia delitem/getitem uma caixa por vez;
+//=  - o laco rodava de uma vez so (freeloop), sem nunca devolver o controle ao servidor.
+//= Agora: abre em lotes de 10 (um delitem por lote), confere peso/espaco so entre lotes e faz
+//= uma pausa curta (sleep2) a cada lote para os outros jogadores nao sentirem. Os itens saem
+//= pelo mesmo grupo do item real (getgroupitem), igual a abrir a caixa na mochila.
+//= Para outra caixa: acrescente em .id[] / .nome$[] / .grp[] / .vezes[] (grupos em db\pre-re\item_group_db.yml).
+//= Textos sem acentos: o cliente usa codepage do Windows.
+//=====================================================================================
+
+quiz_02,346,386,5	script	Aux de Caixas Premium	4_ed_orb,{
+	mes "[^0000ff" + strnpcinfo(0) + "^000000]";
+	if (agitcheck() || agitcheck2()) {
+		mes "Estamos em guerra! Nao posso ajuda-lo durante esse periodo!";
+		mes "^b25900Volte apos o termino da Guerra do Emperium.^000000";
+		close;
+	}
+	mes "Ja imaginou abrir ^995050TODAS^000000 as suas caixas de uma so vez?";
+	mes "Eu faco isso por voce. Quer abrir as suas caixas?";
+	next;
+	.@menu$ = "Nao, por enquanto!:";
+	for (.@i = 0; .@i < getarraysize(.id); ++.@i)
+		.@menu$ += "^993030Abrir^000000 " + .nome$[.@i] + " (" + countitem(.id[.@i]) + "):";
+	.@sel = select(.@menu$) - 2;
+	if (.@sel < 0) {
+		mes "[^0000ff" + strnpcinfo(0) + "^000000]";
+		mes "Ok! Volte quando precisar de meus servicos!";
+		close;
+	}
+	.@caixa = .id[.@sel];
+	mes "[^0000ff" + strnpcinfo(0) + "^000000]";
+	if (countitem(.@caixa) < 1) {
+		mes "^992020Voce nao tem nenhuma " + .nome$[.@sel] + "!^000000";
+		close;
+	}
+	mes "Vou abrir suas ^309930" + .nome$[.@sel] + "^000000. Pode demorar alguns segundos, aguarde.";
+	close2;
+
+	.@abertas = 0;
+	.@motivo = 0;
+	freeloop(true);   // o laco abaixo cede o controle a cada lote (sleep2), entao e seguro
+	while (countitem(.@caixa) > 0) {
+		// confere ANTES de cada lote (getinventorylist so aqui, 1 vez por 10 caixas)
+		if (Weight * 100 >= MaxWeight * .peso_max) { .@motivo = 1; break; }
+		getinventorylist;
+		if (@inventorylist_count >= .slots_max) { .@motivo = 2; break; }
+		.@lote = countitem(.@caixa);
+		if (.@lote > .lote_max) .@lote = .lote_max;
+		delitem .@caixa, .@lote;
+		for (.@k = 0; .@k < .@lote; ++.@k) {
+			for (.@v = 0; .@v < .vezes[.@sel]; ++.@v)
+				getgroupitem(.grp[.@sel]);
+		}
+		.@abertas += .@lote;
+		sleep2 1;     // devolve o controle ao servidor (e encerra se o jogador saiu)
+	}
+	freeloop(false);
+
+	mes "[^0000ff" + strnpcinfo(0) + "^000000]";
+	mes "Abri ^309930" + .@abertas + "^000000 " + .nome$[.@sel] + ".";
+	if (.@motivo == 1) {
+		mes "Parei porque voce atingiu ^992020" + .peso_max + "% do peso maximo^000000. Guarde alguns itens e fale comigo de novo.";
+	} else if (.@motivo == 2) {
+		mes "Parei porque seu inventario esta quase cheio. Guarde alguns itens e fale comigo de novo.";
+	} else {
+		mes "Todas as caixas foram abertas! Volte quando precisar.";
+	}
+	close;
+
+OnInit:
+	// ---- configuracao ----
+	setarray .id[0], 603, 617, 644;                              // ids das caixas
+	setarray .nome$[0], "Velha Caixa Azul", "Velha Caixa Roxa", "Caixa de Presente";
+	setarray .grp[0], IG_BLUEBOX, IG_VIOLETBOX, IG_GIFTBOX;
+	setarray .vezes[0], 1, 1, 1;                                 // sorteios por caixa
+	.lote_max = 10;     // caixas por lote
+	.peso_max = 90;     // para ao chegar nesta % do peso
+	.slots_max = 75;    // para com este numero de itens diferentes na mochila (sobra espaco para o lote)
+	// ---- fim da configuracao ----
+	waitingroom "[ Aux de Caixas Premium ]", 0;
+	end;
+}
