@@ -1,0 +1,336 @@
+//===== RagnaVerse ===========================================
+//= Invasao de MVP: chefe mundial COOPERATIVO.
+//= Um MVP sorteado invade o mapa ordeal_1-2. A vida dele cresce com o numero de jogadores
+//= presentes e, em 66% e 33% da vida, ele chama esbirros. Todos lutam juntos contra o relogio.
+//=
+//= Premio: Poring Coin (troca na Loja de Eventos). O MVP e os esbirros NAO dropam nada
+//= (mapflags nomobloot/nomvploot), para nao inflar o drop 10000x do servidor.
+//=   - Vitoria: todo participante com menos de 3 mortes ganha .coin_base moedas
+//=   - Golpe final: +.coin_final moedas para quem deu o ultimo golpe
+//=   - Sobrevivente: +.coin_surv moedas para quem nao morreu nenhuma vez
+//=   - Derrota (tempo esgotado): .coin_cons moedas de consolo para os participantes
+//=
+//= LIMITE CONHECIDO: o rAthena nao deixa o script medir o dano de cada jogador. Por isso o
+//= ranking usa participacao, vitorias, golpes finais e sobrevivencias (nao "dano causado").
+//=
+//= Comandos: @invasaojoin (entrar; quem morreu pode voltar enquanto a luta rola)
+//=           @invasao (situacao) / @invasaorank (top 5)
+//=           @invasaostart (GM 99: inicia agora; "@invasaostart forcar" ignora a WoE)
+//= Tabelas: invasao_mvp_* (ragnarok-vps/install-invasao-mvp.ps1).
+//= ARQUIVO SO EM ASCII (sem acentos).
+//============================================================
+
+-	script	Invasao_MVP	FAKE_NPC,{
+
+OnClock1700:
+OnClock2145:
+OnIniciar:
+	if (.start) {
+		if (playerattached()) dispbottom "[Invasao de MVP] Ja esta em andamento.";
+		end;
+	}
+	.@gm = playerattached();
+	.@gmname$ = strcharinfo(0);
+	if (.@gm) detachrid;
+	if (.mvpn < 1) {
+		debugmes "[Invasao de MVP] Nenhum MVP elegivel na lista; nao iniciado.";
+		end;
+	}
+	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
+	if (!.@forcar && (agitcheck() || agitcheck2())) {
+		debugmes "[Invasao de MVP] Nao iniciado: WoE em andamento.";
+		if (.@gm) message .@gmname$, "Nao iniciado: WoE em andamento. Use @invasaostart forcar para iniciar mesmo assim.";
+		end;
+	}
+	if ($@hunterarena_flag) {                 // a Arena de Caca usa o mesmo mapa
+		debugmes "[Invasao de MVP] Nao iniciado: Arena de Caca em andamento.";
+		if (.@gm) message .@gmname$, "Nao iniciado: a Arena de Caca esta em andamento (mesmo mapa).";
+		end;
+	}
+
+	.start = 1;
+	.winner = 0;
+	.killer = 0;
+	killmonster .map$, "All";
+	mapwarp .map$, "prontera", 156, 191;
+	for (.@i = 0; .@i < getarraysize(.mf); .@i++) setmapflag .map$, .mf[.@i];
+	deletearray .p_aid[0], getarraysize(.p_aid);
+	deletearray .p_mortes[0], getarraysize(.p_mortes);
+	deletearray .p_nome$[0], getarraysize(.p_nome$);
+
+	.bid = .mvp[rand(.mvpn)];
+	.bn$ = getmonsterinfo(.bid, MOB_NAME);
+	query_sql("INSERT INTO invasao_mvp_edicoes (inicio, boss) VALUES (NOW(), '" + escape_sql(.bn$) + "')");
+	query_sql("SELECT MAX(id) FROM invasao_mvp_edicoes", .ed);
+
+	announce .npc$ + " INVASAO DE MVP! " + .bn$ + " (Lv " + getmonsterinfo(.bid, MOB_LV) + ") invadiu o mapa de eventos! Use @invasaojoin para lutar junto com os outros jogadores!", bc_all;
+	sleep 5000;
+	announce .npc$ + " Quanto MAIS jogadores, MAIS forte ele fica, mas o premio e para todos. A entrada fica aberta por 3 minutos.", bc_all;
+	sleep 90000;
+	announce .npc$ + " Faltam 90 segundos para fechar a entrada da Invasao de MVP (@invasaojoin).", bc_all;
+	sleep 80000;
+	announce .npc$ + " A entrada fecha em 10 segundos!", bc_all;
+	sleep 10000;
+
+	// registra quem esta no mapa
+	.@np = getmapunits(BL_PC, .map$, .@gid[0]);
+	for (.@i = 0; .@i < .@np; .@i++) {
+		if (attachrid(.@gid[.@i])) {
+			.p_aid[.p_n] = getcharid(3);
+			.p_nome$[.p_n] = strcharinfo(0);
+			.p_mortes[.p_n] = 0;
+			.p_n++;
+		}
+	}
+	detachrid;
+	if (.p_n < 1) {
+		announce .npc$ + " Ninguem entrou. A Invasao de MVP foi cancelada.", bc_all;
+		query_sql("UPDATE invasao_mvp_edicoes SET fim=NOW(), status='cancelada' WHERE id=" + .ed);
+		callsub S_Encerrar;
+		end;
+	}
+	query_sql("UPDATE invasao_mvp_edicoes SET jogadores=" + .p_n + " WHERE id=" + .ed);
+	.start = 2;
+
+	// a vida do chefe cresce com o numero de jogadores
+	.@mult = 100 + .hp_por_jogador * (.p_n - 1);          // em %
+	mapannounce .map$, .npc$ + " " + .p_n + " guerreiro(s) na arena. " + .bn$ + " vai ter " + .@mult + "% da vida normal. Tempo maximo: " + (.t_max / 60) + " minutos!", bc_map;
+	sleep 4000;
+	mapannounce .map$, .npc$ + " Preparem-se... " + .bn$ + " esta chegando!", bc_map;
+	sleep 4000;
+	monster .map$, 0, 0, .bn$, .bid, 1, strnpcinfo(3) + "::OnDie";
+	.gid = $@mobid;
+	getunitdata(.gid, .@d);
+	.@mhp = .@d[UMOB_MAXHP] / 100 * .@mult;
+	setunitdata .gid, UMOB_MAXHP, .@mhp;
+	setunitdata .gid, UMOB_HP, .@mhp;
+	.fase = 0;
+	.@t = 0;
+	while (!.winner && .@t < .t_max) {
+		sleep 2000;
+		.@t += 2;
+		if (.winner) break;
+		if (!unitexists(.gid)) break;
+		getunitdata(.gid, .@d);
+		.@pct = .@d[UMOB_HP] / (.@d[UMOB_MAXHP] / 100 + 1);
+		if (.fase < 1 && .@pct <= 66) {
+			.fase = 1;
+			callsub S_Esbirros, 1;
+		} else if (.fase < 2 && .@pct <= 33) {
+			.fase = 2;
+			callsub S_Esbirros, 2;
+		}
+		if ((.@t % 60) == 0 && .@t < .t_max)
+			mapannounce .map$, .npc$ + " " + .bn$ + " ainda tem " + .@pct + "% da vida. Restam " + ((.t_max - .@t) / 60) + " minuto(s)!", bc_map;
+	}
+	if (!.winner && !unitexists(.gid)) .winner = 1;       // morreu sem o evento disparar (seguranca)
+
+	// resultado
+	killmonster .map$, "All";
+	if (.winner == 1) {
+		.@tempo = .@t;
+		announce .npc$ + " VITORIA! " + .bn$ + " foi derrotado em " + (.@tempo / 60) + "min" + (.@tempo % 60) + "s! Parabens aos " + .p_n + " guerreiro(s)!", bc_all;
+		.@kn$ = "";
+		if (.killer) {
+			.@k = inarray(.p_aid, .killer);
+			if (.@k >= 0) .@kn$ = .p_nome$[.@k];
+		}
+		if (.@kn$ != "") mapannounce .map$, .npc$ + " Golpe final de " + .@kn$ + "!", bc_map;
+		query_sql("UPDATE invasao_mvp_edicoes SET fim=NOW(), status='vitoria', tempo_s=" + .@tempo + ", golpe_final='" + escape_sql(.@kn$) + "' WHERE id=" + .ed);
+		callsub S_Premiar, 1;
+	} else {
+		announce .npc$ + " DERROTA! " + .bn$ + " resistiu e escapou. Os guerreiros ganham um premio de consolo.", bc_all;
+		query_sql("UPDATE invasao_mvp_edicoes SET fim=NOW(), status='derrota', tempo_s=" + .@t + " WHERE id=" + .ed);
+		callsub S_Premiar, 0;
+	}
+	sleep 8000;
+	callsub S_Encerrar;
+	end;
+
+// tira todo mundo, remove os mapflags e libera o evento
+S_Encerrar:
+	.@np = getmapunits(BL_PC, .map$, .@gid[0]);
+	for (.@i = 0; .@i < .@np; .@i++)
+		if (attachrid(.@gid[.@i])) warp "SavePoint", 0, 0;
+	detachrid;
+	killmonster .map$, "All";
+	for (.@i = 0; .@i < getarraysize(.mf); .@i++) removemapflag .map$, .mf[.@i];
+	.p_n = 0;
+	.start = 0;
+	return;
+
+// esbirros chamados em 66% (fase 1) e 33% (fase 2)
+S_Esbirros:
+	.@qtd = min(.add_max, .add_por_jogador * .p_n * getarg(0));
+	mapannounce .map$, .npc$ + " " + .bn$ + " grita e chama " + .@qtd + " esbirros!" + (getarg(0) == 2 ? " Ele esta quase caindo!" : ""), bc_map;
+	for (.@i = 0; .@i < .@qtd; .@i++)
+		monster .map$, 0, 0, "Esbirro", .add[rand(getarraysize(.add))], 1;
+	return;
+
+// premios e ranking -> callsub S_Premiar, <1 vitoria | 0 derrota>
+S_Premiar:
+	.@vit = getarg(0);
+	for (.@i = 0; .@i < .p_n; .@i++) {
+		.@aid = .p_aid[.@i];
+		.@mortes = .p_mortes[.@i];
+		.@ehkiller = (.@vit && .@aid == .killer);
+		.@surv = (.@vit && .@mortes == 0);
+		.@moedas = 0;
+		.@msg$ = "";
+		if (.@vit) {
+			if (.@mortes < 3) {
+				.@moedas = .coin_base;
+				.@msg$ = "Vitoria! Voce ganhou " + .coin_base + " Poring Coin";
+				if (.@surv) { .@moedas += .coin_surv; .@msg$ += " + " + .coin_surv + " (sobrevivente)"; }
+				if (.@ehkiller) { .@moedas += .coin_final; .@msg$ += " + " + .coin_final + " (golpe final)"; }
+				.@msg$ += "!";
+			} else {
+				.@msg$ = "Vitoria do grupo, mas voce morreu " + .@mortes + " vezes e ficou sem premio. Na proxima, mais cuidado!";
+			}
+		} else {
+			.@moedas = .coin_cons;
+			.@msg$ = "O chefe escapou. Premio de consolo: " + .coin_cons + " Poring Coin.";
+		}
+		query_sql("INSERT INTO invasao_mvp_ranking (account_id,nome,participacoes,vitorias,golpes_finais,sobrevivencias,mortes,ultima) VALUES (" + .@aid + ",'" + escape_sql(.p_nome$[.@i]) + "',1," + (.@vit && .@mortes < 3) + "," + .@ehkiller + "," + .@surv + "," + .@mortes + ",NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome),participacoes=participacoes+1,vitorias=vitorias+VALUES(vitorias),golpes_finais=golpes_finais+VALUES(golpes_finais),sobrevivencias=sobrevivencias+VALUES(sobrevivencias),mortes=mortes+VALUES(mortes),ultima=NOW()");
+		if (.@moedas > 0) callsub S_Pagar, .@aid, .@moedas, .@msg$;
+		else if (isloggedin(.@aid) && attachrid(.@aid)) { message strcharinfo(0), .@msg$; detachrid; }
+	}
+	return;
+
+// entrega (ou guarda para o proximo login) -> callsub S_Pagar, <account id>, <moedas>, <mensagem>
+S_Pagar:
+	.@aid = getarg(0);
+	.@v = getarg(1);
+	if (isloggedin(.@aid) && attachrid(.@aid)) {
+		getitem Poring_Coin, .@v;
+		message strcharinfo(0), getarg(2);
+		detachrid;
+		return;
+	}
+	$invasaomvp_pend[.@aid] += .@v;
+	return;
+
+OnPCLoginEvent:
+	.@aid = getcharid(3);
+	if ($invasaomvp_pend[.@aid] > 0) {
+		.@v = $invasaomvp_pend[.@aid];
+		$invasaomvp_pend[.@aid] = 0;
+		getitem Poring_Coin, .@v;
+		dispbottom "[Invasao de MVP] Voce recebeu " + .@v + " Poring Coin do evento.";
+	}
+	end;
+
+// conta as mortes de quem esta na luta
+OnPCDieEvent:
+	if (.start != 2 || strcharinfo(3) != .map$) end;
+	.@k = inarray(.p_aid, getcharid(3));
+	if (.@k >= 0) .p_mortes[.@k] += 1;
+	end;
+
+// o chefe morreu (roda sem jogador anexado; killerrid = quem deu o ultimo golpe)
+OnDie:
+	if (!.winner) {
+		.winner = 1;
+		.killer = killerrid;
+	}
+	end;
+
+OnEventJoin:
+	if (!.start) {
+		message strcharinfo(0), "Nao ha Invasao de MVP agora.";
+		end;
+	}
+	if (strcharinfo(3) == .map$) {
+		message strcharinfo(0), "Voce ja esta na arena.";
+		end;
+	}
+	if (.start == 2) {
+		// luta rolando: so volta quem ja estava registrado (morreu e quer retornar)
+		if (inarray(.p_aid, getcharid(3)) < 0) {
+			message strcharinfo(0), "A entrada ja foi encerrada. Fique de olho no proximo anuncio!";
+			end;
+		}
+	}
+	.@m$ = strcharinfo(3);
+	if (getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_BATTLEGROUND) || compare(.@m$, "@")) {
+		message strcharinfo(0), "Nao da para entrar daqui (PvP, WoE, Batalha Campal ou instancia).";
+		end;
+	}
+	warp .map$, .wx, .wy;
+	end;
+
+OnEventInfo:
+	if (!.start) {
+		message strcharinfo(0), "Nao ha Invasao de MVP agora. Horarios: 17:00 e 21:45 (Brasilia).";
+		end;
+	}
+	if (.start == 1) message strcharinfo(0), "Invasao de MVP: " + .bn$ + " (Lv " + getmonsterinfo(.bid, MOB_LV) + "). Entrada aberta: use @invasaojoin.";
+	else message strcharinfo(0), "Invasao de MVP em luta contra " + .bn$ + " com " + .p_n + " guerreiro(s). Quem morreu ainda pode voltar com @invasaojoin.";
+	end;
+
+OnEventRank:
+	.@n = query_sql("SELECT nome, vitorias, golpes_finais, participacoes FROM invasao_mvp_ranking ORDER BY vitorias DESC, golpes_finais DESC, participacoes ASC LIMIT 5", .@nome$, .@vit, .@gf, .@par);
+	if (!.@n) {
+		message strcharinfo(0), "O ranking da Invasao de MVP ainda esta vazio.";
+		end;
+	}
+	dispbottom "=== Invasao de MVP: top guerreiros ===";
+	for (.@i = 0; .@i < .@n; .@i++)
+		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@vit[.@i] + " vitorias, " + .@gf[.@i] + " golpes finais (" + .@par[.@i] + " participacoes)";
+	end;
+
+OnInit:
+	// ---------- configuracao ----------
+	.npc$ = "[Invasao de MVP]";
+	.map$ = "ordeal_1-2";                 // o mesmo mapa da Arena de Caca (nunca rodam juntas)
+	.wx = 154; .wy = 153;                 // onde os jogadores entram (igual a Arena de Caca)
+	.t_max = 1200;                        // tempo maximo da luta: 20 min
+	.hp_por_jogador = 75;                 // +75% de vida do chefe por jogador alem do primeiro
+	.add_por_jogador = 2;                 // esbirros por jogador (x fase)
+	.add_max = 20;
+	.coin_base = 10;                      // Poring Coin por vitoria
+	.coin_final = 5;                      // bonus golpe final
+	.coin_surv = 5;                       // bonus sobrevivente (0 mortes)
+	.coin_cons = 3;                       // consolo na derrota
+	.lv_min = 50; .lv_max = 99;           // faixa de nivel dos MVPs sorteados
+	.hp_teto = 1500000;                   // vida base maxima do MVP elegivel
+	setarray .excl, 1399, 1502, 1766, 1767;
+	setarray .add, 1163, 1132, 1219, 1257, 1145;    // esbirros (Raydric, Khalitzburg, Abysmal Knight, Injustice, Baby Desert Wolf...)
+	setarray .mf, mf_noteleport, mf_nomemo, mf_nosave, mf_nowarp, mf_nowarpto, mf_nodrop, mf_nomobloot, mf_nomvploot;
+	.start = 0;
+	.p_n = 0;
+
+	// esbirros invalidos saem da lista
+	.@k = 0;
+	for (.@i = 0; .@i < getarraysize(.add); .@i++)
+		if (getmonsterinfo(.add[.@i], MOB_MODE) >= 0) {
+			.@v[.@k] = .add[.@i];
+			.@k++;
+		}
+	copyarray .add[0], .@v[0], .@k;
+	if (getarraysize(.add) > .@k) deletearray .add[.@k], getarraysize(.add) - .@k;
+
+	bindatcmd "invasaojoin", strnpcinfo(3) + "::OnEventJoin";
+	bindatcmd "invasao", strnpcinfo(3) + "::OnEventInfo";
+	bindatcmd "invasaorank", strnpcinfo(3) + "::OnEventRank";
+	bindatcmd "invasaostart", strnpcinfo(3) + "::OnIniciar", 99, 99;
+
+	// lista de MVPs elegiveis (modo MVP, nivel e vida dentro dos limites)
+	deletearray .mvp[0], getarraysize(.mvp);
+	.mvpn = 0;
+	freeloop(1);
+	for (.@i = 1001; .@i <= 3999; .@i++) {
+		.@mode = getmonsterinfo(.@i, MOB_MODE);
+		if (.@mode < 0) continue;
+		if (!(.@mode & MD_MVP) && getmonsterinfo(.@i, MOB_MVPEXP) <= 0) continue;
+		if (inarray(.excl, .@i) >= 0) continue;
+		.@lv = getmonsterinfo(.@i, MOB_LV);
+		if (.@lv < .lv_min || .@lv > .lv_max) continue;
+		if (getmonsterinfo(.@i, MOB_MAXHP) > .hp_teto) continue;
+		.mvp[.mvpn] = .@i;
+		.mvpn++;
+	}
+	freeloop(0);
+	debugmes "[Invasao de MVP] " + .mvpn + " MVPs elegiveis, " + getarraysize(.add) + " tipos de esbirro.";
+	end;
+}
