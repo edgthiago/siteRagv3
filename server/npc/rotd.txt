@@ -146,14 +146,16 @@ OnNPCKillEvent:
 				if ( attachrid( $@partymemberaid[.@i] ) )
 					if ( strcharinfo(3) == .@map$ && ( BaseLevel - .@baselevel ) <= .party_level_range && ( BaseLevel - .@baselevel ) >= -.party_level_range && Hp >= 1 ) {
 						getexp .@mob_base_exp / .@count,.@mob_job_exp / .@count;
-						dispbottom "[ROTD Party] : "+( .@mob_base_exp / .@count )+" EXP";
+						dispbottom "[ROTD Party] EXP extra do ROTD: "+( .@mob_base_exp / .@count )+" base / "+( .@mob_job_exp / .@count )+" job (a EXP normal vem a parte)";
 					}
 		}
 		attachrid( .@aid );
 	}
 	else {
 		getexp .@mob_base_exp,.@mob_job_exp;
-		dispbottom "[ROTD SOLO] : "+.@mob_base_exp+" EXP";
+		set .@norm_base,( getmonsterinfo( killedrid,MOB_BASEEXP ) * getbattleflag("base_exp_rate") / 100 );
+		set .@norm_job,( getmonsterinfo( killedrid,MOB_JOBEXP ) * getbattleflag("job_exp_rate") / 100 );
+		dispbottom "[ROTD] EXP normal: "+.@norm_base+" base / "+.@norm_job+" job (aprox.)  +  ROTD: "+.@mob_base_exp+" base / "+.@mob_job_exp+" job";
 	}
 	end;
 }
