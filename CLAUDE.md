@@ -7,7 +7,7 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 - **VPS Windows Server 2022** (HeavyHost, KVM, 4 GB RAM, 50 GB). IP público `177.155.199.116`. Sem Docker, sem WSL.
 - Licença: edição *Evaluation* com `slmgr.vbs -rearm` aplicado em 02/12/2026 (180 dias). **Reaplicar o rearm ou licenciar antes de ~maio/2027**, senão a VPS volta a reiniciar a cada hora.
 - Serviços (NSSM, iniciam sozinhos): `RagnaVerse-Caddy`, `RagnaVerse-PHP` (php-cgi 127.0.0.1:9000), `RagnaVerse-RA-login`, `RagnaVerse-RA-char`, `RagnaVerse-RA-map`, MariaDB.
-- Portas abertas: 80 (site), 6900/6121/5121 (jogo). **3306 (banco) e 3389 (RDP) não devem ficar públicas** (RDP ainda está aberto: restringir aos IPs dos donos no Firewall HeavyHost).
+- Portas abertas: 80/443 (site), 6900/6121/5121 (jogo). **3306 (banco) e 3389 (RDP) não devem ficar públicas** (RDP ainda está aberto: restringir aos IPs dos donos no Firewall HeavyHost).
 - Caminhos na VPS: repo `C:\Users\Administrator\siteRagv3`; rAthena `C:\rathena`; FluxCP `C:\fluxcp` (clone separado, **tem senhas, nunca vai pro Git**); Caddyfile `C:\ragnaverse\Caddyfile` (fora do repo); segredos `C:\ragnaverse-secrets.txt`; backups `C:\backups`; cliente `C:\ragnaverse-client`.
 - Detalhes técnicos e histórico das fases: `ragnarok-vps/windows-rathena.md`.
 
@@ -24,7 +24,7 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 4. **Manter o visual atual** do site (escuro, azul-marinho/laranja). Só corrigir conteúdo e acrescentar blocos no mesmo estilo.
 5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. **VIP existe desde 03/12/2026** e **eventos automáticos também** (ver seções VIP e Eventos). Hoje **não existem**: doações em dinheiro (rotas escondidas; RagPay não instalado), evento PvP (`evento_pvp` desligado), Discord (sem link). Rates reais (03/12/2026, em `C:\rathena\conf\import\battle_conf.txt`): EXP base/classe 1000x (vários níveis por monstro), drop de monstros normais 10000x, drop de MVP 1000x.
 6. Avisar antes de reiniciar serviços do jogo (derruba os jogadores). Reiniciar só o necessário.
-7. Testes logados no FluxCP usam `http://177.155.199.116/...` (o cookie é emitido para esse endereço, não `localhost`).
+7. Testes logados no FluxCP usam `https://achadosdoethan.com.br/...` (o cookie é emitido para o domínio e só vai por HTTPS; por IP ou `localhost` as páginas abrem, mas o login não funciona).
 8. Decisão do dono: **a senha da conta GM `iori` fica como está** por ora. Não trocar sem pedido; lembrar de trocar antes de divulgar o servidor.
 
 ## Estado (02/12/2026)
@@ -49,7 +49,8 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 2. Esconder créditos de doação nos menus da conta e da loja do FluxCP (comentário para reativar).
 3. Confirmar que o log de drops (`enable-drop-log.ps1`) foi aplicado e o map-server reiniciado; gerar novo backup e **copiar o zip para o PC do dono**.
 4. Restringir o RDP (3389) por IP no Firewall HeavyHost; trocar a senha do Administrator do Windows (ainda é a do painel).
-5. Domínio + HTTPS (o Caddy emite certificado sozinho quando houver domínio apontando); trocar `ragnaverse.tech/.com` em canonical/sitemap/e-mails (ver `js/site-config.js`).
+5. Domínio: `achadosdoethan.com.br` (Cloudflare; registros A de `@` e `www` para 177.155.199.116, **nuvem cinza**, senão o jogo não passa). **HTTPS no ar desde 06/12/2026**: `Caddyfile` atende o domínio, o `www` e `http://177.155.199.116`; FluxCP com `ServerAddress` = domínio e `ForceHTTPS` = true (backups: `*.bak-dominio` ao lado de cada arquivo). O cliente do jogo continua apontando para o IP.
+   Menu agrupado, `servidor.html` e URLs do domínio foram juntados à `mvp-timer` (a branch da pasta no ar) em 06/12/2026. O menu é repetido em cada `.html`: página nova precisa entrar em **todos**. **Não fazer `git checkout` de outra branch em `C:\Users\Administrator\siteRagv3` sem conferir**: a pasta é a raiz do site e `server\npc` é a pasta de NPCs do rAthena (junction `C:\rathena\npc\ragnaverse`). E-mail `suporte@ragnaverse.com` ainda é de domínio inexistente.
 6. Fase 4 (só quando houver eventos/jogadores): contagem regressiva de WoE, roleta, votação em top-lists.
 7. **BG do servidor antigo (Extended Battleground, 03/12/2026): instalada.** Os 8 modos estão no jogo e no site
    (wiki e ranking), todos testados em dupla. O pacote é de
