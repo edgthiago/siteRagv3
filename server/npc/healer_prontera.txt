@@ -1,6 +1,6 @@
 //===== RagnaVerse: Healer de Prontera (buffs por tipo de jogador) =====
 // Substitui o "Healer#prt" padrão (a linha dele em npc/custom/healer.txt fica comentada).
-// Menu: Normal / VIP / Casa / GM. Cada opção cura HP/SP e aplica os buffs do nível dela
+// Sem janela: ao clicar aplica automaticamente o melhor nível do jogador (GM > Casa > VIP > Normal). Cada nível cura HP/SP e aplica os buffs do nível dela
 // (VIP inclui os do Normal; Casa inclui os do VIP; GM inclui tudo).
 //   Normal (2 min): Aumentar Agilidade + Bênção
 //   VIP    (5 min): + Kyrie Eleison + Angelus + comidinhas +2 em todos os status
@@ -57,47 +57,23 @@ function	script	RV_HealerBuff	{
 }
 
 prontera,162,193,4	script	Healer#prt	909,{
-	set .@gm,( getgmlevel() >= .gm_level );
-	set .@vip,( vip_status(VIP_STATUS_ACTIVE) ? 1 : 0 );
-	set .@casa,( callfunc( "rent_isrenting",getcharid(3) ) ? 1 : 0 );
-
-	mes "[ ^0055FFHealer^000000 ]";
-	mes "Eu curo e abençoo os aventureiros de Prontera.";
-	mes " ";
-	mes "^0000FFNormal^000000 (2 min): Agilidade + Bênção";
-	set .@cv$,( .@vip ? "^00AA00" : "^777777" );
-	mes .@cv$+"VIP^000000 (5 min): + Kyrie, Angelus e comidinhas +2";
-	set .@cc$,( .@casa ? "^00AA00" : "^777777" );
-	mes .@cc$+"Casa^000000 (5 min): + Glória e comidinhas +4";
-	if ( .@casa ) {
-		mes " ";
-		mes "Dica: com casa, você pode pedir os buffs de qualquer lugar sussurrando ^0000FFNPC:Buff^000000 (1 vez por minuto).";
+	// automatico ao clicar, sem janela: aplica o melhor nivel a que o jogador tem direito (GM > Casa > VIP > Normal)
+	if ( getgmlevel() >= .gm_level ) {
+		set .@n,4;
+		set .@nome$,"GM (20 min)";
+	} else if ( callfunc( "rent_isrenting",getcharid(3) ) ) {
+		set .@n,3;
+		set .@nome$,"Casa (5 min)";
+	} else if ( vip_status(VIP_STATUS_ACTIVE) ) {
+		set .@n,2;
+		set .@nome$,"VIP (5 min)";
+	} else {
+		set .@n,1;
+		set .@nome$,"Normal (2 min)";
 	}
-	set .@m,select( "Buffs Normal",
-		( .@vip ? "" : "^777777" )+"Buffs VIP",
-		( .@casa ? "" : "^777777" )+"Buffs da Casa",
-		( .@gm ? "^FF0000[GM]^000000 Todos os buffs (20 min)" : "" ),
-		"Cancelar" );
-	if ( .@m == 2 && !.@vip ) {
-		next;
-		mes "[ ^0055FFHealer^000000 ]";
-		mes "Esta opção é só para ^FF0000VIP^000000. O Ticket VIP é vendido na Loja de Cash.";
-		close;
-	}
-	if ( .@m == 3 && !.@casa ) {
-		next;
-		mes "[ ^0055FFHealer^000000 ]";
-		mes "Esta opção é só para quem tem uma ^FF0000casa alugada^000000 ativa.";
-		close;
-	}
-	if ( .@m == 4 && !.@gm ) close;
-	if ( .@m == 5 ) close;
-	callfunc "RV_HealerBuff",.@m;
-	next;
-	mes "[ ^0055FFHealer^000000 ]";
-	mes "Pronto! Boa caçada!";
-	close;
-
+	callfunc "RV_HealerBuff",.@n;
+	message strcharinfo(0),"[Healer] Buffs "+.@nome$+" aplicados!";
+	end;
 OnInit:
 	set .gm_level,80;
 	end;
