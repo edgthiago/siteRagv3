@@ -1,0 +1,388 @@
+//===== RagnaVerse ===========================================
+//= Guerra de MVPs: torneio semanal (chaveamento de 8 MVPs, 7 lutas, mata-mata)
+//= Todo sabado as 21:00. Os jogadores assistem em quiz_01 e apostam em CADA luta.
+//= Quem acerta ganha zeny e pontos no ranking de apostadores (tabelas guerra_mvp_*,
+//= criadas por ragnarok-vps/install-guerra-mvp.ps1).
+//=
+//= Comandos: @guerrajoin (entrar), @guerrabet (apostar), @guerrarank (top 5 apostadores)
+//=           @guerrastart (GM 99: inicia agora; "@guerrastart forcar" ignora a WoE)
+//=
+//= ARQUIVO SO EM ASCII (sem acentos): evita problema de codificacao no map-server.
+//= Nao mexe no mvpvsmvp.txt; confere o estado dele (.start) antes de iniciar.
+//= Pontos por acerto = numero da rodada (quartas 1, semifinal 2, final 3).
+//============================================================
+
+-	script	Guerra_MVP	FAKE_NPC,{
+
+OnSat2100:
+OnIniciar:
+	if (.start) {
+		if (playerattached()) dispbottom "[Guerra de MVPs] O torneio ja esta em andamento.";
+		end;
+	}
+	.@gm = playerattached();
+	.@gmname$ = strcharinfo(0);
+	if (.@gm) detachrid;
+	if (.mvpn < .n) {
+		debugmes "[Guerra de MVPs] MVPs insuficientes na lista; torneio nao iniciado.";
+		end;
+	}
+	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
+	if (!.@forcar && (agitcheck() || agitcheck2())) {
+		debugmes "[Guerra de MVPs] Nao iniciado: WoE em andamento.";
+		if (.@gm) message .@gmname$, "Nao iniciado: WoE em andamento. Use @guerrastart forcar para iniciar mesmo assim.";
+		end;
+	}
+	if ($eventdice || getvariableofnpc(.start, "MVP_vs_MVP")) {      // mesmo mapa (quiz_01)
+		debugmes "[Guerra de MVPs] Nao iniciado: Dice ou MVP vs MVP em andamento.";
+		if (.@gm) message .@gmname$, "Nao iniciado: Dice ou MVP vs MVP em andamento.";
+		end;
+	}
+
+	.start = 1;
+	killmonster .map$, "All";
+	mapwarp .map$, "prontera", 156, 191;
+
+	// sorteio dos 8 competidores (todos diferentes)
+	deletearray .q[0], getarraysize(.q);
+	for (.@i = 0; .@i < .n; .@i++) {
+		do {
+			.@id = .mvp[rand(.mvpn)];
+		} while (inarray(.q, .@id) >= 0);
+		.q[.@i] = .@id;
+	}
+	query_sql("INSERT INTO guerra_mvp_edicoes (inicio) VALUES (NOW())");
+	query_sql("SELECT MAX(id) FROM guerra_mvp_edicoes", .ed);
+
+	.@lista$ = "";
+	for (.@i = 0; .@i < .n; .@i++)
+		.@lista$ += (.@i ? ", " : "") + getmonsterinfo(.q[.@i], MOB_NAME);
+	announce .npc$ + " GUERRA DE MVPs! Torneio de " + .n + " MVPs, mata-mata. Entre com @guerrajoin para assistir e apostar!", bc_all;
+	sleep 4000;
+	announce .npc$ + " Competidores: " + .@lista$ + ".", bc_all;
+	sleep 4000;
+	announce .npc$ + " A entrada fica aberta por 2 minutos (@guerrajoin).", bc_all;
+	sleep 60000;
+	announce .npc$ + " Faltam 60 segundos para fechar a entrada da Guerra de MVPs (@guerrajoin).", bc_all;
+	sleep 55000;
+	announce .npc$ + " A entrada fecha em 5 segundos!", bc_all;
+	sleep 5000;
+	.start = 2;
+	if (getmapusers(.map$) < 1) {
+		announce .npc$ + " Sem participantes. Guerra de MVPs cancelada.", bc_all;
+		query_sql("UPDATE guerra_mvp_edicoes SET fim=NOW(), status='cancelada' WHERE id=" + .ed);
+		.start = 0;
+		end;
+	}
+	mapannounce .map$, .npc$ + " Entrada encerrada. Cada luta tem uma rodada de apostas de " + (.t_bet) + " segundos (@guerrabet).", bc_map;
+	sleep 3000;
+	mapannounce .map$, .npc$ + " Cada aposta custa " + F_InsertComma(.bet_cost) + "z; quem acertar recebe " + F_InsertComma(.bet_rewd) + "z e pontos no ranking!", bc_map;
+	sleep 5000;
+
+	// chaveamento: cada rodada junta os vencedores de duas em duas
+	.@alive = .n;
+	.@rod = 1;
+	.abort = 0;
+	while (.@alive > 1 && !.abort) {
+		if (.@alive == 2) .@rn$ = "FINAL";
+		else if (.@alive == 4) .@rn$ = "SEMIFINAL";
+		else .@rn$ = "QUARTAS DE FINAL";
+		mapannounce .map$, .npc$ + " === " + .@rn$ + " ===", bc_map;
+		sleep 3000;
+		.@lutas = .@alive / 2;
+		deletearray .nq[0], getarraysize(.nq);
+		for (.@l = 0; .@l < .@lutas && !.abort; .@l++) {
+			if (!.@forcar && (agitcheck() || agitcheck2())) {
+				.abort = 1;
+				break;
+			}
+			if (getmapusers(.map$) < 1) {
+				.abort = 1;
+				break;
+			}
+			.ida = .q[.@l * 2];
+			.idb = .q[.@l * 2 + 1];
+			callsub S_Luta, .@rod, .@l + 1, .@lutas;
+			.nq[.@l] = (.winner == 1) ? .ida : ((.winner == 2) ? .idb : .nq_sorteio);
+		}
+		if (.abort) break;
+		deletearray .q[0], getarraysize(.q);
+		copyarray .q[0], .nq[0], .@lutas;
+		.@alive = .@lutas;
+		.@rod++;
+	}
+
+	if (.abort) {
+		announce .npc$ + " Guerra de MVPs interrompida (WoE ou plateia vazia).", bc_all;
+		query_sql("UPDATE guerra_mvp_edicoes SET fim=NOW(), status='cancelada' WHERE id=" + .ed);
+	} else {
+		.@camp$ = getmonsterinfo(.q[0], MOB_NAME);
+		announce .npc$ + " O GRANDE CAMPEAO DA GUERRA DE MVPs E: " + .@camp$ + "!!!", bc_all;
+		query_sql("UPDATE guerra_mvp_edicoes SET fim=NOW(), status='concluida', campeao='" + escape_sql(.@camp$) + "' WHERE id=" + .ed);
+	}
+	sleep 6000;
+
+	// libera e leva todos ao save
+	.@np = getmapunits(BL_PC, .map$, .@gid[0]);
+	for (.@i = 0; .@i < .@np; .@i++) {
+		if (attachrid(.@gid[.@i])) {
+			setpcblock PCBLOCK_ATTACK | PCBLOCK_IMMUNE, false;
+			warp "SavePoint", 0, 0;
+		}
+	}
+	detachrid;
+	killmonster .map$, "All";
+	.start = 0;
+	end;
+
+// ---------------------------------------------------------------- uma luta
+// callsub S_Luta, <rodada>, <numero da luta>, <total de lutas da rodada>
+S_Luta:
+	.@rod = getarg(0);
+	.@num = getarg(1);
+	.@tot = getarg(2);
+	.na$ = getmonsterinfo(.ida, MOB_NAME);
+	.nb$ = getmonsterinfo(.idb, MOB_NAME);
+	.winner = 0;
+	.bet_n = 0;
+	deletearray .bet_aid[0], getarraysize(.bet_aid);
+	deletearray .bet_pick[0], getarraysize(.bet_pick);
+	deletearray .bet_nome$[0], getarraysize(.bet_nome$);
+	query_sql("REPLACE INTO guerra_mvp_lutas (edicao,rodada,luta,nome_a,nome_b) VALUES (" + .ed + "," + .@rod + "," + .@num + ",'" + escape_sql(.na$) + "','" + escape_sql(.nb$) + "')");
+
+	mapannounce .map$, .npc$ + " Luta " + .@num + "/" + .@tot + ": [1] " + .na$ + " (Lv " + getmonsterinfo(.ida, MOB_LV) + ") contra [2] " + .nb$ + " (Lv " + getmonsterinfo(.idb, MOB_LV) + ")!", bc_map;
+	sleep 2000;
+	mapannounce .map$, .npc$ + " Apostas abertas por " + .t_bet + " segundos: use @guerrabet!", bc_map;
+	.start = 3;
+	.@esp = (.t_bet - 5) * 1000;
+	sleep .@esp;
+	mapannounce .map$, .npc$ + " As apostas encerram em 5 segundos!", bc_map;
+	sleep 5000;
+	.start = 4;
+	.@a = 0;
+	.@b = 0;
+	for (.@i = 0; .@i < .bet_n; .@i++) {
+		if (.bet_pick[.@i] == 1) .@a++;
+		else .@b++;
+	}
+	query_sql("UPDATE guerra_mvp_lutas SET apostas_a=" + .@a + ", apostas_b=" + .@b + " WHERE edicao=" + .ed + " AND rodada=" + .@rod + " AND luta=" + .@num);
+	mapannounce .map$, .npc$ + " Apostas encerradas! [1] " + .na$ + ": " + .@a + " | [2] " + .nb$ + ": " + .@b + ". Preparem-se!", bc_map;
+	sleep 4000;
+
+	// os MVPs nascem com vida cheia a cada luta; o [1] e AI_NONE e o [2] AI_ATTACK
+	monster .map$, .ax1, .ay, .na$, .ida, 1, strnpcinfo(3) + "::OnDieA", Size_Small, AI_NONE;
+	.ga = $@mobid;
+	monster .map$, .ax2, .ay, .nb$, .idb, 1, strnpcinfo(3) + "::OnDieB", Size_Small, AI_ATTACK;
+	.gb = $@mobid;
+	sleep 1500;
+	unitattack .ga, .gb;
+	unitattack .gb, .ga;
+
+	.@t = 0;
+	while (!.winner && .@t < .t_fight) {
+		sleep 2000;
+		.@t += 2;
+		if (.winner) break;
+		if (!unitexists(.ga) || !unitexists(.gb)) break;
+		if ((.@t % 6) == 0) {
+			unitattack .ga, .gb;
+			unitattack .gb, .ga;
+		}
+	}
+	// tempo esgotado: vence quem tem mais vida restante (%); empate = devolve apostas e sorteia quem avanca
+	.nq_sorteio = (rand(2) ? .ida : .idb);
+	if (!.winner) {
+		.@pa = 0;
+		.@pb = 0;
+		if (unitexists(.ga)) {
+			getunitdata(.ga, .@da);
+			.@pa = .@da[UMOB_HP] / (.@da[UMOB_MAXHP] / 100 + 1);
+		}
+		if (unitexists(.gb)) {
+			getunitdata(.gb, .@db);
+			.@pb = .@db[UMOB_HP] / (.@db[UMOB_MAXHP] / 100 + 1);
+		}
+		if (.@pa > .@pb) .winner = 1;
+		else if (.@pb > .@pa) .winner = 2;
+		else .winner = 3;
+	}
+	.start = 5;
+	if (.winner == 1) mapannounce .map$, .npc$ + " Vencedor: [1] " + .na$ + "! Ele avanca no torneio.", bc_map;
+	else if (.winner == 2) mapannounce .map$, .npc$ + " Vencedor: [2] " + .nb$ + "! Ele avanca no torneio.", bc_map;
+	else mapannounce .map$, .npc$ + " Empate! Apostas devolvidas; um MVP avanca por sorteio.", bc_map;
+	query_sql("UPDATE guerra_mvp_lutas SET vencedor=" + .winner + " WHERE edicao=" + .ed + " AND rodada=" + .@rod + " AND luta=" + .@num);
+	sleep 3000;
+	killmonster .map$, "All";
+
+	// premiacao e ranking
+	.@pagos = 0;
+	for (.@i = 0; .@i < .bet_n; .@i++) {
+		.@aid = .bet_aid[.@i];
+		if (.winner == 3) {
+			callsub S_Pagar, .@aid, .bet_cost, "Aposta devolvida (empate).";
+			continue;
+		}
+		.@ac = (.bet_pick[.@i] == .winner);
+		.@z = (.@ac ? .bet_rewd - .bet_cost : 0);     // ganho liquido (so informativo no ranking)
+		query_sql("INSERT INTO guerra_mvp_ranking (account_id,nome,apostas,acertos,pontos,zeny_ganho,ultima) VALUES (" + .@aid + ",'" + escape_sql(.bet_nome$[.@i]) + "',1," + .@ac + "," + (.@ac ? .@rod : 0) + "," + .@z + ",NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome),apostas=apostas+1,acertos=acertos+VALUES(acertos),pontos=pontos+VALUES(pontos),zeny_ganho=zeny_ganho+VALUES(zeny_ganho),ultima=NOW()");
+		if (.@ac) {
+			callsub S_Pagar, .@aid, .bet_rewd, "Parabens! Voce acertou o vencedor e ganhou " + F_InsertComma(.bet_rewd) + "z e " + .@rod + " ponto(s) no ranking!";
+			.@pagos++;
+		} else if (isloggedin(.@aid) && attachrid(.@aid)) {
+			message strcharinfo(0), "Que pena! O MVP que voce escolheu perdeu. Boa sorte na proxima luta!";
+			detachrid;
+		}
+	}
+	if (.winner != 3) mapannounce .map$, .npc$ + " Apostadores premiados: " + .@pagos + " de " + .bet_n + ".", bc_map;
+	.bet_n = 0;
+	.start = 2;
+	sleep 5000;
+	return;
+
+// paga (ou guarda para o proximo login) -> callsub S_Pagar, <account id>, <zeny>, <mensagem>
+S_Pagar:
+	.@aid = getarg(0);
+	.@v = getarg(1);
+	if (isloggedin(.@aid) && attachrid(.@aid)) {
+		Zeny += .@v;
+		message strcharinfo(0), getarg(2);
+		detachrid;
+		return;
+	}
+	$guerramvp_pend[.@aid] += .@v;
+	return;
+
+OnPCLoginEvent:
+	.@aid = getcharid(3);
+	if ($guerramvp_pend[.@aid] > 0) {
+		.@v = $guerramvp_pend[.@aid];
+		$guerramvp_pend[.@aid] = 0;
+		Zeny += .@v;
+		dispbottom "[Guerra de MVPs] Voce recebeu " + F_InsertComma(.@v) + "z de apostas do torneio.";
+	}
+	end;
+
+// Um MVP morreu: o outro e o vencedor (roda sem jogador anexado).
+OnDieA:
+	if (!.winner) .winner = 2;
+	end;
+
+OnDieB:
+	if (!.winner) .winner = 1;
+	end;
+
+OnEventBet:
+	if (strcharinfo(3) != .map$) {
+		message strcharinfo(0), "Voce precisa estar na sala da Guerra de MVPs para apostar (@guerrajoin).";
+		end;
+	}
+	if (!.start) {
+		message strcharinfo(0), "O torneio nao esta ativo.";
+		end;
+	}
+	if (.start != 3) {
+		message strcharinfo(0), "As apostas desta luta nao estao abertas agora.";
+		end;
+	}
+	if (inarray(.bet_aid, getcharid(3)) >= 0) {
+		message strcharinfo(0), "Voce ja apostou nesta luta.";
+		end;
+	}
+	if (Zeny < .bet_cost) {
+		message strcharinfo(0), "Voce nao tem zeny suficiente para apostar (" + F_InsertComma(.bet_cost) + "z).";
+		end;
+	}
+	mes .npc$;
+	mes "Em qual MVP voce vai apostar?";
+	mes "Custo: " + F_InsertComma(.bet_cost) + "z. Se acertar, recebe " + F_InsertComma(.bet_rewd) + "z.";
+	next;
+	.@s = select("[1] " + .na$ + " (Lv " + getmonsterinfo(.ida, MOB_LV) + "):[2] " + .nb$ + " (Lv " + getmonsterinfo(.idb, MOB_LV) + "):Cancelar");
+	if (.@s == 3) close;
+	if (.start != 3) {
+		mes .npc$;
+		mes "As apostas acabaram de encerrar. Nada foi cobrado.";
+		close;
+	}
+	if (Zeny < .bet_cost || inarray(.bet_aid, getcharid(3)) >= 0) {
+		mes .npc$;
+		mes "Nao foi possivel registrar a aposta. Nada foi cobrado.";
+		close;
+	}
+	Zeny -= .bet_cost;
+	.bet_aid[.bet_n] = getcharid(3);
+	.bet_pick[.bet_n] = .@s;
+	.bet_nome$[.bet_n] = strcharinfo(0);
+	.bet_n++;
+	mes .npc$;
+	mes "Aposta registrada no MVP [" + .@s + "]. Boa sorte!";
+	close;
+
+OnEventJoin:
+	if (!.start) {
+		message strcharinfo(0), "O torneio nao esta ativo.";
+		end;
+	}
+	if (.start != 1) {
+		message strcharinfo(0), "A entrada da Guerra de MVPs ja foi encerrada.";
+		end;
+	}
+	if (strcharinfo(3) == .map$) {
+		message strcharinfo(0), "Voce ja esta na sala do torneio.";
+		end;
+	}
+	.@m$ = strcharinfo(3);
+	if (getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_BATTLEGROUND) || compare(.@m$, "@")) {
+		message strcharinfo(0), "Nao da para entrar daqui (PvP, WoE, Batalha Campal ou instancia).";
+		end;
+	}
+	setpcblock PCBLOCK_ATTACK | PCBLOCK_IMMUNE, true;
+	.@r = rand(getarraysize(.jx));
+	warp .map$, .jx[.@r], .jy[.@r];
+	end;
+
+OnEventRank:
+	.@n = query_sql("SELECT nome, pontos, acertos, apostas FROM guerra_mvp_ranking ORDER BY pontos DESC, acertos DESC LIMIT 5", .@nome$, .@pts, .@ac, .@ap);
+	if (!.@n) {
+		message strcharinfo(0), "O ranking de apostadores da Guerra de MVPs ainda esta vazio.";
+		end;
+	}
+	dispbottom "=== Guerra de MVPs: top apostadores ===";
+	for (.@i = 0; .@i < .@n; .@i++)
+		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@pts[.@i] + " pts (" + .@ac[.@i] + " acertos em " + .@ap[.@i] + " apostas)";
+	end;
+
+OnInit:
+	// ---------- configuracao ----------
+	.npc$ = "[Guerra de MVPs]";
+	.map$ = "quiz_01";
+	.n = 8;                       // competidores: 4 ou 8 (potencia de 2)
+	.bet_cost = 300000;           // mesmos valores do MVP vs MVP (decisao do dono)
+	.bet_rewd = 1500000;
+	.t_bet = 40;                  // segundos de aposta por luta
+	.t_fight = 180;               // segundos maximos por luta
+	setarray .excl, 1399, 1502, 1766, 1767;
+	.ax1 = 39; .ax2 = 45; .ay = 369;
+	setarray .jx, 41, 44, 39, 44;
+	setarray .jy, 378, 380, 380, 378;
+	.start = 0;
+
+	bindatcmd "guerrajoin", strnpcinfo(3) + "::OnEventJoin";
+	bindatcmd "guerrabet", strnpcinfo(3) + "::OnEventBet";
+	bindatcmd "guerrarank", strnpcinfo(3) + "::OnEventRank";
+	bindatcmd "guerrastart", strnpcinfo(3) + "::OnIniciar", 99, 99;
+
+	deletearray .mvp[0], getarraysize(.mvp);
+	.mvpn = 0;
+	freeloop(1);
+	for (.@i = 1001; .@i <= 3999; .@i++) {
+		.@mode = getmonsterinfo(.@i, MOB_MODE);
+		if (.@mode < 0) continue;
+		if (!(.@mode & MD_MVP) && getmonsterinfo(.@i, MOB_MVPEXP) <= 0) continue;
+		if (inarray(.excl, .@i) >= 0) continue;
+		.mvp[.mvpn] = .@i;
+		.mvpn++;
+	}
+	freeloop(0);
+	debugmes "[Guerra de MVPs] " + .mvpn + " MVPs na lista do torneio.";
+	end;
+}
