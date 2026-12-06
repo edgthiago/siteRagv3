@@ -206,6 +206,49 @@ class RagnaLive {
      * MVP: tabela mvplog (exata). Cartas: picklog 'P' (jogador pegou) ligada ao 'M' (monstro soltou) do
      * mesmo item e mapa, ate 120 s antes. Vazio enquanto o rAthena nao tiver registrado nada.
      */
+    /** Guerra de MVPs: ultima edicao com o chaveamento + top 10 apostadores (tabelas guerra_mvp_*). */
+    public function guerra() {
+        return $this->cached('guerra', function () {
+            $out = ['available' => false, 'edicao' => null, 'lutas' => [], 'ranking' => []];
+            try {
+                $pdo = $this->pdo();
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $ed = $pdo->query("SELECT id, inicio, fim, status, campeao FROM guerra_mvp_edicoes ORDER BY id DESC LIMIT 1")->fetch();
+                if ($ed) {
+                    $out['edicao'] = [
+                        'id' => (int) $ed['id'], 'status' => $ed['status'], 'campeao' => $ed['campeao'],
+                        'inicio' => date('c', strtotime($ed['inicio'])),
+                        'fim' => $ed['fim'] ? date('c', strtotime($ed['fim'])) : null,
+                    ];
+                    $st = $pdo->prepare("SELECT rodada, luta, nome_a, nome_b, apostas_a, apostas_b, vencedor FROM guerra_mvp_lutas WHERE edicao = ? ORDER BY rodada, luta");
+                    $st->execute([(int) $ed['id']]);
+                    foreach ($st->fetchAll() as $r) {
+                        $out['lutas'][] = [
+                            'rodada' => (int) $r['rodada'], 'luta' => (int) $r['luta'],
+                            'a' => $r['nome_a'], 'b' => $r['nome_b'],
+                            'apostas_a' => (int) $r['apostas_a'], 'apostas_b' => (int) $r['apostas_b'],
+                            'vencedor' => (int) $r['vencedor'],
+                        ];
+                    }
+                }
+                $rows = $pdo->query(
+                    "SELECT r.`nome`, r.`pontos`, r.`acertos`, r.`apostas`
+                       FROM `guerra_mvp_ranking` r
+                       LEFT JOIN `login` l ON l.`account_id` = r.`account_id`
+                      WHERE COALESCE(l.`group_id`, 0) NOT IN ($hidden)
+                      ORDER BY r.`pontos` DESC, r.`acertos` DESC, r.`apostas` ASC LIMIT 10"
+                )->fetchAll();
+                foreach ($rows as $r) {
+                    $out['ranking'][] = ['nome' => $r['nome'], 'pontos' => (int) $r['pontos'], 'acertos' => (int) $r['acertos'], 'apostas' => (int) $r['apostas']];
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::guerra: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
     public function drops($limit = 5) {
         $limit = max(1, min(20, (int) $limit));
         return $this->cached('drops' . $limit, function () use ($limit) {
