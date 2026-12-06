@@ -15,5 +15,5 @@ window.RV_CONFIG = {
   // Ao trocar de dominio, altere estes valores e depois os arquivos listados em
   // ragnarok-vps/windows-rathena.md (secao "Dominio").
   siteUrl: 'https://achadosdoethan.com.br',
-  contactEmail: 'suporte@ragnaverse.com'
+  contactEmail: '' // vazio ate o dominio definitivo ter e-mail
 };
