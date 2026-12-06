@@ -163,7 +163,7 @@ p { margin: 0; }
   .nav { display: none; }
   .menu-btn { display: inline-grid; place-items: center; }
   .topbar .pill { display: none; }
-  .nav.open { display: grid; position: absolute; top: 68px; left: 0; right: 0; padding: 12px 20px 18px; background: var(--bg-2); border-bottom: 1px solid var(--line); }
+  .nav.open { display: grid; position: absolute; top: 68px; left: 0; right: 0; padding: 12px 20px 18px; background: var(--bg-2); border-bottom: 1px solid var(--line); max-height: calc(100vh - 68px); max-height: calc(100dvh - 68px); overflow-y: auto; overscroll-behavior: contain; }
   .nav.open a { padding: 14px 12px; }
   .start, .support { grid-template-columns: 1fr; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
