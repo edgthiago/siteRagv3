@@ -295,6 +295,10 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
 .art-doacoes { --art: url('../assets/banner-doacoes.webp'); --art-pos: 74% 45%; }
 .art-noticias { --art: url('../assets/banner-noticias.webp'); --art-pos: 74% 50%; }
 .art-wiki { --art: url('../assets/banner-wiki.webp'); --art-pos: 74% 35%; }
+.art-batalha { --art: url('../assets/galeria1.webp'); --art-pos: 70% 45%; }
+.art-castelo { --art: url('../assets/galeria2.webp'); --art-pos: 70% 30%; }
+.art-herois { --art: url('../assets/galeria3.webp'); --art-pos: 70% 30%; }
+.art-horizonte { --art: url('../assets/galeria4.webp'); --art-pos: 64% 40%; }
 @media (max-width: 760px) {
   .page-head-art { padding-top: 220px;
     background:
@@ -491,3 +495,25 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
   #ficha .kpi-foot { gap: 6px 18px; font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .js-reveal { opacity: 1; transform: none; } }
+
+/* ---------- Menu: marca a secao da pagina atual ---------- */
+.nav-dd:has([aria-current]) > .nav-dd-t { color: var(--text); background: rgba(255, 255, 255, .06); }
+.nav-dd-menu a[aria-current] { color: var(--amber); }
+
+/* ---------- Lista de comandos: cartoes no celular ---------- */
+@media (max-width: 640px) {
+  .table-wrap:has(.cmd-cards) { overflow: visible; border: 0; background: none; }
+  .cmd-cards { min-width: 0; display: block; }
+  .cmd-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cmd-cards tbody { display: grid; gap: 10px; }
+  .cmd-cards tr { display: grid; gap: 6px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .cmd-cards tr[hidden] { display: none; }
+  .cmd-cards td { display: block; padding: 0; border: 0; white-space: normal; }
+  .cmd-cards tr:hover td { background: none; }
+  .cmd-cards td:first-child { white-space: normal; }
+  .cmd-cards td:first-child code { font-size: 1rem; }
+  .cmd-cards td:first-child .alias { display: inline; margin: 0 0 0 8px; }
+  .cmd-cards td:nth-child(3):empty { display: none; }
+  .cmd-cards td:nth-child(3)::before { content: 'Exemplo: '; color: var(--muted); font-size: .9rem; }
+  .cmd-cards td:nth-child(4) { justify-self: start; margin-top: 2px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .8rem; }
+}
