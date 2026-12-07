@@ -74,7 +74,7 @@ Fluxo: pedir aqui -> o Claude do GitHub faz a branch e abre PR -> o dono faz o m
 
 ## Fluxo de trabalho seguro (regras)
 1. **Cada coisa viaja em um so sentido.** Site: GitHub -> VPS (so pelo auto-deploy, ninguem edita o site na VPS). Jogo/NPCs: feitos na VPS (Claude da VPS/socio, com `registrar-mudancas.ps1`) e, se forem para o Git, vao para uma branch `vps/AAAA-MM-DD`, **nunca commit na `main` local da VPS** (a historia divergiria e o auto-deploy para).
-2. **Nada entra na `main` sem PR e sem a checagem verde** (`tools/verificar-site.py`, rodada pelo GitHub Actions em cada PR: links, ancoras, menu igual em todas as paginas, JS, arquivos sensiveis). Rodar antes de abrir PR: `python3 tools/verificar-site.py`.
+2. **Nada entra na `main` sem PR e sem a checagem verde** (`tools/verificar-site.py`, rodada pelo GitHub Actions em cada PR: links, ancoras, menu igual em todas as paginas, JS, arquivos sensiveis). Rodar antes de abrir PR: `python3 tools/verificar-site.py`. Para mudar o site, seguir a skill `.claude/skills/publicar-site` (branch, `CACHE_NAME`, menu, sitemap, segredos e o que fica para a VPS; o `scripts/checar.py` dela roda tudo isso e o verificar-site).
 3. **Todo deploy tem rede de seguranca:** o auto-deploy testa o site depois de atualizar e volta sozinho para o commit anterior se falhar (`git reset --keep`).
 4. **O jogo nunca e reiniciado automaticamente.** NPCs novos: `@reloadscript` ou restart do map-server, decisao do dono (aviso em `C:\ragnaverse\npcs-mudaram.txt`).
 5. **Dono liga no GitHub** (Settings > Branches): exigir PR e a checagem "verificar" na `main`.
