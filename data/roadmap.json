@@ -11,8 +11,10 @@
     { "mes": "2026-12", "status": "concluido", "titulo": "VIP", "descricao": "Ticket VIP na Loja de Cash (1, 7 ou 30 dias): +50% de EXP e drop, armazém maior e Sala VIP. Aviso do tempo restante ao entrar no jogo." },
     { "mes": "2026-12", "status": "concluido", "titulo": "Eventos automáticos", "descricao": "Dez eventos todos os dias, com Sala de Eventos em Prontera e Loja de Eventos (Poring Coins). Agenda na página inicial e na Wiki." },
     { "mes": "2026-12", "status": "concluido", "titulo": "MVP vs MVP", "descricao": "Dois MVPs sorteados entre todos os do servidor lutam na arena. Aposta de 300.000z, prêmio de 1.500.000z para quem acertar. Às 16h e 20h, fora da WoE." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Ranking de MVP", "descricao": "Quem mais derrubou MVPs no mês. Os três primeiros viram estátua em Prontera, ao lado do Caçador MVP, e ganham prêmio automático na virada do mês. Página no site com pódio e Hall da Fama." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Cronômetro de MVP", "descricao": "Página no site para marcar o MVP que você viu morrer e ser avisado quando ele puder renascer. Quem matou o MVP usa @avisomvp dentro do jogo." },
     { "mes": "2026-12", "status": "concluido", "titulo": "Casas de aluguel", "descricao": "Casas em Prontera alugadas com contrato da Loja de Cash, com serviços dentro (Kafra, refinador, encantador e outros)." },
-    { "mes": "2026-12", "status": "concluido", "titulo": "Pontos Online", "descricao": "1 ponto por hora online, com saldo no comando @pontos. Quem fica em @afk ou com loja automática não ganha. Ainda não há loja para trocar os pontos." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Pontos Online", "descricao": "1 ponto por hora online, com saldo no comando @pontos. Quem fica em @afk ou com loja automática não ganha, a não ser que tenha uma casa alugada ativa. Ainda não há loja para trocar os pontos." },
     { "mes": "2026-12", "status": "concluido", "titulo": "Point Guild", "descricao": "Ponto fixo da guild num mapa, com NPCs de cura, teleporte, ponto de retorno, Porteiro VIP e Sala de Eventos, só para os membros." },
     { "mes": "2026-12", "status": "concluido", "titulo": "Lojas com Cash ou item", "descricao": "Lojas de jogadores (vending) podem cobrar em Zeny, Cash ou um item à escolha." },
     { "mes": "2026-12", "status": "concluido", "titulo": "Roadmap", "descricao": "Esta página, alimentada por um único arquivo que a equipe edita." },
@@ -24,7 +26,6 @@
     { "mes": null, "status": "planejado", "titulo": "Ponto Quente", "descricao": "Disputa de domínio em campo aberto: uma zona marcada muda de lugar a cada 40 segundos e quem estiver dentro soma pontos. Os 3 melhores ganham Poring Coin, e quem pontuar o mínimo também leva um prêmio de participação. Às 11:00 e 17:30." },
     { "mes": null, "status": "planejado", "titulo": "Desafio Real", "descricao": "Evento exclusivo da guild dona do castelo da semana: todo dia às 20:30 um MVP invade o castelo e só os membros da guild dona podem enfrentá-lo juntos, em troca de Poring Coin. Só um castelo é liberado por WoE." },
     { "mes": null, "status": "planejado", "titulo": "Missões de Caça", "descricao": "Quadro em Prontera que sorteia monstros do seu nível. Ao concluir: EXP, Zeny e pontos para trocar por consumíveis. Abates da party contam." },
-    { "mes": null, "status": "planejado", "titulo": "Timer de MVPs no site", "descricao": "Página com os últimos MVPs derrotados e a janela de renascimento de cada um." },
     { "mes": null, "status": "planejado", "titulo": "Conquistas", "descricao": "Divulgar e documentar na wiki o sistema de conquistas do jogo, depois de testado no nosso cliente." }
   ]
 }
