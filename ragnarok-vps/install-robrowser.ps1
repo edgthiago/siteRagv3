@@ -183,7 +183,11 @@ function Rodar-Diagnostico {
         if ($pv.Valor -ge 20150000) { Aviso "PACKETVER $($pv.Valor) ($($pv.Onde)). O roBrowser funciona melhor com clientes antes de 2015: espere telas ou sistemas faltando." } else { Ok "PACKETVER $($pv.Valor)" }
     } else { Falha "nao achei '#define PACKETVER' em $BuildDir nem em $RathenaDir" }
     $ob = Ler-Ofuscacao
-    if ($ob -and $ob.Ligada) { Falha "ofuscacao de pacotes LIGADA ($($ob.Onde)). O roBrowser nao suporta: o login vai falhar com 'pacote invalido'. Desligar exige recompilar e reiniciar o jogo (decisao do dono, ver o guia)." }
+    if ($ob -and $ob.Ligada -and $pv -and $pv.Valor -gt 20180307) {
+        # src/map/clif_obfuscation.hpp: clientes depois de 2018-03-07 nao ofuscam; chaves 0 => a ofuscacao nao muda nada
+        Ok "ofuscacao de pacotes: inofensiva com PACKETVER $($pv.Valor) (chaves zeradas no rAthena para clientes depois de 2018-03-07)"
+    }
+    elseif ($ob -and $ob.Ligada) { Falha "ofuscacao de pacotes LIGADA ($($ob.Onde)). O roBrowser nao suporta: o login vai falhar com 'pacote invalido'. Desligar exige recompilar e reiniciar o jogo (decisao do dono, ver o guia)." }
     elseif ($ob) { Ok 'ofuscacao de pacotes desligada' } else { Aviso 'nao achei src\config\packets.hpp para conferir a ofuscacao de pacotes' }
 
     Write-Host "`n[cliente: $Cliente]"

@@ -73,14 +73,11 @@ Abrir `https://achadosdoethan.com.br/jogar/` no computador e no celular, com a c
 - **Cliente 2022.** A documentação do roBrowser diz que todas as versões funcionam, mas que **faltam mais recursos
   quanto mais nova a data**; recomenda clientes antes de 2015. O nosso é `PACKETVER 20220406`. Esperar telas
   faltando. Trocar o `PACKETVER` do servidor afetaria o `.exe` também: **não fazer sem decidir com o dono**.
-- **Ofuscação de pacotes (bloqueio provável).** O roBrowser não suporta, e o rAthena vem com ela **ligada por
-  padrão** para clientes de 2011 em diante (`src/config/packets.hpp`). Se o diagnóstico acusar "ofuscação ligada", o
-  login falha com pacote inválido. Para desligar: em `C:\rathena-ebg\src\custom\defines_post.hpp` pôr
-  `#undef PACKET_OBFUSCATION`, recompilar e trocar os `.exe`, o que **reinicia o jogo** (derruba quem está jogando):
-  decisão do dono. **Atenção:** o `.exe` do cliente também precisa estar sem ofuscação (no WARP/NEMO, patch
-  "Disable Packet Encryption" ou chaves iguais às do servidor), senão quem joga pelo `.exe` passa a dar erro.
-  Por isso o ideal é decidir isso **junto** com a pendência do cliente `.exe`. A troca dos `.exe` do servidor é a
-  mesma do VIP (`install-vip.ps1 -TrocarExecutaveis`, com backup).
+- **Ofuscação de pacotes: não atrapalha no nosso caso.** O roBrowser não suporta ofuscação, e o rAthena a deixa
+  "ligada" por padrão, mas para clientes depois de 2018-03-07 as chaves são zero
+  (`src/map/clif_obfuscation.hpp`: "do not obfuscate packets anymore"), então ela não muda nenhum pacote. Com
+  `PACKETVER 20220406` o diagnóstico marca OK. **Não é preciso recompilar nem reiniciar o jogo**, e o `Cliente.exe`
+  (31/03/2022, já usado pelo dono e pelo sócio) não muda.
 - **GRF em formato antigo/criptografado.** O RemoteClient só lê 0x200/0x300 sem criptografia. Refazer com
   GRF Builder (Option > Repack type > Repack) numa cópia.
 - **`/jogar/` abre a home do site.** Algum `try_files`/`rewrite` solto no bloco do site está desviando antes do
