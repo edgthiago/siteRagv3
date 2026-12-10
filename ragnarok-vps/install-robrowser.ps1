@@ -108,8 +108,23 @@ function Versao-Grf([string]$Arquivo) {
     } finally { $fs.Dispose() }
 }
 
+function Ler-DataIni {
+    # GRFs na ordem do DATA.INI (1 = maior prioridade). Devolve os que existem e os que faltam.
+    $ini = Get-ChildItem -Path $Cliente -Filter 'data.ini' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $ini) { return $null }
+    $itens = foreach ($l in Get-Content $ini.FullName) { if ($l -match '^\s*(\d+)\s*=\s*(\S.*?)\s*$') { [pscustomobject]@{ N = [int]$Matches[1]; Nome = $Matches[2] } } }
+    $itens = @($itens | Sort-Object N)
+    return [pscustomobject]@{
+        Existem = @($itens | Where-Object { Test-Path (Join-Path $Cliente $_.Nome) } | ForEach-Object Nome)
+        Faltam  = @($itens | Where-Object { -not (Test-Path (Join-Path $Cliente $_.Nome)) } | ForEach-Object Nome)
+    }
+}
+
 function Achar-Grfs {
+    # so os GRFs que o cliente usa: os do DATA.INI (na ordem dele); sem DATA.INI, todos os *.grf da pasta
     if (-not (Test-Path $Cliente)) { return @() }
+    $di = Ler-DataIni
+    if ($di) { return @($di.Existem | ForEach-Object { Get-Item (Join-Path $Cliente $_) }) }
     return @(Get-ChildItem -Path $Cliente -Filter *.grf -File -ErrorAction SilentlyContinue)
 }
 
@@ -138,6 +153,11 @@ function Rodar-Diagnostico {
         $mods = (& $php -m) -join ' '
         foreach ($e in 'zlib', 'mbstring') { if ($mods -match "(?i)\b$e\b") { Ok "PHP: $e" } else { Falha "PHP: extensao $e desligada (php.ini: extension=$e)" } }
         if ($mods -match '(?i)\bgd\b') { Ok 'PHP: gd' } else { Aviso 'PHP: gd desligada (recomendada: converte BMP em PNG)' }
+        $bits = (& $php -r 'echo PHP_INT_SIZE * 8;' | Out-String).Trim()
+        $grande = @(Achar-Grfs | Where-Object { $_.Length -gt 2GB })
+        if ($bits -eq '64') { Ok 'PHP 64 bits' }
+        elseif ($grande.Count) { Falha "PHP $bits bits: $($grande[0].Name) tem mais de 2 GB e so abre com PHP 64 bits" }
+        else { Aviso "PHP $bits bits (64 bits e o recomendado)" }
     } else { Falha 'php.exe nao achado (nem pelo servico RagnaVerse-PHP)' }
 
     $caddy = Achar-Exe 'caddy.exe' 'RagnaVerse-Caddy'
@@ -176,8 +196,13 @@ function Rodar-Diagnostico {
         else { Falha "$($g.Name): nao parece um GRF" }
     }
     if ($grfs.Count -gt 0) {
-        $ini = Get-ChildItem -Path $Cliente -Filter 'data.ini' -File -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($ini) { Ok "DATA.INI: $($ini.Name)" } else { Aviso 'sem DATA.INI: o instalador cria um com os GRFs achados' }
+        $di = Ler-DataIni
+        if ($di) {
+            Ok "DATA.INI: $($di.Existem.Count) GRF(s) em uso"
+            if ($di.Faltam.Count) { Aviso "DATA.INI cita GRFs que nao existem na pasta (o cliente ignora; o instalador tira da lista): $($di.Faltam -join ', ')" }
+        } else { Aviso 'sem DATA.INI: o instalador cria um com os GRFs achados' }
+        $total = ($grfs | Measure-Object Length -Sum).Sum
+        Ok ("total dos GRFs: {0:N1} GB (o jogador so baixa o que for vendo, mas o 1o acesso e pesado)" -f ($total / 1GB))
         Ok "langtype: $(Ler-LangType)"
     }
 
@@ -304,13 +329,11 @@ foreach ($g in $grfs) {
     if ((Split-Path $g.FullName -Qualifier) -ieq (Split-Path $res -Qualifier)) { New-Item -ItemType HardLink -Path $alvo -Target $g.FullName | Out-Null }
     else { Copy-Item $g.FullName $alvo }
 }
-$ini = Get-ChildItem -Path $Cliente -Filter 'data.ini' -File -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($ini) { Copy-Item $ini.FullName (Join-Path $res 'DATA.INI') -Force }
-else {
-    $linhas = @('[Data]'); $i = 0
-    foreach ($g in ($grfs | Sort-Object { if ($_.Name -ieq 'data.grf') { 1 } else { 0 } })) { $linhas += "$i=$($g.Name)"; $i++ }
-    [IO.File]::WriteAllLines((Join-Path $res 'DATA.INI'), $linhas)
-}
+# DATA.INI so com os GRFs que existem, na ordem do cliente (sem DATA.INI: data.grf por ultimo)
+$ordem = if (Ler-DataIni) { $grfs } else { $grfs | Sort-Object { if ($_.Name -ieq 'data.grf') { 1 } else { 0 } } }
+$linhas = @('[Data]'); $i = 0
+foreach ($g in $ordem) { $linhas += "$i=$($g.Name)"; $i++ }
+[IO.File]::WriteAllLines((Join-Path $res 'DATA.INI'), $linhas)
 foreach ($pasta in 'BGM', 'System', 'AI') {
     $o = Join-Path $Cliente $pasta
     if (Test-Path $o) { Copy-Item $o (Join-Path $dados $pasta) -Recurse -Force }
