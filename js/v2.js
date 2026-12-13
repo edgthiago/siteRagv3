@@ -585,6 +585,176 @@
     montarEventos(); setInterval(montarEventos, 60000);
   }
 
+  // =====================================================================
+  // Pacote de vida: particulas no hero, numeros contando, faixa "Ao vivo",
+  // proximo evento no hero, cartoes 3D com brilho e Poring no rodape.
+  // Tudo desliga com "reduzir movimento" do sistema.
+  // =====================================================================
+  var REDUZ = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var MOUSE = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  // Proxima vez (ms UTC) de um evento da AGENDA, contando o que comecou ha menos de 15 min (horario de Brasilia)
+  function proximoEvento(agora) {
+    var melhor = null;
+    AGENDA.forEach(function (ev) {
+      ev.h.forEach(function (hhmm) {
+        var p = hhmm.split(':'), s = new Date(agora + BRT);
+        var t = Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate(), +p[0], +p[1], 0) - BRT;
+        if (t + EM_ANDAMENTO <= agora) t += 864e5;
+        if (!melhor || t < melhor.at) melhor = { ev: ev, at: t, hhmm: hhmm };
+      });
+    });
+    return melhor;
+  }
+
+  // ---------- Numeros contando ao aparecer ----------
+  function contar(el, tentativas) {
+    if (el.getAttribute('data-contou')) return;
+    var txt = (el.textContent || '').trim(), m = txt.match(/^(\d[\d.]*)(.*)$/);
+    if (!m) { if ((tentativas || 0) < 15) setTimeout(function () { contar(el, (tentativas || 0) + 1); }, 400); return; }
+    var alvo = +m[1].replace(/\./g, ''), suf = m[2];
+    el.setAttribute('data-contou', '1');
+    if (REDUZ || !alvo) return;
+    var t0 = null, dur = alvo > 999 ? 1600 : 1100, escrito = null;
+    var passo = function (t) {
+      if (escrito !== null && el.textContent !== escrito) return; // a API trocou o valor: para e deixa o novo
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      escrito = nf(Math.round(alvo * e)) + suf; el.textContent = escrito;
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+  if ('IntersectionObserver' in window) {
+    var ioNum = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { ioNum.unobserve(e.target); contar(e.target); } });
+    }, { threshold: .6 });
+    $all('.kpi dd:not(.kpi-d), .js-zeny, .champ-stat, .js-accounts, .js-chars, .js-guilds').forEach(function (el) { ioNum.observe(el); });
+  }
+
+  // ---------- Hero: particulas de magia e profundidade com o mouse ----------
+  var hero = document.querySelector('.hero'), fx = document.querySelector('.hero-fx');
+  if (hero && fx && fx.getContext && !REDUZ) {
+    var g = fx.getContext('2d'), W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2), parts = [], visivel = true;
+    var CORES = ['255,214,120', '255,178,36', '190,150,255', '140,190,255'];
+    var nova = function (inicio) {
+      return { x: W * (.3 + Math.random() * .7), y: inicio ? Math.random() * H : H + 10, r: .6 + Math.random() * 2.2,
+        vy: .15 + Math.random() * .55, vx: (Math.random() - .5) * .25, a: 0, max: .35 + Math.random() * .55,
+        c: CORES[Math.floor(Math.random() * CORES.length)], fase: Math.random() * 6.28 };
+    };
+    var medir = function () {
+      W = hero.clientWidth; H = hero.clientHeight;
+      fx.width = W * DPR; fx.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var n = W < 760 ? 24 : 56; parts = []; for (var i = 0; i < n; i++) parts.push(nova(true));
+    };
+    medir(); window.addEventListener('resize', medir);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }).observe(hero);
+    var quadro = function (t) {
+      requestAnimationFrame(quadro);
+      if (!visivel || document.hidden) return;
+      g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+      parts.forEach(function (p, i) {
+        p.y -= p.vy; p.x += p.vx + Math.sin(t / 1400 + p.fase) * .15;
+        p.a = Math.min(p.max, p.a + .01);
+        var fim = p.y < H * .15 ? p.y / (H * .15) : 1, al = p.a * Math.max(0, fim) * (.75 + .25 * Math.sin(t / 300 + p.fase));
+        g.fillStyle = 'rgba(' + p.c + ',' + (al * .25).toFixed(3) + ')'; g.beginPath(); g.arc(p.x, p.y, p.r * 3.2, 0, 6.28); g.fill();
+        g.fillStyle = 'rgba(' + p.c + ',' + al.toFixed(3) + ')'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill();
+        if (p.y < -10) parts[i] = nova(false);
+      });
+    };
+    requestAnimationFrame(quadro);
+    if (MOUSE) {
+      hero.addEventListener('pointermove', function (e) {
+        var r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        hero.style.setProperty('--px', (x * -18).toFixed(1) + 'px'); hero.style.setProperty('--py', (y * -12).toFixed(1) + 'px');
+        fx.style.transform = 'translate(' + (x * 14).toFixed(1) + 'px,' + (y * 10).toFixed(1) + 'px)';
+      });
+      hero.addEventListener('pointerleave', function () { hero.style.setProperty('--px', '0px'); hero.style.setProperty('--py', '0px'); fx.style.transform = ''; });
+    }
+  }
+
+  // ---------- Hero: contagem do proximo evento ----------
+  var heroNext = document.getElementById('hero-next');
+  if (heroNext) {
+    var tickHero = function () {
+      var agora = Date.now(), p = proximoEvento(agora); if (!p) return;
+      var left = p.at - agora;
+      heroNext.hidden = false;
+      heroNext.classList.toggle('is-now', left <= 0);
+      if (left <= 0) {
+        heroNext.innerHTML = '<span class="hn-tag">Agora</span> <b></b> está acontecendo. No jogo, digite <code>@eventos ir</code>';
+      } else {
+        var h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3), s = Math.floor(left % 60e3 / 1e3);
+        heroNext.innerHTML = '<span class="hn-tag">Próximo evento</span> <b></b> em <span class="hn-time"></span>';
+        heroNext.querySelector('.hn-time').textContent = pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+      }
+      heroNext.querySelector('b').textContent = p.ev.n;
+    };
+    tickHero(); setInterval(tickHero, 1000);
+  }
+
+  // ---------- Faixa "Ao vivo" (home): online, proximo evento, drops raros, campeoes e zeny ----------
+  var ticker = document.getElementById('ticker');
+  if (ticker) {
+    var tickerBox = ticker.closest('.ticker');
+    var montarTicker = function () {
+      Promise.all([getJSON('/api/?endpoint=status'), getJSON('/api/?endpoint=drops&limit=5'), destaques || carregarDestaques()]).then(function (r) {
+        var st = r[0], dr = r[1], de = r[2], itens = [];
+        if (st && st.online && st.db_ok) itens.push(['ok', nf(st.players_online) + (st.players_online === 1 ? ' jogador' : ' jogadores') + ' em Midgard agora']);
+        var p = proximoEvento(Date.now());
+        if (p) itens.push(['ev', p.at <= Date.now() ? p.ev.n + ' está acontecendo agora' : 'Próximo evento: ' + p.ev.n + ' às ' + p.hhmm.replace(':', 'h')]);
+        if (dr && dr.available) dr.drops.forEach(function (d) { itens.push(['drop', d.character + ' conseguiu ' + d.item + (d.monster ? ' de ' + d.monster : '')]); });
+        var c = de && de.campeoes;
+        if (c && c.mvp) itens.push(['champ', c.mvp.name + ' lidera o Ranking de MVP com ' + nf(c.mvp.kills) + (c.mvp.kills === 1 ? ' MVP' : ' MVPs')]);
+        if (c && c.bg) itens.push(['champ', c.bg.name + ' lidera a Battleground com ' + nf(c.bg.points) + ' pontos']);
+        if (de && typeof de.zeny === 'number') itens.push(['zeny', nf(de.zeny) + ' z em circulação']);
+        if (st && st.db_ok && st.peak_online) itens.push(['ok', 'Recorde: ' + nf(st.peak_online) + ' jogadores ao mesmo tempo']);
+        if (!itens.length) { tickerBox.hidden = true; return; }
+        ticker.textContent = '';
+        for (var volta = 0; volta < 2; volta++) {
+          itens.forEach(function (it) {
+            var e = li('tk tk-' + it[0]); e.textContent = it[1];
+            if (volta) e.setAttribute('aria-hidden', 'true');
+            ticker.appendChild(e);
+          });
+        }
+        tickerBox.hidden = false;
+        ticker.style.animationDuration = Math.max(20, ticker.scrollWidth / 2 / 55) + 's';
+      });
+    };
+    montarTicker(); setInterval(montarTicker, 60000);
+  }
+
+  // ---------- Cartoes: inclinam em 3D e acendem onde o mouse passa ----------
+  if (MOUSE && !REDUZ) {
+    var TILT = '.card-link, .class-card, .kpi, .journey li, .champ, .benefit, .gallery a';
+    var atual = null;
+    var solta = function () { if (atual) { atual.style.transform = ''; atual.classList.remove('lit'); atual = null; } };
+    document.addEventListener('pointermove', function (e) {
+      var el = e.target.closest && e.target.closest(TILT);
+      if (el !== atual) solta();
+      if (!el) return;
+      atual = el;
+      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.classList.add('lit');
+      el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      el.style.transform = 'perspective(900px) rotateX(' + ((.5 - y) * 7).toFixed(2) + 'deg) rotateY(' + ((x - .5) * 9).toFixed(2) + 'deg) translateY(-4px)';
+    }, { passive: true });
+    document.addEventListener('pointerleave', solta);
+    window.addEventListener('blur', solta);
+  }
+
+  // ---------- Poring passeando no rodape ----------
+  var rodape = document.querySelector('.footer');
+  if (rodape && !REDUZ) {
+    var poring = document.createElement('img');
+    poring.src = '/assets/slime.webp'; poring.alt = ''; poring.className = 'footer-poring'; poring.width = 120; poring.height = 127;
+    poring.setAttribute('aria-hidden', 'true'); poring.loading = 'lazy'; poring.decoding = 'async';
+    poring.addEventListener('click', function () { poring.classList.remove('boing'); void poring.offsetWidth; poring.classList.add('boing'); });
+    rodape.appendChild(poring);
+  }
+
   // Home: secoes abaixo da dobra entram suavemente ao rolar (respeita "reduzir movimento")
   if (document.getElementById('ficha') && 'IntersectionObserver' in window &&
       !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
