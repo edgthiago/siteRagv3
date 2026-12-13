@@ -1,15 +1,21 @@
 /**
  * Service Worker do RagnaVerse
- * - HTML, CSS e JS: rede primeiro (visitantes sempre recebem a versão nova; cache só como fallback offline)
+ * - HTML, CSS e JS: rede primeiro (visitantes sempre recebem a versão nova; cache só como fallback offline).
+ *   A busca na rede usa cache: 'no-cache' (pergunta ao servidor se mudou; se nao mudou, volta 304 e nao baixa de novo).
+ *   Sem isso o navegador podia servir HTML/CSS velhos do proprio cache HTTP, porque o servidor nao manda Cache-Control.
  * - Imagens e fontes: cache primeiro
  * Ao alterar assets, incremente CACHE_NAME.
  */
 
-const CACHE_NAME = 'ragnaverse-v10';
+const CACHE_NAME = 'ragnaverse-v46';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/css/v2.css',
+  '/css/fonts.css',
+  '/assets/fonts/bricolagegrotesque-a97232.woff2',
+  '/assets/fonts/figtree-dab710.woff2',
+  '/assets/fonts/cinzel-latin.woff2',
   '/js/site-config.js',
   '/js/v2.js',
   '/assets/logo.png',
@@ -33,8 +39,11 @@ self.addEventListener('fetch', event => {
   const isCode = req.mode === 'navigate' || /\.(?:html|css|js)$/.test(new URL(req.url).pathname);
   if (isCode) {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then(res => {
+          // Navegacao que foi redirecionada (ex.: /fluxcp -> /fluxcp/): manda o navegador para o endereco final
+          if (res.redirected && req.mode === 'navigate') return Response.redirect(res.url, 302);
+          if (!res.ok) return res;
           const copy = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(req, copy));
           return res;

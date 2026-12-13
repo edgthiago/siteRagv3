@@ -29,7 +29,7 @@ try {
 
 	// 1) Itens de MVP
 	$sth = $server->connection->getStatement(
-		"SELECT m.mvp_date AS dt, c.name AS char_name, i.name_english AS item_name, mo.name_english AS mob_name, 'MVP' AS kind
+		"SELECT m.mvp_date AS dt, c.name AS char_name, i.id AS item_id, i.name_english AS item_name, mo.name_english AS mob_name, 'MVP' AS kind
 		   FROM $logs.mvplog m
 		   JOIN $db.`char` c ON c.char_id = m.kill_char_id
 		   JOIN {$server->loginDatabase}.login l ON l.account_id = c.account_id
@@ -42,7 +42,7 @@ try {
 
 	// 2) Cartas: pegou ('P', quantidade positiva) + quem soltou ('M', do mesmo mapa/item, ate 120 s antes)
 	$sth = $server->connection->getStatement(
-		"SELECT p.time AS dt, c.name AS char_name, i.name_english AS item_name,
+		"SELECT p.time AS dt, c.name AS char_name, i.id AS item_id, i.name_english AS item_name,
 		        (SELECT mo.name_english FROM $logs.picklog d JOIN $db.monsters mo ON mo.ID = d.char_id
 		          WHERE d.type = 'M' AND d.nameid = p.nameid AND d.map = p.map
 		            AND d.time <= p.time AND d.time >= p.time - INTERVAL 120 SECOND

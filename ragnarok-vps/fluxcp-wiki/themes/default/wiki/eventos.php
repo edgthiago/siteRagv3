@@ -3,7 +3,7 @@
 <div class="wiki">
 <p class="wiki-nav"><a href="<?php echo $this->url('wiki') ?>">Guia do servidor</a> · <a href="<?php echo $this->url('wiki','comandos') ?>">Comandos</a> · <a href="<?php echo $this->url('wiki','vip') ?>">VIP</a> · <a href="<?php echo $this->url('wiki','eventos') ?>">Eventos</a> · <a href="<?php echo $this->url('wiki','battleground') ?>">Battleground</a></p>
 <h2>Eventos</h2>
-<p class="wiki-lead">Nove eventos automáticos acontecem todos os dias. Os prêmios incluem Poring Coins, que você troca por itens na
+<p class="wiki-lead">Dez eventos automáticos acontecem todos os dias. Os prêmios incluem Poring Coins, que você troca por itens na
 Loja de Eventos. Os horários são de Brasília.</p>
 
 <section aria-labelledby="como-t">
@@ -34,6 +34,7 @@ Loja de Eventos. Os horários são de Brasília.</p>
 				<tr><td>Poring Bomba</td><td>14h30 e 18h30</td><td>Comando <code>@bomb</code>, por 5 minutos</td></tr>
 				<tr><td>Evento Tarô</td><td>15h e 19h30</td><td>Inscrição no NPC na Sala de Eventos, por 1 minuto</td></tr>
 				<tr><td>Arena de Caça</td><td>15h30</td><td>NPC na Sala de Eventos, por 5 minutos</td></tr>
+				<tr><td>MVP vs MVP</td><td>16h e 20h</td><td>Comando <code>@mvpjoin</code>, por 1 minuto</td></tr>
 				<tr><td>Devil Square</td><td>19h</td><td>NPC na Sala de Eventos, por 5 minutos</td></tr>
 			</tbody>
 		</table>
@@ -73,6 +74,7 @@ Loja de Eventos. Os horários são de Brasília.</p>
 			soltam itens. A caçada dura cerca de 11 minutos depois que o portal fecha. Os pontos ficam guardados no seu
 			personagem e são trocados com a Recepcionista da Arena: Goma de Mascar (5.000 pontos), Galho Sangrento (2.000),
 			Espelho Convexo (1.500), Token of Siegfried (1.000), caixa de Frutos de Yggdrasil (800) e Poring Coin (100).</p></details>
+		<details><summary>MVP vs MVP</summary><p>Digite <code>@mvpjoin</code> durante o minuto de entrada para assistir na arena. Dois MVPs sorteados entre todos os do servidor lutam entre si, e o nome deles é anunciado antes. Com <code>@mvpbet</code> você aposta <strong>300.000z</strong> em um deles (1 minuto para apostar): se ele vencer, recebe <strong>1.500.000z</strong>. Em caso de empate a aposta é devolvida. Não acontece durante a Guerra do Emperium.</p></details>
 		<details><summary>Devil Square</summary><p>Seis rodadas de monstros cada vez mais fortes, com chefes e MVPs nas últimas.
 			Vencendo todas, aparecem 20 Baús do Tesouro. Cada baú dá <strong>5 Poring Coins e 2 unidades de uma caixa</strong>
 			(Token of Siegfried, Frutos de Yggdrasil, Acid Bomb, Poison Bottle ou Speed Potion), com chance extra de Galho

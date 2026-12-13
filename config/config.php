@@ -53,9 +53,7 @@ $config = [
     // Configurações do servidor
     'server' => [
         'name' => 'RagnaVerse',
-        'url' => rv_env('SERVER_URL', 'http://177.155.199.116'),
-        'api_key' => rv_env('API_KEY', ''),
-        'salt' => rv_env('PASSWORD_SALT', 'RagnaVerse2025'),
+        'url' => rv_env('SERVER_URL', 'https://achadosdoethan.com.br'),
         'timezone' => 'America/Sao_Paulo'
     ],
     
@@ -76,6 +74,13 @@ $config = [
         'ports'         => ['login' => 6900, 'char' => 6121, 'map' => 5121],
         'cache_ttl'     => 10,                  // segundos
         'hidden_groups' => [2, 3, 4, 10, 99],   // grupos da equipe: nao aparecem no top 5
+        // Personagem real nos campeoes e no ranking de MVP (zrenderer, instalado por ragnarok-vps/install-zrenderer.ps1).
+        // Se o programa ou os arquivos do cliente nao existirem, o site usa o desenho simples.
+        'zrenderer'     => [
+            'exe'       => rv_env('RAGNAVERSE_ZRENDERER', DIRECTORY_SEPARATOR === '\\' ? 'C:\\ragnaverse\\zrenderer\\zrenderer.exe' : '/opt/zrenderer/zrenderer'),
+            'resources' => rv_env('RAGNAVERSE_ZRENDERER_RES', DIRECTORY_SEPARATOR === '\\' ? 'C:\\ragnaverse\\zrenderer\\resources' : '/opt/zrenderer/resources'),
+            'por_vez'   => 4,                   // no maximo 4 desenhos novos por consulta (os outros saem na proxima)
+        ],
     ],
 
     // Configurações do FluxCP
