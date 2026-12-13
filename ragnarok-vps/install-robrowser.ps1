@@ -346,7 +346,8 @@ foreach ($g in $ordem) { $linhas += "$i=$($g.Name)"; $i++ }
 [IO.File]::WriteAllLines((Join-Path $res 'DATA.INI'), $linhas)
 foreach ($pasta in 'BGM', 'System', 'AI') {
     $o = Join-Path $Cliente $pasta
-    if (Test-Path $o) { Copy-Item $o (Join-Path $dados $pasta) -Recurse -Force }
+    # o RemoteClient ja traz pastas BGM/System/AI: copiar o CONTEUDO (copiar a pasta criava BGM\BGM e a musica dava 404)
+    if (Test-Path $o) { New-Item -ItemType Directory -Force (Join-Path $dados $pasta) | Out-Null; Copy-Item (Join-Path $o '*') (Join-Path $dados $pasta) -Recurse -Force }
 }
 $ci = Get-ChildItem -Path $Cliente -Recurse -Filter clientinfo.xml -File -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($ci) { New-Item -ItemType Directory -Force (Join-Path $dados 'data') | Out-Null; Copy-Item $ci.FullName (Join-Path $dados 'data\clientinfo.xml') -Force }
@@ -394,7 +395,11 @@ handle /jogar* {
 		}
 		handle {
 			rewrite * /jogar/dados/index.php
-			php_fastcgi 127.0.0.1:9000
+			php_fastcgi 127.0.0.1:9000 {
+				# o RemoteClient (feito para Apache) so entrega arquivo quando parece um 404 redirecionado;
+				# sem isto ele responde 200 vazio para tudo
+				env REDIRECT_STATUS 404
+			}
 		}
 	}
 	handle {

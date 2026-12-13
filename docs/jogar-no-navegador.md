@@ -94,7 +94,12 @@ Abrir `https://achadosdoethan.com.br/jogar/` no computador e no celular, com a c
 - **`/jogar/` abre a home do site.** Algum `try_files`/`rewrite` solto no bloco do site está desviando antes do
   `handle`. Mover o `import` para o começo do bloco ou pôr o `try_files` do site dentro de um `handle`.
 - **Arquivos do jogo não carregam (404 em `/jogar/dados/...`).** O RemoteClient foi escrito para Apache/Nginx; aqui
-  o Caddy manda para `index.php` quem não existe em disco. Ver `php doctor.php` e o log de arquivos faltando dele.
+  o Caddy manda para `index.php` quem não existe em disco. Ele só entrega o arquivo se receber `REDIRECT_STATUS=404`
+  (o "404 redirecionado" do Apache); sem isso responde **200 vazio** para tudo. O instalador já põe
+  `env REDIRECT_STATUS 404` no `php_fastcgi` (corrigido em 13/12/2026). Ver também o log de arquivos faltando dele.
+- **`php doctor.php` acusa "Invalid signature: 'Event Horizon c'" no `data.grf` da iRO.** Falso alarme: o doctor
+  compara 15 bytes crus, o leitor de verdade (`Grf.php`) para no byte zero e aceita. Conferido: arquivos que só
+  existem no `data.grf` (ex. `data/sprite/shadow.spr`) saem pelo `/jogar/dados/`.
 - **wsproxy antigo** (1.2.32, de 2017) em Node 22: se o serviço cair, ver `C:\ragnaverse\robrowser\wsproxy.err.log`.
 - **Banda.** Cada jogador novo baixa centenas de MB. Com 2 jogadores tudo bem; repensar antes de divulgar.
 
