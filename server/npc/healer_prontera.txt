@@ -1,4 +1,5 @@
-//===== RagnaVerse: Healer de Prontera (buffs por tipo de jogador) =====
+//===== RagnaVerse: Curandeira de Prontera (antigo Healer; buffs por tipo de jogador) =====
+// 13/12/2026: virou "Curandeira" (sprite de cachorrinho 4_DOG01) e foi para 151,185, pedido do dono.
 // Substitui o "Healer#prt" padrão (a linha dele em npc/custom/healer.txt fica comentada).
 // Sem janela: ao clicar aplica automaticamente o melhor nível do jogador (GM > Casa > VIP > Normal). Cada nível cura HP/SP e aplica os buffs do nível dela
 // (VIP inclui os do Normal; Casa inclui os do VIP; GM inclui tudo).
@@ -56,7 +57,7 @@ function	script	RV_HealerBuff	{
 	return;
 }
 
-prontera,162,193,4	script	Healer#prt	909,{
+prontera,151,185,4	script	Curandeira#prt	4_DOG01,{
 	// automatico ao clicar, sem janela: aplica o melhor nivel a que o jogador tem direito (GM > Casa > VIP > Normal)
 	if ( getgmlevel() >= .gm_level ) {
 		set .@n,4;
@@ -72,7 +73,7 @@ prontera,162,193,4	script	Healer#prt	909,{
 		set .@nome$,"Normal (2 min)";
 	}
 	callfunc "RV_HealerBuff",.@n;
-	message strcharinfo(0),"[Healer] Buffs "+.@nome$+" aplicados!";
+	message strcharinfo(0),"[Curandeira] Buffs "+.@nome$+" aplicados!";
 	end;
 OnInit:
 	set .gm_level,80;
