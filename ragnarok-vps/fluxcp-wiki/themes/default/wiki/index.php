@@ -40,12 +40,12 @@
             <section class="f-sec" aria-labelledby="faq-t">
                 <h2 id="faq-t">Perguntas frequentes</h2>
                 <div class="faq">
-                    <details class="f-item"><summary>Como vejo as rates do servidor?</summary><p>As rates em vigor aparecem na <a href="/servidor.html">Ficha do servidor</a> (lidas direto do servidor). Contas Super Player também veem com <code>@rates</code> no chat.</p></details>
-                    <details class="f-item"><summary>Como recebo os itens direto na mochila?</summary><p>Contas Super Player usam <code>@autoloot on</code>. Com <code>@alootid +ID</code> escolhem itens específicos.</p></details>
-                    <details class="f-item"><summary>Como descubro de qual monstro vem um item?</summary><p>Pelo site, use o Banco de itens e o Banco de monstros (menu Banco de dados do painel). No jogo, contas Super Player têm <code>@whodrops nome do item</code> e <code>@mobinfo nome do monstro</code>.</p></details>
-                    <details class="f-item"><summary>Como sei onde um monstro aparece?</summary><p>Pelo site, veja a página de Mapas do painel (Banco de dados) ou abra o monstro no Banco de monstros. No jogo, contas Super Player têm <code>@whereis nome do monstro</code>.</p></details>
-                    <details class="f-item"><summary>O personagem travou ou ficou fora de posição.</summary><p>Contas Super Player podem digitar <code>@refresh</code> para sincronizar a posição e o estado com o servidor. Para as demais, relogar resolve.</p></details>
-                    <details class="f-item"><summary>Preciso falar com a equipe dentro do jogo.</summary><p>Contas Super Player usam <code>@request sua mensagem</code>, que chega para todos os GMs conectados. Para as demais contas, fale com a equipe quando ela estiver no ar.</p></details>
+                    <details class="f-item"><summary>Como vejo as rates do servidor?</summary><p>As rates em vigor aparecem na <a href="/servidor.html">Ficha do servidor</a> (lidas direto do servidor). No jogo, digite <code>@rates</code>.</p></details>
+                    <details class="f-item"><summary>Como recebo os itens direto na mochila?</summary><p>Digite <code>@autoloot on</code>. Com <code>@alootid +ID</code> você escolhe itens específicos.</p></details>
+                    <details class="f-item"><summary>Como descubro de qual monstro vem um item?</summary><p>Pelo site, use o Banco de itens e o Banco de monstros (menu Banco de dados do painel). No jogo, use <code>@whodrops nome do item</code> e <code>@mobinfo nome do monstro</code>.</p></details>
+                    <details class="f-item"><summary>Como sei onde um monstro aparece?</summary><p>Pelo site, veja a página de Mapas do painel (Banco de dados) ou abra o monstro no Banco de monstros. No jogo, use <code>@whereis nome do monstro</code>.</p></details>
+                    <details class="f-item"><summary>O personagem travou ou ficou fora de posição.</summary><p>Digite <code>@refresh</code> para sincronizar a posição e o estado com o servidor. Se não resolver, relogue.</p></details>
+                    <details class="f-item"><summary>Preciso falar com a equipe dentro do jogo.</summary><p>Use <code>@request sua mensagem</code>, que chega para todos os GMs conectados.</p></details>
                 </div>
             </section>
 </div>
