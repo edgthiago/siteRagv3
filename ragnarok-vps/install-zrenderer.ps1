@@ -151,6 +151,31 @@ function Instalar-Zip([string]$Zip, [string]$Pasta, [string]$Nome) {
     return $exe
 }
 
+# Apaga arquivos/pastas mesmo quando foram criados pelo PHP do site (servico como SYSTEM): nesses o grupo
+# Administrators so tem leitura, e Remove-Item da "acesso negado". Nesse caso vira dono (takeown /A) e ganha controle
+# total (icacls) SO nos itens que vai apagar. Pelo cmd /c: no PowerShell 5.1 redirecionar o stderr de programa com
+# $ErrorActionPreference = 'Stop' vira erro mesmo quando da certo.
+function Apagar-Forcado([string[]]$Caminhos) {
+    foreach ($c in $Caminhos) {
+        if (-not (Test-Path -LiteralPath $c)) { continue }
+        try { Remove-Item -LiteralPath $c -Recurse -Force -ErrorAction Stop; continue } catch { }
+        $itens = @(Get-Item -LiteralPath $c -Force) + @(Get-ChildItem -LiteralPath $c -Recurse -Force -ErrorAction SilentlyContinue)
+        foreach ($i in $itens) {
+            cmd /c "takeown /F `"$($i.FullName)`" /A >nul 2>&1"
+            cmd /c "icacls `"$($i.FullName)`" /grant *S-1-5-32-544:F >nul 2>&1"
+        }
+        Remove-Item -LiteralPath $c -Recurse -Force
+    }
+}
+
+# Imagens geradas pelo site (*.png), marcas de falha (*.falhou) e sobras de desenho (tmp-*)
+function Apagar-Imagens([string[]]$Tipos = @('*.png', '*.falhou', 'tmp-*')) {
+    if (-not (Test-Path $Sprites)) { return 0 }
+    $alvos = @(foreach ($t in $Tipos) { Get-ChildItem -LiteralPath $Sprites -Filter $t -Force -ErrorAction SilentlyContinue | ForEach-Object FullName })
+    Apagar-Forcado $alvos
+    return $alvos.Count
+}
+
 function Teste-Desenho([string]$Exe) {
     $tmp = Join-Path $env:TEMP ('zrenderer-teste-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
@@ -216,15 +241,15 @@ function Diagnosticar {
 # ---------------------------------------------------------------------------
 if ($Restaurar) {
     if (-not (Test-Path $Restaurar)) { throw "Backup nao encontrado: $Restaurar" }
-    if (Test-Path $Destino) { Remove-Item $Destino -Recurse -Force }
+    if (Test-Path $Destino) { Apagar-Forcado $Destino }
     Move-Item $Restaurar $Destino   # mover (mesmo disco) nao ocupa espaco; copiar 3,6 GB ja lotou o disco
-    Get-ChildItem $Sprites -Include *.png, *.falhou -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force
+    [void](Apagar-Imagens)
     Ok "zrenderer voltou do backup $Restaurar (imagens antigas apagadas; o site gera de novo)"
     return
 }
 if ($Remover) {
-    if (Test-Path $Destino) { Remove-Item $Destino -Recurse -Force; Ok "apagado $Destino" }
-    if (Test-Path $Sprites) { Remove-Item $Sprites -Recurse -Force; Ok "apagado $Sprites" }
+    if (Test-Path $Destino) { Apagar-Forcado $Destino; Ok "apagado $Destino" }
+    if (Test-Path $Sprites) { Apagar-Forcado $Sprites; Ok "apagado $Sprites (a API recria a pasta vazia no proximo acesso)" }
     Ok 'o site volta ao desenho simples'
     return
 }
@@ -295,7 +320,7 @@ if (-not (Test-Path (Join-Path $Res 'data\palette'))) { Aviso 'o cliente nao tem
 
 Passo 'Teste'
 if (Teste-Desenho $zexe) {
-    if (Test-Path $Sprites) { Get-ChildItem $Sprites -Filter *.falhou -ErrorAction SilentlyContinue | Remove-Item -Force }
+    [void](Apagar-Imagens @('*.falhou'))
     Ok 'pronto: em ate 1 minuto os campeoes da home aparecem como no jogo (Ctrl+F5 para ver logo)'
 }
 Write-Host "`nNada foi reiniciado. Para conferir depois: .\install-zrenderer.ps1"
