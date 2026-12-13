@@ -1,0 +1,101 @@
+//===== RagnaVerse: Corrida 99 =======================================================
+//= Os 3 primeiros jogadores a chegar ao nivel de base 99 numa classe TRANSCENDIDA
+//= (Lorde, Sumo Sacerdote, Arquimago...) ganham premio, anunciado para o servidor todo.
+//= A corrida acontece UMA vez: depois dos 3 lugares preenchidos, o NPC so mostra o resultado.
+//= Base: "Corrida99" (pasta NPC da Area de Trabalho).
+//=
+//= Mudancas em relacao ao original: o original tinha 3 corridas separadas por "rate" (5x/10x/15x,
+//= variavel CUSTOM_RATE_BASE de outro servidor); aqui o servidor tem uma rate so, entao e uma
+//= corrida. Os premios originais (itens 51184/51186/51187) nao existem aqui: trocados por Ticket VIP
+//= + Poring Coin, enviados por RODEX (nao se perdem com inventario cheio). Um lugar por CONTA
+//= (a mesma conta nao pega dois lugares com outro personagem). A condicao "Class >= 4008" do
+//= original tambem pegava as classes Baby; aqui e so transcendida de verdade.
+//= GM 99: @resetcorrida99 apaga o resultado e abre uma corrida nova.
+//= Arquivo: corrida99_premios.txt (o corrida99.txt da main e outro NPC: so registra quem chega ao 99 para o site).
+
+prontera,160,231,4	script	Corrida 99	4_M_JOB_KNIGHT1,{
+	mes "[Corrida 99]";
+	mes "Os ^0000FF3 primeiros^000000 a chegar ao ^FF0000nível 99^000000 numa classe ^FF0000transcendida^000000 ganham prêmio!";
+	next;
+	mes "[Corrida 99]";
+	for (.@i = 0; .@i < 3; ++.@i) {
+		if ($corrida99_nome$[.@i] == "")
+			mes (.@i + 1) + "º lugar: ^777777vago^000000";
+		else
+			mes (.@i + 1) + "º lugar: ^0000FF" + $corrida99_nome$[.@i] + "^000000 ^777777(" + $corrida99_data$[.@i] + ")^000000";
+	}
+	next;
+	mes "[Corrida 99]";
+	mes "^FF8000Prêmios (chegam pelo correio, RODEX):^000000";
+	for (.@i = 0; .@i < 3; ++.@i)
+		mes (.@i + 1) + "º: " + callfunc("F_Corrida99Premio", .@i);
+	if ($corrida99_nome$[2] != "") {
+		mes " ";
+		mes "A corrida já terminou. Parabéns aos vencedores!";
+	}
+	close;
+
+OnInit:
+	// ---- configuracao ----
+	.gm_nao_conta = 1;   // GM com nivel >= isto nao participa
+	// premios por posicao (1o, 2o, 3o). Item 0 = sem item. Ticket VIP: 23207=30d, 23213=7d, 23209=1d
+	setarray .prem_ticket[0], 23207, 23213, 23209;
+	setarray .prem_coin[0], 200, 150, 100;   // Poring Coin (Loja de Eventos)
+	// ---- fim da configuracao ----
+	setunittitle(getnpcid(0), "[ Corrida 99 ]");
+	bindatcmd "resetcorrida99", strnpcinfo(3) + "::OnReset", 99, 99;
+	end;
+
+OnPCBaseLvUpEvent:
+	if (BaseLevel < 99 || getgmlevel() >= .gm_nao_conta) end;
+	if (Upper != 1 || !(eaclass() & EAJL_2)) end;   // so 2a classe transcendida (Baby e classe normal nao)
+	if (inarray($corrida99_cid, getcharid(0)) >= 0) end;
+	if (inarray($corrida99_aid, getcharid(3)) >= 0) end;   // um lugar por conta
+	for (.@p = 0; .@p < 3; ++.@p)
+		if ($corrida99_nome$[.@p] == "") break;
+	if (.@p >= 3) end;   // corrida encerrada
+	// grava antes de premiar: o mesmo lugar nunca e dado duas vezes
+	$corrida99_nome$[.@p] = strcharinfo(0);
+	$corrida99_cid[.@p] = getcharid(0);
+	$corrida99_aid[.@p] = getcharid(3);
+	$corrida99_data$[.@p] = gettimestr("%d/%m/%Y %H:%M", 21);
+	.@qt = 0;
+	if (.prem_ticket[.@p] > 0) { .@it[.@qt] = .prem_ticket[.@p]; .@am[.@qt] = 1; ++.@qt; }
+	if (.prem_coin[.@p] > 0) { .@it[.@qt] = Poring_Coin; .@am[.@qt] = .prem_coin[.@p]; ++.@qt; }
+	.@txt$ = callfunc("F_Corrida99Premio", .@p);
+	.@corpo$ = "Parabéns! Você foi o " + (.@p + 1) + "º a chegar ao nível 99 transcendido. Prêmio: " + .@txt$ + ".";
+	if (.@qt > 0) mail getcharid(0), "Corrida 99", "Prêmio " + (.@p + 1) + "º lugar", .@corpo$, 0, .@it, .@am;
+	else mail getcharid(0), "Corrida 99", (.@p + 1) + "º lugar", .@corpo$;
+	announce "[Corrida 99] " + strcharinfo(0) + " (" + jobname(Class) + ") chegou ao nível 99 em " + (.@p + 1) + "º lugar e ganhou: " + .@txt$ + "!", bc_all, 0x00FFFF;
+	specialeffect2 EF_MVP;
+	dispbottom "[Corrida 99] Seu prêmio foi enviado pelo correio (RODEX).";
+	if (.@p == 2) announce "[Corrida 99] A corrida terminou! Veja os vencedores com o NPC Corrida 99 em Prontera.", bc_all, 0x00FFFF;
+	end;
+
+OnReset:
+	if (getgmlevel() < 99) end;
+	mes "[Corrida 99]";
+	mes "Apagar o resultado e abrir uma corrida nova?";
+	mes "Atuais: " + ($corrida99_nome$[0] == "" ? "nenhum" : implode($corrida99_nome$, ", "));
+	next;
+	if (select("Cancelar:Apagar e recomeçar") != 2) close;
+	deletearray $corrida99_nome$;
+	deletearray $corrida99_cid;
+	deletearray $corrida99_aid;
+	deletearray $corrida99_data$;
+	mes "[Corrida 99]";
+	mes "Pronto: corrida nova aberta.";
+	close;
+}
+
+// texto do premio da posicao arg0 (0..2)
+function	script	F_Corrida99Premio	{
+	.@p = getarg(0);
+	.@tk = getelementofarray(getvariableofnpc(.prem_ticket, "Corrida 99"), .@p);
+	.@co = getelementofarray(getvariableofnpc(.prem_coin, "Corrida 99"), .@p);
+	.@t$ = "";
+	if (.@tk > 0) .@t$ = getitemname(.@tk);
+	if (.@co > 0) .@t$ += (.@t$ == "" ? "" : " + ") + .@co + " Poring Coin";
+	if (.@t$ == "") .@t$ = "nenhum";
+	return .@t$;
+}

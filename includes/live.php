@@ -665,6 +665,63 @@ class RagnaLive {
     }
 
     /**
+     * Ranking PvP (Arena PvP): periodo (mes), top 10 do mes com o visual, Hall da Fama (top 3 do periodo
+     * anterior). Mesma ordem do jogo: vitorias, menos mortes, quem chegou primeiro.
+     * Tabelas pvp_ranking / pvp_ranking_* (install-pvp-ranking.ps1); script server/npc/pvp_ranking.txt.
+     */
+    public function pvp() {
+        return $this->cached('pvp', function () {
+            $out = ['available' => false, 'periodo' => null, 'ranking' => [], 'hall' => ['periodo' => null, 'top' => []]];
+            try {
+                $pdo = $this->pdo();
+                $r = $pdo->query("SELECT `valor` FROM `pvp_ranking_meta` WHERE `chave` = 'periodo'")->fetch();
+                $out['periodo'] = $r ? $r['valor'] : date('Y-m');
+                $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                $rows = $pdo->query(
+                    "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, g.`name` AS guild,
+                            p.`kills`, p.`mortes`, p.`seq_max`
+                       FROM `pvp_ranking` p
+                       JOIN `char` c ON c.`char_id` = p.`char_id`
+                       JOIN `login` l ON l.`account_id` = c.`account_id`
+                  LEFT JOIN `guild` g ON g.`guild_id` = c.`guild_id`
+                      WHERE l.`group_id` NOT IN ($hidden) AND p.`kills` > 0
+                      ORDER BY p.`kills` DESC, p.`mortes` ASC, p.`ultima` ASC
+                      LIMIT 10"
+                )->fetchAll();
+                foreach ($rows as $i => $x) {
+                    $out['ranking'][] = [
+                        'pos' => $i + 1, 'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
+                        'level' => (int) $x['base_level'], 'guild' => $x['guild'], 'kills' => (int) $x['kills'],
+                        'mortes' => (int) $x['mortes'], 'seq_max' => (int) $x['seq_max'],
+                        'look' => ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
+                            'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe']],
+                    ];
+                }
+                $p = $pdo->query("SELECT `periodo` FROM `pvp_ranking_historico` ORDER BY `data` DESC LIMIT 1")->fetch();
+                if ($p) {
+                    $out['hall']['periodo'] = $p['periodo'];
+                    $st = $pdo->prepare("SELECT `posicao`, `nome`, `classe`, `sexo`, `cabelo`, `cor_cabelo`, `cor_roupa`, `topo`, `meio`, `baixo`, `robe`, `kills`, `mortes`, `premio`
+                                           FROM `pvp_ranking_historico` WHERE `periodo` = ? ORDER BY `posicao`");
+                    $st->execute([$p['periodo']]);
+                    foreach ($st->fetchAll() as $x) {
+                        $out['hall']['top'][] = [
+                            'pos' => (int) $x['posicao'], 'name' => $x['nome'], 'class' => rv_job_name($x['classe']), 'family' => rv_job_family($x['classe']),
+                            'kills' => (int) $x['kills'], 'mortes' => (int) $x['mortes'], 'premio' => $x['premio'],
+                            'look' => ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
+                                'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe']],
+                        ];
+                    }
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::pvp: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
+    /**
      * Destaques da home e do rodape: zeny em circulacao (soma do zeny dos personagens de jogadores)
      * e os campeoes (1o do Ranking de MVP do mes e 1o da Battleground por pontos), com o visual para o desenho.
      * Cada parte falha sozinha: se a tabela da BG nao existir, so o campeao da BG fica vazio.

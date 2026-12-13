@@ -1,0 +1,416 @@
+//===== RagnaVerse: Arena PvP + Ranking PvP =========================================
+//= Arenas PvP, ranking do mes (Top 10), 3 estatuas em Prontera com o VISUAL dos 3 primeiros
+//= e PREMIACAO AUTOMATICA todo mes (igual ao Ranking de MVP). Tabelas: ragnarok-vps\install-pvp-ranking.ps1
+//= Base: "PvP Master Ultimate" de Mooka (pasta NPC da Area de Trabalho). Creditos ao autor original.
+//=
+//= Como funciona:
+//=  - Cada vitoria numa ARENA (lista abaixo) soma 1 no ranking do periodo (mes); quem morre soma 1 morte.
+//=  - Ordem: mais vitorias; empate = menos mortes; depois quem chegou primeiro.
+//=  - Anti-abuso: nao conta matar alguem do MESMO IP, nem a MESMA vitima de novo antes de 5 minutos.
+//=    Contas da equipe (grupos fora de 0/1/5) nao pontuam e nao contam como vitima.
+//=  - Na virada do mes (ou ao subir o servidor, se a virada foi perdida) o script premia o Top 3
+//=    por RODEX (correio), grava no Hall da Fama (o site tambem mostra) e zera o ranking.
+//=  - Jogador: @arena (menu, entrar so a partir de cidade), @pvpsair (sai da arena), @rankingpvp.
+//=  - GM 99: @fecharrankingpvp (premia e zera agora), @resetrankingpvp (zera SEM premiar).
+//=
+//= Mudancas em relacao ao original: reescrito para o rAthena atual; tirados a tabela de idiomas
+//= (pvpm_lang), os comandos por sussurro (!warp, !ban...), os sons do Unreal Tournament (o cliente
+//= nao tem os .wav), o ranking de GvG/WoE e o ganho de EXP por kill; acrescentados estatuas,
+//= premio mensal, Hall da Fama, anti-abuso e o site (ranking-pvp.html).
+//= Arena 2 usa pvp_n_1-5, o mesmo mapa do evento_pvp.txt (desligado): se ligar aquele evento, troque um dos dois.
+
+-	script	pvpladder	-1,{
+
+OnInit:
+	// ---- configuracao ----
+	setarray $@pvp_arena$[0], "guild_vs3", "pvp_n_1-5";
+	setarray $@pvp_arena_nome$[0], "Arena 1 - Todos contra todos", "Arena 2 - Guild não se ataca";
+	$@pvp_showtotal = 10;          // tamanho do ranking mostrado
+	$@pvp_intervalo = 300;         // segundos: matar a mesma vitima de novo antes disso nao conta
+	$@pvp_mesmo_ip = 1;            // 1 = matar alguem do mesmo IP nao conta
+	$@pvp_anunciar_entrada = 1;    // anuncia no servidor quando alguem entra numa arena
+	setarray $@pvp_grupos_jogador[0], 0, 1, 5;   // grupos que pontuam (Player, Super Player, VIP)
+	setarray $@pvp_seq_anuncio[0], 3, 5, 10, 15, 20, 30, 50;   // sequencias de vitorias anunciadas
+	// premios por posicao (1o, 2o, 3o). Item 0 = sem item. Ticket VIP: 23207=30d, 23213=7d, 23209=1d
+	setarray $@pvp_prem_ticket[0], 23213, 23209, 0;
+	setarray $@pvp_prem_coin[0], 150, 100, 50;   // Poring Coin (Loja de Eventos)
+	.showstatue = 3;               // numero de estatuas (igual aos duplicate no fim do arquivo)
+	.fix_custom_sprite = 1;        // zera visual da estatua antes de aplicar (sprites custom sobrepostos)
+	// ---- fim da configuracao ----
+
+	bindatcmd "arena", strnpcinfo(0) + "::OnCmdArena", 0, 99;
+	bindatcmd "pvpsair", strnpcinfo(0) + "::OnCmdSair", 0, 99;
+	bindatcmd "rankingpvp", strnpcinfo(0) + "::OnCmdRanking", 0, 99;
+	bindatcmd "fecharrankingpvp", strnpcinfo(0) + "::OnFechar", 99, 99;
+	bindatcmd "resetrankingpvp", strnpcinfo(0) + "::OnReset", 99, 99;
+	callsub L_Flags;
+	sleep 1500;  // espera as estatuas se registrarem
+	callsub L_Periodo, 0;
+	callsub L_Estatuas;
+	initnpctimer;
+	end;
+
+OnTimer10000:
+	callsub L_Estatuas;
+	initnpctimer;
+	end;
+
+OnClock0000:
+OnClock0005:
+	callsub L_Periodo, 0;
+	end;
+
+// ---- vitoria: o script roda no personagem que matou ----
+OnPCKillEvent:
+	.@mapa$ = strcharinfo(3);
+	if (inarray($@pvp_arena$, .@mapa$) < 0) end;
+	.@vaid = killedrid;
+	if (.@vaid == getcharid(3)) end;
+	.@vnome$ = rid2name(.@vaid);
+	if (.@vnome$ == "") end;
+	.@vcid = getcharid(0, .@vnome$);
+	if (!.@vcid) end;
+	if (inarray($@pvp_grupos_jogador, getgroupid()) < 0) end;   // equipe nao pontua
+	.@vgrp = -1;
+	query_sql("SELECT group_id FROM login WHERE account_id = " + .@vaid, .@vgrp);
+	if (inarray($@pvp_grupos_jogador, .@vgrp) < 0) end;          // vitima da equipe nao conta
+	if ($@pvp_mesmo_ip && getcharip() == getcharip(.@vaid)) {
+		dispbottom "[Ranking PvP] Vitória não contada: você e " + .@vnome$ + " estão no mesmo IP.";
+		end;
+	}
+	.@agora = gettimetick(2);
+	.@chave$ = "@pvp_vit_" + .@vcid;
+	if (.@agora - getd(.@chave$) < $@pvp_intervalo) {
+		dispbottom "[Ranking PvP] Vitória não contada: você já venceu " + .@vnome$ + " há menos de " + ($@pvp_intervalo / 60) + " minutos.";
+		end;
+	}
+	setd .@chave$, .@agora;
+	@pvp_seq += 1;
+	query_sql("INSERT INTO pvp_ranking (char_id, kills, mortes, seq_max, ultima) VALUES (" + getcharid(0) + ",1,0," + @pvp_seq + ",NOW()) "
+		+ "ON DUPLICATE KEY UPDATE kills = kills + 1, seq_max = GREATEST(seq_max," + @pvp_seq + "), ultima = NOW()");
+	query_sql("INSERT INTO pvp_ranking (char_id, kills, mortes, seq_max) VALUES (" + .@vcid + ",0,1,0) ON DUPLICATE KEY UPDATE mortes = mortes + 1");
+	.@k = 0;
+	query_sql("SELECT kills FROM pvp_ranking WHERE char_id = " + getcharid(0), .@k);
+	dispbottom "[Ranking PvP] Vitória contra " + .@vnome$ + "! Vitórias no mês: " + .@k + ".";
+	if (inarray($@pvp_seq_anuncio, @pvp_seq) >= 0) {
+		mapannounce .@mapa$, "[Arena PvP] " + strcharinfo(0) + " está numa sequência de " + @pvp_seq + " vitórias!", bc_map, 0xFF7F50;
+		if (@pvp_seq >= 10)
+			announce "[Arena PvP] " + strcharinfo(0) + " está imbatível: " + @pvp_seq + " vitórias seguidas na " + $@pvp_arena_nome$[inarray($@pvp_arena$, .@mapa$)] + "!", bc_all, 0xFF7F50;
+	}
+	// mudou o lider do ranking?
+	.@lider = 0;
+	query_sql("SELECT char_id FROM pvp_ranking WHERE kills > 0 ORDER BY kills DESC, mortes ASC, ultima ASC LIMIT 1", .@lider);
+	if (.@lider == getcharid(0) && .lider_cid != .@lider) {
+		.lider_cid = .@lider;
+		announce "[Ranking PvP] " + strcharinfo(0) + " assumiu o 1º lugar do Ranking PvP com " + .@k + " vitórias!", bc_all, 0xFF7F50;
+	}
+	end;
+
+// ---- morte: zera a sequencia de vitorias (a morte no ranking e contada na vitoria do outro) ----
+OnPCDieEvent:
+	@pvp_seq = 0;
+	end;
+
+// ---- comandos de jogador ----
+OnCmdArena:
+	callfunc "F_PvpMenu", 1;
+	end;
+
+OnCmdSair:
+	if (inarray($@pvp_arena$, strcharinfo(3)) < 0) {
+		dispbottom "[Arena PvP] Você não está numa arena.";
+		end;
+	}
+	dispbottom "[Arena PvP] Saindo da arena em 3 segundos...";
+	sleep2 3000;
+	if (readparam(HP) <= 0 || inarray($@pvp_arena$, strcharinfo(3)) < 0) end;
+	warp "SavePoint", 0, 0;
+	end;
+
+OnCmdRanking:
+	.@nb = query_sql("SELECT c.name, p.kills, p.mortes FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id WHERE p.kills > 0 "
+		+ "ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT " + $@pvp_showtotal, .@nm$, .@k, .@d);
+	dispbottom "======= Ranking PvP do mês =======";
+	if (!.@nb) dispbottom "Ranking vazio. Entre numa arena com @arena!";
+	for (.@i = 0; .@i < .@nb; ++.@i)
+		dispbottom (.@i + 1) + "º | " + .@nm$[.@i] + " | " + .@k[.@i] + " vitórias | " + .@d[.@i] + " mortes";
+	end;
+
+// ---- comandos de GM ----
+OnFechar:
+	if (getgmlevel() < 99) end;
+	mes "[Ranking PvP]";
+	mes "Fechar o ranking AGORA?";
+	mes "O Top 3 recebe o prêmio, entra no Hall da Fama e o ranking é zerado.";
+	next;
+	if (select("Cancelar:Fechar e premiar") != 2) close;
+	close2;
+	callsub L_Periodo, 1;
+	dispbottom "Ranking PvP fechado e premiado.";
+	end;
+
+OnReset:
+	if (getgmlevel() < 99) end;
+	query_sql("TRUNCATE pvp_ranking");
+	.lider_cid = 0;
+	dispbottom "Ranking PvP zerado SEM premiação.";
+	callsub L_Estatuas;
+	end;
+
+// ---- regras dos mapas das arenas ----
+L_Flags:
+	for (.@i = 0; .@i < getarraysize($@pvp_arena$); ++.@i) {
+		.@m$ = $@pvp_arena$[.@i];
+		if (getmapflag(.@m$, mf_gvg)) removemapflag .@m$, mf_gvg;   // guild_vs3 vem como GvG no rAthena
+		removemapflag .@m$, mf_pvp_nightmaredrop;                    // pvp_n_* derrubaria itens ao morrer
+		setmapflag .@m$, mf_pvp;
+		setmapflag .@m$, mf_noreturn;
+		setmapflag .@m$, mf_noteleport;
+		setmapflag .@m$, mf_nowarp;
+		setmapflag .@m$, mf_nowarpto;
+		setmapflag .@m$, mf_nomemo;
+		setmapflag .@m$, mf_nopenalty;
+		setmapflag .@m$, mf_nobranch;
+	}
+	return;
+
+// ---- atualiza as estatuas com o visual do Top 3 ----
+L_Estatuas:
+	.@n = query_sql("SELECT c.char_id, c.name, c.guild_id, c.class, c.sex, c.hair, c.hair_color, c.clothes_color, c.body, c.head_top, c.head_mid, c.head_bottom, c.robe, p.kills, p.mortes "
+		+ "FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id WHERE p.kills > 0 ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT " + .showstatue,
+		.@cid, .@name$, .@guild_id, .@class, .@sex$, .@hair, .@hair_color, .@clothes_color, .@body, .@head_top, .@head_mid, .@head_bottom, .@robe, .@kills, .@mortes);
+	if (.@n) .lider_cid = .@cid[0];
+	else .lider_cid = 0;
+	for (.@i = 0; .@i < .@n; ++.@i) {
+		.@s = .statue[.@i + 1];
+		if (!.@s) continue;
+		if (.fix_custom_sprite) {
+			setunitdata .@s, UNPC_HEADTOP, 0;
+			setunitdata .@s, UNPC_HEADMIDDLE, 0;
+			setunitdata .@s, UNPC_HEADBOTTOM, 0;
+			setunitdata .@s, UNPC_ROBE, 0;
+		}
+		setunitdata .@s, UNPC_CLASS, .@class[.@i];
+		setunitdata .@s, UNPC_SEX, (.@sex$[.@i] == "F") ? SEX_FEMALE : SEX_MALE;
+		setunitdata .@s, UNPC_HAIRSTYLE, .@hair[.@i];
+		setunitdata .@s, UNPC_HAIRCOLOR, .@hair_color[.@i];
+		setunitdata .@s, UNPC_CLOTHCOLOR, .@clothes_color[.@i];
+		setunitdata .@s, UNPC_BODY2, .@body[.@i];
+		setunitdata .@s, UNPC_HEADTOP, .@head_top[.@i];
+		setunitdata .@s, UNPC_HEADMIDDLE, .@head_mid[.@i];
+		setunitdata .@s, UNPC_HEADBOTTOM, .@head_bottom[.@i];
+		setunitdata .@s, UNPC_ROBE, .@robe[.@i];
+		if (.palco[.@i + 1]) setunitdata .palco[.@i + 1], UNPC_CLASS, WARPNPC;
+		setnpcdisplay "pvp_ladder_statue#" + (.@i + 1), .@name$[.@i];
+		.statue_name$[.@i + 1] = .@name$[.@i];
+		.statue_guild$[.@i + 1] = (.@guild_id[.@i] > 0) ? getguildname(.@guild_id[.@i]) : "";
+		.statue_kills[.@i + 1] = .@kills[.@i];
+		.statue_mortes[.@i + 1] = .@mortes[.@i];
+		showscript "Top " + (.@i + 1) + " PvP", .@s;
+		specialeffect EF_MVP, AREA, "pvp_ladder_statue#" + (.@i + 1);
+	}
+	for (.@i = .@n; .@i < .showstatue; ++.@i) {
+		if (.statue[.@i + 1]) setunitdata .statue[.@i + 1], UNPC_CLASS, HIDDEN_WARP_NPC;
+		if (.palco[.@i + 1]) setunitdata .palco[.@i + 1], UNPC_CLASS, HIDDEN_WARP_NPC;
+		.statue_name$[.@i + 1] = "";
+		.statue_kills[.@i + 1] = 0;
+		.statue_mortes[.@i + 1] = 0;
+	}
+	return;
+
+// ---- vira o periodo (mes): premia, guarda no Hall da Fama e zera. arg0 = 1 forca agora ----
+L_Periodo:
+	.@forcar = getarg(0);
+	.@cur$ = gettimestr("%Y-%m", 8);
+	.@n = query_sql("SELECT valor FROM pvp_ranking_meta WHERE chave = 'periodo'", .@ant$);
+	if (!.@n) {
+		query_sql("INSERT INTO pvp_ranking_meta (chave, valor) VALUES ('periodo', '" + .@cur$ + "')");
+		return;
+	}
+	if (.@ant$ == .@cur$ && !.@forcar) return;
+	query_sql("UPDATE pvp_ranking_meta SET valor = '" + .@cur$ + "' WHERE chave = 'periodo'");  // marca antes: nunca premia 2x
+	callsub L_Premiar, (.@forcar ? .@cur$ + " (manual)" : .@ant$);
+	return;
+
+L_Premiar:
+	.@per$ = getarg(0);
+	.@n = query_sql("SELECT c.char_id, c.name, c.class, c.sex, c.hair, c.hair_color, c.clothes_color, c.body, c.head_top, c.head_mid, c.head_bottom, c.robe, p.kills, p.mortes "
+		+ "FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id WHERE p.kills > 0 ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT 3",
+		.@cid, .@name$, .@class, .@sex$, .@hair, .@hair_color, .@clothes_color, .@body, .@head_top, .@head_mid, .@head_bottom, .@robe, .@kills, .@mortes);
+	if (!.@n) {
+		query_sql("TRUNCATE pvp_ranking");   // so mortes, sem vitorias: zera mesmo assim
+		return;
+	}
+	.@anuncio$ = "[ Ranking PvP ] Fim do período " + .@per$ + "! ";
+	for (.@i = 0; .@i < .@n; ++.@i) {
+		.@txt$ = callfunc("F_PvpTxtPremio", .@i);
+		query_sql("REPLACE INTO pvp_ranking_historico (periodo, posicao, char_id, nome, classe, sexo, cabelo, cor_cabelo, cor_roupa, corpo, topo, meio, baixo, robe, kills, mortes, premio, data) VALUES ('"
+			+ escape_sql(.@per$) + "'," + (.@i + 1) + "," + .@cid[.@i] + ",'" + escape_sql(.@name$[.@i]) + "'," + .@class[.@i] + ",'" + escape_sql(.@sex$[.@i]) + "',"
+			+ .@hair[.@i] + "," + .@hair_color[.@i] + "," + .@clothes_color[.@i] + "," + .@body[.@i] + "," + .@head_top[.@i] + "," + .@head_mid[.@i] + "," + .@head_bottom[.@i] + ","
+			+ .@robe[.@i] + "," + .@kills[.@i] + "," + .@mortes[.@i] + ",'" + escape_sql(.@txt$) + "',NOW())");
+		.@qt = 0;
+		deletearray .@it;
+		deletearray .@am;
+		if ($@pvp_prem_ticket[.@i] > 0) { .@it[.@qt] = $@pvp_prem_ticket[.@i]; .@am[.@qt] = 1; ++.@qt; }
+		if ($@pvp_prem_coin[.@i] > 0) { .@it[.@qt] = Poring_Coin; .@am[.@qt] = $@pvp_prem_coin[.@i]; ++.@qt; }
+		.@corpo$ = "Parabéns! Você ficou em " + (.@i + 1) + "º lugar no Ranking PvP (" + .@per$ + ") com " + .@kills[.@i] + " vitórias. Prêmio: " + .@txt$ + ".";
+		if (.@qt > 0) mail .@cid[.@i], "Ranking PvP", "Prêmio Top " + (.@i + 1) + " PvP", .@corpo$, 0, .@it, .@am;
+		else mail .@cid[.@i], "Ranking PvP", "Top " + (.@i + 1) + " PvP", .@corpo$;
+		.@anuncio$ += (.@i + 1) + "º " + .@name$[.@i] + " (" + .@kills[.@i] + ") ";
+	}
+	query_sql("TRUNCATE pvp_ranking");
+	.lider_cid = 0;
+	announce .@anuncio$ + "- prêmios enviados por RODEX! Novo ranking começou.", bc_all;
+	callsub L_Estatuas;
+	return;
+}
+
+// texto do premio da posicao arg0 (0..2)
+function	script	F_PvpTxtPremio	{
+	.@p = getarg(0);
+	.@t$ = "";
+	if ($@pvp_prem_ticket[.@p] > 0) .@t$ = getitemname($@pvp_prem_ticket[.@p]);
+	if ($@pvp_prem_coin[.@p] > 0) .@t$ += (.@t$ == "" ? "" : " + ") + $@pvp_prem_coin[.@p] + " Poring Coin";
+	if (.@t$ == "") .@t$ = "nenhum";
+	return .@t$;
+}
+
+// menu da arena (NPC e @arena). arg0 = 1 quando veio do comando (entrar so a partir de cidade)
+function	script	F_PvpMenu	{
+	.@cmd = getarg(0, 0);
+	.@npc$ = "[Arena PvP]";
+	while (1) {
+		mes .@npc$;
+		mes "Olá, ^A020F0" + strcharinfo(0) + "^000000!";
+		mes "Lute nas arenas e suba no Ranking PvP do mês.";
+		mes "Os 3 primeiros viram estátua em Prontera e ganham prêmio automático na virada do mês.";
+		next;
+		switch (select("^CD5C5C[+]^000000 Entrar numa arena", "^339966[+]^000000 Ranking do mês", "^008aff[+]^000000 Meu desempenho", "^A020F0[+]^000000 Prêmios do Top 3", "^FF8000[+]^000000 Hall da Fama (mês passado)", "^777777[+]^000000 Como funciona", "Sair")) {
+		case 1:
+			if (.@cmd && !getmapflag(strcharinfo(3), mf_town)) {
+				mes .@npc$;
+				mes "Pelo comando @arena só dá para entrar estando numa cidade.";
+				close;
+			}
+			.@menu$ = "";
+			for (.@i = 0; .@i < getarraysize($@pvp_arena$); ++.@i)
+				.@menu$ += $@pvp_arena_nome$[.@i] + " ^0000FF[" + getmapusers($@pvp_arena$[.@i]) + " na arena]^000000:";
+			.@s = select(.@menu$ + "Voltar") - 1;
+			if (.@s >= getarraysize($@pvp_arena$)) break;
+			close2;
+			if ($@pvp_anunciar_entrada) announce "[Arena PvP] " + strcharinfo(0) + " entrou na " + $@pvp_arena_nome$[.@s] + "!", bc_all;
+			warp $@pvp_arena$[.@s], 0, 0;
+			end;
+		case 2:
+			.@nb = query_sql("SELECT c.name, p.kills, p.mortes FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id WHERE p.kills > 0 "
+				+ "ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT " + $@pvp_showtotal, .@nm$, .@k, .@d);
+			mes .@npc$;
+			if (!.@nb) { mes "O ranking está vazio por enquanto. Entre numa arena!"; next; break; }
+			for (.@i = 0; .@i < .@nb; ++.@i)
+				mes "^996600" + (.@i + 1) + ": ^006699" + .@nm$[.@i] + " ^00AA00[" + .@k[.@i] + " V]^FF0000[" + .@d[.@i] + " M]^000000";
+			mes "^777777V = vitórias, M = mortes^000000";
+			next;
+			break;
+		case 3:
+			.@mk = 0; .@md = 0; .@ms = 0;
+			query_sql("SELECT kills, mortes, seq_max FROM pvp_ranking WHERE char_id = " + getcharid(0), .@mk, .@md, .@ms);
+			mes .@npc$;
+			if (!.@mk && !.@md) { mes "Você ainda não lutou numa arena neste mês."; next; break; }
+			mes "Vitórias no mês: ^00AA00" + .@mk + "^000000";
+			mes "Mortes no mês: ^FF0000" + .@md + "^000000";
+			mes "Maior sequência de vitórias: ^0000ff" + .@ms + "^000000";
+			if (.@mk > 0) {
+				query_sql("SELECT COUNT(*) + 1 FROM pvp_ranking WHERE kills > " + .@mk + " OR (kills = " + .@mk + " AND mortes < " + .@md + ")", .@pos);
+				mes "Sua posição: ^0000ff" + .@pos + "º^000000" + (.@pos <= 3 ? " (dentro do prêmio!)" : "");
+			} else
+				mes "Vença uma luta para entrar no ranking.";
+			next;
+			break;
+		case 4:
+			mes .@npc$;
+			mes "^FF8000Prêmios do Top 3 (todo dia 1):^000000";
+			for (.@i = 0; .@i < 3; ++.@i)
+				mes "" + (.@i + 1) + "º: " + callfunc("F_PvpTxtPremio", .@i);
+			mes " ";
+			mes "O prêmio chega pelo correio (RODEX), mesmo offline.";
+			mes "A estátua em Prontera mostra o visual de quem está no Top 3.";
+			next;
+			break;
+		case 5:
+			.@nb = query_sql("SELECT periodo, posicao, nome, kills, mortes FROM pvp_ranking_historico WHERE periodo = (SELECT periodo FROM (SELECT periodo FROM pvp_ranking_historico ORDER BY data DESC LIMIT 1) x) ORDER BY posicao", .@per$, .@po, .@nm$, .@k, .@d);
+			mes .@npc$;
+			if (!.@nb) { mes "Ainda não houve uma premiação."; next; break; }
+			mes "^FF8000Período " + .@per$[0] + "^000000";
+			for (.@i = 0; .@i < .@nb; ++.@i)
+				mes "^996600" + .@po[.@i] + "º: ^006699" + .@nm$[.@i] + " ^00AA00[" + .@k[.@i] + " V]^FF0000[" + .@d[.@i] + " M]^000000";
+			next;
+			break;
+		case 6:
+			mes .@npc$;
+			mes "- Só contam lutas dentro das arenas.";
+			mes "- Vencer alguém do mesmo IP não conta.";
+			mes "- Vencer a mesma pessoa de novo só conta depois de " + ($@pvp_intervalo / 60) + " minutos.";
+			mes "- Morrer na arena não perde EXP nem itens.";
+			mes "- Empate: menos mortes; depois, quem chegou primeiro.";
+			next;
+			mes .@npc$;
+			mes "Comandos:";
+			mes "^0000ff@arena^000000 abre este menu (entrar só a partir de cidade).";
+			mes "^0000ff@pvpsair^000000 sai da arena em 3 segundos.";
+			mes "^0000ff@rankingpvp^000000 mostra o Top " + $@pvp_showtotal + " no chat.";
+			next;
+			break;
+		default:
+			close;
+		}
+	}
+}
+
+//---- NPC da arena e do ranking ------------------------------------------------------
+-	script	PvP_Arena_src	-1,{
+	callfunc "F_PvpMenu", 0;
+	end;
+
+OnInit:
+	if (strnpcinfo(2) != "") setunittitle(getnpcid(0), "[ Arena e Ranking PvP ]");
+	end;
+}
+prontera,159,192,4	duplicate(PvP_Arena_src)	Arena PvP#prt	4_NFCOFFIN
+quiz_02,356,387,4	duplicate(PvP_Arena_src)	Arena PvP#vip	4_NFCOFFIN
+
+//---- Estatuas ---------------------------------------------------------------------
+-	script	pvp_ladder_statue	-1,{
+	.@id = getelementofarray(getvariableofnpc(.npcgid, "pvpladder"), getnpcid(0));
+	.@nome$ = getelementofarray(getvariableofnpc(.statue_name$, "pvpladder"), .@id);
+	mes "^996600[TOP " + .@id + " PvP]";
+	mes "^006699Nome: " + .@nome$;
+	.@g$ = getelementofarray(getvariableofnpc(.statue_guild$, "pvpladder"), .@id);
+	mes "^00AAAAGuild: " + (.@g$ == "" ? "^AAAAAANenhuma" : .@g$);
+	mes "^00AA00Vitórias no mês: [" + getelementofarray(getvariableofnpc(.statue_kills, "pvpladder"), .@id) + "]";
+	mes "^FF0000Mortes no mês: [" + getelementofarray(getvariableofnpc(.statue_mortes, "pvpladder"), .@id) + "]";
+	close;
+
+OnInit:
+	.@id = atoi(strnpcinfo(2));
+	set getvariableofnpc(.statue[.@id], "pvpladder"), getnpcid(0);
+	set getvariableofnpc(.npcgid[getnpcid(0)], "pvpladder"), .@id;
+	end;
+}
+
+//---- Palcos: portal (sprite de warp) sob cada estatua; so aparece se o lugar do ranking esta ocupado ----
+-	script	pvp_ladder_palco	-1,{
+	end;
+
+OnInit:
+	.@id = atoi(strnpcinfo(2));
+	set getvariableofnpc(.palco[.@id], "pvpladder"), getnpcid(0);
+	end;
+}
+
+prontera,184,166,0	duplicate(pvp_ladder_palco)	pvp_ladder_palco#1	HIDDEN_WARP_NPC
+prontera,184,162,0	duplicate(pvp_ladder_palco)	pvp_ladder_palco#2	HIDDEN_WARP_NPC
+prontera,184,170,0	duplicate(pvp_ladder_palco)	pvp_ladder_palco#3	HIDDEN_WARP_NPC
+
+prontera,184,166,6	duplicate(pvp_ladder_statue)	pvp_ladder_statue#1	1_F_MARIA
+prontera,184,162,6	duplicate(pvp_ladder_statue)	pvp_ladder_statue#2	1_F_MARIA
+prontera,184,170,6	duplicate(pvp_ladder_statue)	pvp_ladder_statue#3	1_F_MARIA
