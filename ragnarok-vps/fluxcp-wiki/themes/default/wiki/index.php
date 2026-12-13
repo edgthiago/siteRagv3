@@ -19,6 +19,7 @@
                     <a class="card card-link f-item" href="/servidor.html"><h3>Ficha do servidor</h3><p>Modo, rates e mecânicas (status e ASPD máximos, perda ao morrer...), lidos do servidor.</p></a>
                     <a class="card card-link f-item" href="<?php echo $this->url('map') ?>#onde-upar"><h3>Onde upar</h3><p>Digite o seu nível e veja os mapas com mais monstros da sua faixa.</p></a>
                     <a class="card card-link f-item" href="/rankings.html"><h3>Rankings</h3><p>Maiores níveis por classe, classes mais jogadas, mais ricos e Corrida ao 99.</p></a>
+                    <a class="card card-link f-item" href="/ranking-pvp.html#pvp-c"><h3>Arena PvP</h3><p>Como entrar (<code>@arena</code>), as duas arenas, o que conta no ranking e os prêmios do Top 3.</p></a>
                     <a class="card card-link f-item" href="<?php echo $this->url('wiki','eventos') ?>"><h3>Eventos</h3><p>Os dez eventos automáticos: horários, como entrar, prêmios e a Loja de Eventos.</p></a>
                 </div>
             </section>
