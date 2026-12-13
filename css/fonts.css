@@ -43,3 +43,11 @@
   font-display: swap;
   src: url(/assets/fonts/figtree-dab710.woff2) format('woff2');
   }
+/* Cinzel (licenca OFL): fonte dos titulos, no estilo das inscricoes de Rune-Midgard. Arquivo variavel (400 a 900). */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(/assets/fonts/cinzel-latin.woff2) format('woff2');
+  }
