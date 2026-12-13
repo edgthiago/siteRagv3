@@ -28,6 +28,13 @@ Nunca coloque senhas aqui: o repositório é público.
 - Para valer: @reloadscript.
 - Como desligar: comentar a linha em server/npc/ativos.txt e @reloadscript.
 
+## 2026-12-13 — Arena PvP + Ranking PvP ligados
+- Arena PvP (NPC em Prontera 159,192 e na Sala VIP; @arena, @pvpsair, @rankingpvp), estatuas Top 3 em Prontera 184,162-170 e premio mensal por RODEX (GM: @fecharrankingpvp). Tabelas criadas com ragnarok-vps/install-pvp-ranking.ps1.
+- Antes rodava como copia de teste (C:\rathena\npc\custom\ragnaverse-teste); essa copia e a da Curandeira sairam do bloco de teste do scripts_custom.conf (eram identicas as da main). So a Corrida 99 com premios continua em teste.
+- Arquivos: server/npc/pvp_ranking.txt, server/npc/ativos.txt. Wiki do painel atualizada com install-flux-wiki.ps1 (lista de comandos).
+- Para valer: @reloadscript ou reinicio do map-server.
+- Como desligar: comentar a linha em server/npc/ativos.txt e @reloadscript.
+
 <!-- Modelo:
 ## AAAA-MM-DD — título curto (quem fez)
 - O quê / como funciona para o jogador (horário, prêmio, onde fica o NPC).
