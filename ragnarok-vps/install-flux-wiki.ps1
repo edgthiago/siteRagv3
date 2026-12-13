@@ -6,8 +6,10 @@
 .DESCRIPTION
   Copia ragnarok-vps\fluxcp-wiki\modules\wiki  -> <FluxDir>\modules\wiki
         ragnarok-vps\fluxcp-wiki\themes\default\wiki -> <FluxDir>\themes\default\wiki
-  Altera (com backup em <FluxDir>\backup-wiki): config\application.php (menu principal e lateral)
-  e lang\*.php (rotulo WikiLabel). O CSS vem de /css/flux-wiki.css (servido pelo Caddy, raiz do site).
+  Altera config\application.php (menu principal e lateral) e lang\*.php (rotulo WikiLabel).
+  A cada execucao guarda os arquivos como estavam em <FluxDir>\backup-wiki\antes-<data>; em caso de erro
+  volta desta copia (nao da 1a instalacao, que apagaria menus de modulos instalados depois).
+  -Restaurar tira so os itens da Wiki dos menus e as pastas da Wiki (os menus dos outros modulos ficam). O CSS vem de /css/flux-wiki.css (servido pelo Caddy, raiz do site).
 
 .EXAMPLE
   .\install-flux-wiki.ps1
@@ -16,39 +18,53 @@
 [CmdletBinding()]
 param(
     [string]$FluxDir  = 'C:\fluxcp',
-    [string]$SiteDir  = (Split-Path -Parent $PSScriptRoot),
+    [string]$SiteDir  = '',   # vazio = pasta acima deste script (calculada abaixo; no PS 5.1 $PSScriptRoot chega vazio aqui)
     [switch]$Restaurar
 )
 $ErrorActionPreference = 'Stop'
-$src     = Join-Path $PSScriptRoot 'fluxcp-wiki'
-$bk      = Join-Path $FluxDir 'backup-wiki'
+$aqui = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+if (-not $SiteDir) { $SiteDir = Split-Path -Parent $aqui }
+$src     = Join-Path $aqui 'fluxcp-wiki'
+$bk      = Join-Path $FluxDir 'backup-wiki'                                    # copia da 1a instalacao (referencia)
+$bkAgora = Join-Path $FluxDir ('backup-wiki\antes-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))   # copia desta execucao: e daqui que o erro e o -Restaurar voltam
 $utf8    = New-Object System.Text.UTF8Encoding($false)
 $editar  = @('config\application.php') + (Get-ChildItem (Join-Path $FluxDir 'lang') -Filter *.php -ErrorAction SilentlyContinue | ForEach-Object { "lang\$($_.Name)" })
 $novos   = @('modules\wiki', 'themes\default\wiki')
 
+function Copia-Agora {   # foto dos arquivos editados como estao agora
+    foreach ($e in $editar) { $o = Join-Path $FluxDir $e; if (Test-Path $o) { $b = Join-Path $bkAgora $e; New-Item -ItemType Directory -Force (Split-Path $b) | Out-Null; Copy-Item $o $b } }
+    foreach ($n in $novos)  { $d = Join-Path $FluxDir $n; if (Test-Path $d) { $b = Join-Path $bkAgora $n; New-Item -ItemType Directory -Force (Split-Path $b) | Out-Null; Copy-Item $d $b -Recurse } }
+    Write-Host "backup desta execucao: $bkAgora"
+}
+
 if ($Restaurar) {
-    foreach ($e in $editar) { $b = Join-Path $bk $e; if (Test-Path $b) { Copy-Item $b (Join-Path $FluxDir $e) -Force; Write-Host "restaurado: $e" } }
+    Copia-Agora
+    $f = Join-Path $FluxDir 'config\application.php'
+    $c = [IO.File]::ReadAllText($f, $utf8)
+    $c = [regex]::Replace($c, "\r?\n[ \t]*'WikiLabel'\s*=>\s*array\('module'\s*=>\s*'wiki'\),", '')
+    $c = [regex]::Replace($c, "\r?\n[ \t]*'wiki'\s*=>\s*array\([^)]*\),", '')
+    [IO.File]::WriteAllText($f, $c, $utf8); Write-Host 'menus: itens da Wiki removidos'
+    foreach ($e in $editar | Where-Object { $_ -like 'lang\*' }) {
+        $lf = Join-Path $FluxDir $e; $t = [IO.File]::ReadAllText($lf, $utf8)
+        $t2 = [regex]::Replace($t, "\r?\n[ \t]*'WikiLabel'\s*=>\s*'Wiki',", '')
+        if ($t2 -ne $t) { [IO.File]::WriteAllText($lf, $t2, $utf8); Write-Host "rotulo removido: $e" }
+    }
     foreach ($n in $novos)  { $d = Join-Path $FluxDir $n; if (Test-Path $d) { Remove-Item $d -Recurse -Force; Write-Host "removido: $n" } }
-    Write-Host 'Wiki removida; menus restaurados.'; return
+    Write-Host 'Wiki removida; os menus dos outros modulos ficaram.'; return
 }
 
 foreach ($p in @($src, (Join-Path $SiteDir 'css\flux-wiki.css'), (Join-Path $FluxDir 'config\application.php'))) {
     if (-not (Test-Path $p)) { throw "Nao encontrei: $p" }
 }
 
-# --- backup (preserva o original: nao sobrescreve backup existente) ---
+# --- backup ---
+# 1a instalacao: guarda o original em backup-wiki (nunca sobrescrito, so referencia)
 foreach ($e in $editar) {
     $b = Join-Path $bk $e
-    if (-not (Test-Path $b)) { New-Item -ItemType Directory -Force (Split-Path $b) | Out-Null; Copy-Item (Join-Path $FluxDir $e) $b; Write-Host "backup: $b" }
+    if (-not (Test-Path $b)) { New-Item -ItemType Directory -Force (Split-Path $b) | Out-Null; Copy-Item (Join-Path $FluxDir $e) $b; Write-Host "backup original: $b" }
 }
-foreach ($n in $novos) {   # se ja existir uma pasta com esse nome, guarda uma copia
-    $d = Join-Path $FluxDir $n; $b = Join-Path $bk $n
-    $igual = $false
-    if (Test-Path $d) {   # pasta ja e a nossa (mesmos arquivos)? entao nao ha o que guardar
-        $igual = -not (Get-ChildItem $d -Recurse -File | Where-Object { $s = Join-Path (Join-Path $src $n) $_.Name; -not (Test-Path $s) -or (Get-FileHash $s).Hash -ne (Get-FileHash $_.FullName).Hash })
-    }
-    if ((Test-Path $d) -and -not $igual -and -not (Test-Path $b)) { New-Item -ItemType Directory -Force (Split-Path $b) | Out-Null; Copy-Item $d $b -Recurse; Write-Host "backup: $b" }
-}
+# toda execucao: foto de agora (e dela que o erro volta)
+Copia-Agora
 
 try {
     # --- arquivos do modulo ---
@@ -99,8 +115,8 @@ try {
     Write-Host 'Wiki instalada. Abra /fluxcp/?module=wiki'
 }
 catch {
-    Write-Warning "ERRO: $($_.Exception.Message) - restaurando backup..."
-    foreach ($e in $editar) { $b = Join-Path $bk $e; if (Test-Path $b) { Copy-Item $b (Join-Path $FluxDir $e) -Force } }
-    foreach ($n in $novos)  { $d = Join-Path $FluxDir $n; $b = Join-Path $bk $n; if (Test-Path $b) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item $b $d -Recurse } elseif (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+    Write-Warning "ERRO: $($_.Exception.Message) - voltando para como estava antes desta execucao ($bkAgora)..."
+    foreach ($e in $editar) { $b = Join-Path $bkAgora $e; if (Test-Path $b) { Copy-Item $b (Join-Path $FluxDir $e) -Force } }
+    foreach ($n in $novos)  { $d = Join-Path $FluxDir $n; $b = Join-Path $bkAgora $n; if (Test-Path $b) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item $b $d -Recurse } elseif (Test-Path $d) { Remove-Item $d -Recurse -Force } }
     throw
 }

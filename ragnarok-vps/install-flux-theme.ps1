@@ -20,11 +20,13 @@
 [CmdletBinding()]
 param(
     [string]$FluxDir   = 'C:\fluxcp',
-    [string]$SiteDir   = (Split-Path -Parent $PSScriptRoot),
+    [string]$SiteDir   = '',   # vazio = pasta acima deste script (calculada abaixo; no PS 5.1 $PSScriptRoot chega vazio aqui)
     [string]$BackupDir = '',
     [switch]$Restaurar
 )
 $ErrorActionPreference = 'Stop'
+$aqui = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+if (-not $SiteDir) { $SiteDir = Split-Path -Parent $aqui }
 if (-not $BackupDir) { $BackupDir = Join-Path $FluxDir 'backup-tema-padrao' }
 
 $header  = Join-Path $FluxDir 'themes\default\header.php'
