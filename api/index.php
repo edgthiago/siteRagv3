@@ -3,6 +3,21 @@
  * API REST para status do servidor e dados dinâmicos
  */
 
+// Imagem do personagem (zrenderer): PNG guardado em data_dir/sprites, nome = hash do visual (nunca muda)
+if (($_GET['endpoint'] ?? '') === 'sprite') {
+    require_once '../config/config.php';
+    require_once '../includes/database.php';
+    require_once '../includes/live.php';
+    $config = include '../config/config.php';
+    $arq = (new RagnaLive($config))->spriteFile($_GET['h'] ?? '');
+    if (!$arq) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'nao encontrado'; exit; }
+    header('Content-Type: image/png');
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('X-Content-Type-Options: nosniff');
+    readfile($arq);
+    exit;
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
