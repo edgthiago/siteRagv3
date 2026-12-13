@@ -167,6 +167,10 @@
         <section class="section" id="ranking" aria-labelledby="top-t">
             <div class="wrap">
                 <div class="section-head"><p class="eyebrow">Ranking</p><h2 id="top-t">Top 5 do servidor</h2><p><a href="/fluxcp/?module=ranking&amp;action=character">Ver os rankings completos</a></p></div>
+                <div class="champs" id="campeoes" aria-live="polite">
+                    <article class="champ" data-champ="mvp"><p class="champ-kicker">Caçador de MVP do mês</p><div class="champ-av" aria-hidden="true"></div><h3 class="champ-name">Ainda sem campeão</h3><p class="champ-info">Derrote MVPs para aparecer aqui.</p><p class="champ-stat"></p><a class="champ-link" href="/ranking-mvp.html">Ranking de MVP</a></article>
+                    <article class="champ" data-champ="bg"><p class="champ-kicker">Campeão da Battleground</p><div class="champ-av" aria-hidden="true"></div><h3 class="champ-name">Ainda sem campeão</h3><p class="champ-info">Vença partidas com @joinbg para aparecer aqui.</p><p class="champ-stat"></p><a class="champ-link" href="/fluxcp/?module=battleground">Ranking da Battleground</a></article>
+                </div>
                 <div class="tops">
                     <div class="top-box"><h3>Jogadores</h3><ol class="top-list" id="top-players"><li class="top-empty">Carregando...</li></ol></div>
                     <div class="top-box"><h3>Guildas</h3><ol class="top-list" id="top-guilds"><li class="top-empty">Carregando...</li></ol></div>
@@ -176,7 +180,18 @@
 
         <section class="section" id="novidades" aria-labelledby="nov-t">
             <div class="wrap">
-                <div class="section-head"><p class="eyebrow">Acontecendo no servidor</p><h2 id="nov-t">Drops raros e roadmap</h2></div>
+                <div class="section-head"><p class="eyebrow">Acontecendo no servidor</p><h2 id="nov-t">Mural do servidor</h2></div>
+                <div class="mural">
+                    <div class="mural-tabs" role="tablist" aria-label="Mural do servidor">
+                        <button type="button" role="tab" id="tab-noticias" aria-controls="painel-noticias" aria-selected="true">Notícias</button>
+                        <button type="button" role="tab" id="tab-eventos" aria-controls="painel-eventos" aria-selected="false" tabindex="-1">Eventos de hoje</button>
+                        <button type="button" role="tab" id="tab-changelog" aria-controls="painel-changelog" aria-selected="false" tabindex="-1">Changelog</button>
+                        <a class="mural-all" href="/noticias.html">Ver todas</a>
+                    </div>
+                    <ul class="mural-list" role="tabpanel" id="painel-noticias" aria-labelledby="tab-noticias"><li class="mural-empty">Carregando...</li></ul>
+                    <ul class="mural-list" role="tabpanel" id="painel-eventos" aria-labelledby="tab-eventos" hidden><li class="mural-empty">Carregando...</li></ul>
+                    <ul class="mural-list" role="tabpanel" id="painel-changelog" aria-labelledby="tab-changelog" hidden><li class="mural-empty">Carregando...</li></ul>
+                </div>
                 <div class="home-split">
                     <div class="top-box"><h3>Últimos drops raros</h3><ol class="top-list drop-list" id="home-drops"><li class="top-empty">Carregando...</li></ol><p class="note"><a href="/fluxcp/?module=drops">Ver todos os drops raros</a></p></div>
                     <div class="top-box"><h3>Roadmap</h3><ul class="top-list" id="home-roadmap"><li class="top-empty">Carregando...</li></ul><p class="note"><a href="roadmap.html">Ver o roadmap completo</a></p></div>

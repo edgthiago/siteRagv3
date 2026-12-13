@@ -357,15 +357,29 @@
   }
   if (document.getElementById('mvp-podio')) { var mvpLoad = function () { getJSON('/api/?endpoint=mvp').then(setMvp); }; mvpLoad(); setInterval(mvpLoad, 30000); }
 
-  // ---------- Hora do servidor (rodape) ----------
+  // ---------- Rodape: zeny em circulacao e hora do servidor (ao vivo) ----------
+  // Os destaques (zeny e campeoes) vem de /api/?endpoint=destaques, uma vez por pagina e de novo a cada minuto.
+  var destaques = null;
+  function carregarDestaques() { destaques = getJSON('/api/?endpoint=destaques'); return destaques; }
   var copy = document.querySelector('.footer .copy');
   if (copy) {
-    var tz = C.timezone || 'America/Sao_Paulo', p = document.createElement('p'); p.className = 'srv-time';
-    copy.parentNode.appendChild(p);
-    var tf;
-    try { tf = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { tf = null; }
-    var tick = function () { if (tf) p.textContent = 'Horário do servidor: ' + tf.format(new Date()) + (tz === 'America/Sao_Paulo' ? ' (Brasília)' : ''); };
-    tick(); setInterval(tick, 30000);
+    var tz = C.timezone || 'America/Sao_Paulo';
+    var bar = document.createElement('div'); bar.className = 'srv-bar';
+    bar.innerHTML = '<span class="srv-item srv-zeny" hidden><span>Zeny em circulação</span> <b class="js-zeny">-</b></span>' +
+      '<span class="srv-item"><i class="dot" aria-hidden="true"></i><span>Horário do servidor</span> <b class="js-clock">-</b></span>';
+    copy.parentNode.insertBefore(bar, copy);
+    var tf, df;
+    try {
+      tf = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      df = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, day: '2-digit', month: '2-digit' });
+    } catch (e) { tf = null; }
+    var clock = bar.querySelector('.js-clock');
+    var tick = function () { if (tf) { var d = new Date(); clock.textContent = tf.format(d) + ' · ' + df.format(d) + (tz === 'America/Sao_Paulo' ? ' (Brasília)' : ''); } };
+    tick(); setInterval(tick, 1000);
+    var zBox = bar.querySelector('.srv-zeny'), zVal = bar.querySelector('.js-zeny');
+    var setZeny = function (d) { if (d && typeof d.zeny === 'number') { zVal.textContent = nf(d.zeny) + ' z'; zBox.hidden = false; } };
+    carregarDestaques().then(setZeny);
+    setInterval(function () { carregarDestaques().then(setZeny); }, 60000);
   }
 
   // ---------- Agenda de eventos (home) ----------
@@ -491,6 +505,84 @@
       var ap = document.getElementById('agenda-prox');
       if (ap) ap.textContent = 'Próximo: ' + prox.cells[1].textContent + ' às ' + prox.cells[0].textContent + '.';
     }
+  }
+
+  // ---------- Home: Hall dos campeoes (1o do MVP do mes e 1o da Battleground) ----------
+  var champs = document.getElementById('campeoes');
+  if (champs) {
+    var setChamp = function (tipo, p, info, stat) {
+      var card = champs.querySelector('[data-champ="' + tipo + '"]'); if (!card || !p) return;
+      card.classList.add('has-champ');
+      card.querySelector('.champ-av').innerHTML = mvpAvatar(p);
+      card.querySelector('.champ-name').textContent = p.name;
+      card.querySelector('.champ-info').textContent = info;
+      card.querySelector('.champ-stat').textContent = stat;
+    };
+    var montarCampeoes = function (d) {
+      var c = d && d.campeoes; if (!c) return;
+      if (c.mvp) setChamp('mvp', c.mvp, c.mvp.class + (c.mvp.guild ? ' · ' + c.mvp.guild : ''), nf(c.mvp.kills) + (c.mvp.kills === 1 ? ' MVP derrotado' : ' MVPs derrotados'));
+      if (c.bg) setChamp('bg', c.bg, c.bg.class + (c.bg.guild ? ' · ' + c.bg.guild : ''), nf(c.bg.points) + ' pontos · ' + nf(c.bg.win) + (c.bg.win === 1 ? ' vitória' : ' vitórias'));
+    };
+    (destaques || carregarDestaques()).then(montarCampeoes);
+    setInterval(function () { (destaques || carregarDestaques()).then(montarCampeoes); }, 60000);
+  }
+
+  // ---------- Home: mural com abas (Noticias, Eventos de hoje, Changelog) ----------
+  // Noticias e Changelog: /data/noticias.json (unico arquivo a editar). Eventos de hoje: a lista AGENDA acima.
+  var mural = document.querySelector('.mural');
+  if (mural) {
+    var tabs = Array.prototype.slice.call(mural.querySelectorAll('[role="tab"]'));
+    var ativar = function (t, foco) {
+      tabs.forEach(function (b) {
+        var on = b === t; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (foco) t.focus();
+    };
+    tabs.forEach(function (b, k) {
+      b.addEventListener('click', function () { ativar(b); });
+      b.addEventListener('keydown', function (e) {
+        var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (n) { e.preventDefault(); ativar(tabs[(k + n + tabs.length) % tabs.length], true); }
+      });
+    });
+    var TAG = { noticia: ['Notícia', 'tag-news'], changelog: ['Update', 'tag-update'], evento: ['Evento', 'tag-event'] };
+    var linha = function (tipo, titulo, data, link, extra) {
+      var e = li('mural-item'), t = document.createElement('span');
+      t.className = 'mural-tag ' + TAG[tipo][1]; t.textContent = TAG[tipo][0]; e.appendChild(t);
+      var h = document.createElement(link ? 'a' : 'span'); h.className = 'mural-title'; h.textContent = titulo;
+      if (link) h.href = link;
+      e.appendChild(h);
+      var d = document.createElement('span'); d.className = 'mural-date'; d.textContent = data; e.appendChild(d);
+      if (extra) e.classList.add(extra);
+      return e;
+    };
+    var vazio = function (ul, txt) { ul.textContent = ''; var e = li('mural-empty'); e.textContent = txt; ul.appendChild(e); };
+    var dataBR = function (iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; };
+    getJSON('/data/noticias.json').then(function (d) {
+      var itens = d && Array.isArray(d.itens) ? d.itens : null;
+      ['noticia', 'changelog'].forEach(function (tipo) {
+        var ul = document.getElementById(tipo === 'noticia' ? 'painel-noticias' : 'painel-changelog');
+        if (!itens) { vazio(ul, 'Não foi possível carregar o mural agora.'); return; }
+        var lista = itens.filter(function (x) { return x.tipo === tipo; }).slice(0, 5);
+        if (!lista.length) { vazio(ul, 'Nada por aqui ainda.'); return; }
+        ul.textContent = '';
+        lista.forEach(function (x) { ul.appendChild(linha(tipo, x.titulo, dataBR(x.data), x.link)); });
+      });
+    });
+    // Eventos de hoje, na ordem do horario (Brasilia), marcando o que ja passou e o que esta acontecendo
+    var ulEv = document.getElementById('painel-eventos');
+    var montarEventos = function () {
+      var agora = new Date(Date.now() + BRT), min = agora.getUTCHours() * 60 + agora.getUTCMinutes(), hoje = [];
+      AGENDA.forEach(function (ev) { ev.h.forEach(function (h) { var p = h.split(':'); hoje.push({ n: ev.n, h: h, m: +p[0] * 60 + +p[1] }); }); });
+      hoje.sort(function (a, b) { return a.m - b.m; });
+      ulEv.textContent = '';
+      hoje.forEach(function (x) {
+        var fase = min >= x.m + 15 ? 'is-past' : min >= x.m ? 'is-now' : '';
+        ulEv.appendChild(linha('evento', x.n, fase === 'is-now' ? 'Agora' : x.h.replace(':', 'h'), '/eventos.html', fase));
+      });
+    };
+    montarEventos(); setInterval(montarEventos, 60000);
   }
 
   // Home: secoes abaixo da dobra entram suavemente ao rolar (respeita "reduzir movimento")

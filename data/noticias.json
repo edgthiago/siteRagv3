@@ -1,0 +1,15 @@
+{
+  "_como_editar": "Mural da pagina inicial (abas Noticias e Changelog). Cada item: data (AAAA-MM-DD), tipo ('noticia' ou 'changelog'), titulo e, se quiser, link. Os mais novos primeiro; a home mostra 5 de cada aba. So publique o que ja esta no ar no servidor.",
+  "itens": [
+    { "data": "2026-12-13", "tipo": "noticia", "titulo": "Site com visual novo, campeões na página inicial e zeny em circulação no rodapé" },
+    { "data": "2026-12-06", "tipo": "noticia", "titulo": "Endereço novo com HTTPS e menu reorganizado", "link": "/servidor.html" },
+    { "data": "2026-12-03", "tipo": "noticia", "titulo": "Battleground no ar: oito modos de time contra time", "link": "/fluxcp/?module=wiki&action=battleground" },
+    { "data": "2026-12-03", "tipo": "noticia", "titulo": "Dez eventos automáticos por dia, com Poring Coins", "link": "/eventos.html" },
+    { "data": "2026-12-02", "tipo": "noticia", "titulo": "O RagnaVerse está no ar: Pré-Renovação 99/70", "link": "/noticias.html" },
+    { "data": "2026-12-13", "tipo": "changelog", "titulo": "Site: visual novo, Hall dos campeões, mural com abas e zeny no rodapé" },
+    { "data": "2026-12-06", "tipo": "changelog", "titulo": "Site: menu reorganizado, página Servidor, agenda de eventos e HTTPS" },
+    { "data": "2026-12-03", "tipo": "changelog", "titulo": "Battleground: oito modos, com ranking no site" },
+    { "data": "2026-12-03", "tipo": "changelog", "titulo": "Eventos automáticos: dez por dia, prêmios trocados na Loja de Eventos" },
+    { "data": "2026-12-03", "tipo": "changelog", "titulo": "VIP: ativado com o Ticket VIP da Loja de Cash", "link": "/wiki-vip.html" }
+  ]
+}

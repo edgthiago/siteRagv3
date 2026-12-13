@@ -445,6 +445,58 @@ class RagnaLive {
         });
     }
 
+    /**
+     * Destaques da home e do rodape: zeny em circulacao (soma do zeny dos personagens de jogadores)
+     * e os campeoes (1o do Ranking de MVP do mes e 1o da Battleground por pontos), com o visual para o desenho.
+     * Cada parte falha sozinha: se a tabela da BG nao existir, so o campeao da BG fica vazio.
+     */
+    public function destaques() {
+        return $this->cached('destaques', function () {
+            $out = ['zeny' => null, 'campeoes' => ['mvp' => null, 'bg' => null]];
+            $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+            try {
+                $pdo = $this->pdo();
+                $r = $pdo->query(
+                    "SELECT COALESCE(SUM(c.`zeny`), 0) AS z
+                       FROM `char` c JOIN `login` l ON l.`account_id` = c.`account_id`
+                      WHERE l.`group_id` NOT IN ($hidden)"
+                )->fetch();
+                $out['zeny'] = (int) $r['z'];
+            } catch (Throwable $e) {
+                error_log('RagnaLive::destaques zeny: ' . $e->getMessage());
+                return $out;
+            }
+            $m = $this->mvp();
+            if (!empty($m['ranking'][0])) { $out['campeoes']['mvp'] = $m['ranking'][0] + ['periodo' => $m['periodo']]; }
+            try {
+                $x = $pdo->query(
+                    "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, g.`name` AS guild,
+                            cb.`points`, cb.`win`, cb.`lost`, cb.`tie`
+                       FROM `char_bg` cb
+                       JOIN `char` c ON c.`char_id` = cb.`char_id`
+                       JOIN `login` l ON l.`account_id` = c.`account_id`
+                  LEFT JOIN `guild` g ON g.`guild_id` = c.`guild_id`
+                      WHERE l.`group_id` NOT IN ($hidden) AND (cb.`win` + cb.`lost` + cb.`tie`) > 0
+                      ORDER BY cb.`points` DESC, cb.`win` DESC
+                      LIMIT 1"
+                )->fetch();
+                if ($x) {
+                    $out['campeoes']['bg'] = [
+                        'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
+                        'level' => (int) $x['base_level'], 'guild' => $x['guild'],
+                        'points' => (int) $x['points'], 'win' => (int) $x['win'], 'lost' => (int) $x['lost'], 'tie' => (int) $x['tie'],
+                        'look' => ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
+                            'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe']],
+                    ];
+                }
+            } catch (Throwable $e) {
+                error_log('RagnaLive::destaques bg: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
     public function drops($limit = 5) {
         $limit = max(1, min(20, (int) $limit));
         return $this->cached('drops' . $limit, function () use ($limit) {
