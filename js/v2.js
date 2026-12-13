@@ -322,7 +322,7 @@
     var n = document.createElement('b'); n.textContent = medalha + ' ' + p.name; d.appendChild(n);
     var c = document.createElement('span'); c.className = 'mvp-cls';
     c.textContent = p.class + (p.level ? ' · nv ' + p.level : '') + (p.guild ? ' · ' + p.guild : ''); d.appendChild(c);
-    var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.kills + ' MVPs'; d.appendChild(k);
+    var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.placar || (p.kills + ' MVPs'); d.appendChild(k);
     if (p.premio) { var pr = document.createElement('span'); pr.className = 'mvp-pr'; pr.textContent = 'Prêmio: ' + p.premio; d.appendChild(pr); }
     return d;
   }
@@ -356,6 +356,28 @@
     else { var h = document.createElement('div'); mvpPodio(h, d.hall.top, false); hl.textContent = ''; var t = document.createElement('p'); t.className = 'note'; t.textContent = 'Período ' + d.hall.periodo; hl.appendChild(t); hl.appendChild(h); }
   }
   if (document.getElementById('mvp-podio')) { var mvpLoad = function () { getJSON('/api/?endpoint=mvp').then(setMvp); }; mvpLoad(); setInterval(mvpLoad, 30000); }
+
+  // ---------- Ranking PvP (pagina ranking-pvp.html) ----------
+  // Mesmo podio do Ranking de MVP; o placar mostra vitorias e mortes. Dados: /api/?endpoint=pvp.
+  function pvpPlacar(p) { p.placar = p.kills + (p.kills === 1 ? ' vitória' : ' vitórias') + ' · ' + p.mortes + (p.mortes === 1 ? ' morte' : ' mortes'); return p; }
+  function setPvp(d) {
+    var po = document.getElementById('pvp-podio'), rk = document.getElementById('pvp-ranking'), hl = document.getElementById('pvp-hall'), pe = document.getElementById('pvp-periodo');
+    if (!po || !rk || !hl) return;
+    function note(box, txt) { box.textContent = ''; var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
+    if (!d || !d.available) { note(po, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, ''); note(hl, ''); return; }
+    if (pe && d.periodo) { var m = d.periodo.split('-'); pe.textContent = m[1] + '/' + m[0]; }
+    if (!d.ranking.length) { note(po, 'Ninguém venceu uma luta na arena neste mês ainda. O primeiro a vencer aparece aqui!'); note(rk, 'Ranking vazio.'); }
+    else {
+      mvpPodio(po, d.ranking.slice(0, 3).map(pvpPlacar), true);
+      rk.textContent = '';
+      rk.appendChild(gmTable(['#', 'Personagem', 'Classe', 'Guild', 'Vitórias', 'Mortes', 'Maior sequência'], d.ranking.map(function (r) {
+        return [String(r.pos), r.name, r.class, r.guild || '-', String(r.kills), String(r.mortes), String(r.seq_max)];
+      })));
+    }
+    if (!d.hall.top.length) note(hl, 'A primeira premiação acontece na virada do mês.');
+    else { var h = document.createElement('div'); mvpPodio(h, d.hall.top.map(pvpPlacar), false); hl.textContent = ''; var t = document.createElement('p'); t.className = 'note'; t.textContent = 'Período ' + d.hall.periodo; hl.appendChild(t); hl.appendChild(h); }
+  }
+  if (document.getElementById('pvp-podio')) { var pvpLoad = function () { getJSON('/api/?endpoint=pvp').then(setPvp); }; pvpLoad(); setInterval(pvpLoad, 30000); }
 
   // ---------- Rodape: zeny em circulacao e hora do servidor (ao vivo) ----------
   // Os destaques (zeny e campeoes) vem de /api/?endpoint=destaques, uma vez por pagina e de novo a cada minuto.
