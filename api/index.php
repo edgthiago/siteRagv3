@@ -18,6 +18,27 @@ if (($_GET['endpoint'] ?? '') === 'sprite') {
     exit;
 }
 
+// Icone de um item (o mesmo do jogo), guardado em data_dir/icones. Sem icone: 404 (a pagina esconde a imagem).
+if (($_GET['endpoint'] ?? '') === 'icone') {
+    require_once '../config/config.php';
+    require_once '../includes/database.php';
+    require_once '../includes/live.php';
+    $config = include '../config/config.php';
+    $arq = (new RagnaLive($config))->iconFile($_GET['id'] ?? 0);
+    header('X-Content-Type-Options: nosniff');
+    if (!$arq) {
+        http_response_code(404);
+        header('Cache-Control: public, max-age=3600');
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'sem icone';
+        exit;
+    }
+    header('Content-Type: image/png');
+    header('Cache-Control: public, max-age=2592000');
+    readfile($arq);
+    exit;
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
