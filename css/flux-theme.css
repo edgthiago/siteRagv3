@@ -352,7 +352,7 @@ td[bgcolor="#8ebceb"] { border-bottom: 0 !important; box-shadow: inset 0 -1px 0 
 .site-nav a:hover { color: var(--gold-1) !important; }
 
 /* Cartao central de vidro com filete dourado no topo */
-#content, body #loginbox { background: linear-gradient(180deg, rgba(30, 40, 92, .78), rgba(17, 24, 58, .86)) !important; backdrop-filter: blur(10px);
+#content, body #loginbox { background: linear-gradient(180deg, rgba(30, 40, 92, .78), rgba(17, 24, 58, .86)) !important;
   border-color: rgba(255, 178, 36, .22) !important;
   box-shadow: inset 0 2px 0 -1px rgba(255, 210, 120, .55), 0 0 0 1px rgba(255, 178, 36, .06), 0 24px 70px rgba(0, 0, 0, .45) !important; }
 
