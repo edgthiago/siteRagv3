@@ -11,6 +11,7 @@
 //= (a mesma conta nao pega dois lugares com outro personagem). A condicao "Class >= 4008" do
 //= original tambem pegava as classes Baby; aqui e so transcendida de verdade.
 //= GM 99: @resetcorrida99 apaga o resultado e abre uma corrida nova.
+//= Arquivo: corrida99_premios.txt (o corrida99.txt da main e outro NPC: so registra quem chega ao 99 para o site).
 
 prontera,160,231,4	script	Corrida 99	4_M_JOB_KNIGHT1,{
 	mes "[Corrida 99]";
