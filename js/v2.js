@@ -348,7 +348,7 @@
     n.appendChild(document.createTextNode(p.name)); d.appendChild(n);
     var c = document.createElement('span'); c.className = 'mvp-cls';
     c.textContent = p.class + (p.level ? ' · nv ' + p.level : '') + (p.guild ? ' · ' + p.guild : ''); d.appendChild(c);
-    var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.kills + ' MVPs'; d.appendChild(k);
+    var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.kills + (p.kills === 1 ? ' MVP' : ' MVPs'); d.appendChild(k);
     if (p.premio) { var pr = document.createElement('span'); pr.className = 'mvp-pr'; pr.textContent = 'Prêmio: ' + p.premio; d.appendChild(pr); }
     return d;
   }
