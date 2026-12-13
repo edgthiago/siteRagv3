@@ -168,8 +168,13 @@ class RagnaLive {
             '--bodyPalette=' . $args['bodyPalette'], '--headPalette=' . $args['headPalette'],
             '--action=0', '--frame=0', '--headdir=straight', '--canvas=80x110+40+100', '--outputFormat=png', '--loglevel=error'];
         if ($args['headgear'] !== '') { $cmd[] = '--headgear=' . $args['headgear']; }
+        // Alguns clientes nao trazem data\sprite\shadow.* (fica no data.grf/sprites.grf): sem ela o zrenderer
+        // falha em todo personagem. A opcao so vale na linha de comando (no zrenderer.conf e ignorada).
+        $sombra = $z['resources'] . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'sprite' . DIRECTORY_SEPARATOR . 'shadow.act';
+        if (!is_file($sombra)) { $cmd[] = '--enableShadow=false'; }
         $ok = $this->roda($cmd, dirname($z['exe']), 15);
-        $saida = $ok ? glob($tmp . DIRECTORY_SEPARATOR . '*.png') : [];
+        // o zrenderer grava em <outdir>\<job>\<job>-<frame>.png (subpasta por classe)
+        $saida = $ok ? array_merge(glob($tmp . DIRECTORY_SEPARATOR . '*.png') ?: [], glob($tmp . DIRECTORY_SEPARATOR . '*' . DIRECTORY_SEPARATOR . '*.png') ?: []) : [];
         if ($saida && @rename($saida[0], $png)) {
             $this->limpa($tmp);
             return $url;
@@ -197,7 +202,9 @@ class RagnaLive {
     }
 
     private function limpa($tmp) {
-        foreach ((array) glob($tmp . DIRECTORY_SEPARATOR . '*') as $f) { @unlink($f); }
+        foreach ((array) glob($tmp . DIRECTORY_SEPARATOR . '*') as $f) {
+            if (is_dir($f)) { $this->limpa($f); } else { @unlink($f); }
+        }
         @rmdir($tmp);
     }
 

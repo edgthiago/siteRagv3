@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Personagem REAL do jogo no site (campeoes da home e podio do Ranking de MVP), com o zrenderer. Com backup e -Restaurar.
 
@@ -20,6 +20,10 @@
      e as imagens geradas; o site volta ao desenho simples.
 
   Programas de terceiros (licenca MIT) e arquivos do cliente ficam FORA do repositorio, como o eBG e o roBrowser.
+
+  -Cliente precisa da pasta com os .grf: na VPS e C:\Users\Administrator\Desktop\iori (C:\ragnaverse-client so tem scripts).
+  Sem sombra (data\sprite\shadow.*) o site desenha sem ela; sem paletas, cabelo e roupa saem na cor padrao.
+  Este arquivo e UTF-8 COM BOM: sem o BOM o Windows PowerShell 5.1 nao entende os nomes coreanos e nem abre o script.
 
 .EXAMPLE
   .\install-zrenderer.ps1                                          # diagnostico (nao muda nada)
@@ -121,8 +125,8 @@ function Teste-Desenho([string]$Exe) {
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
     try {
         $p = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path $Exe) -NoNewWindow -Wait -PassThru `
-            -ArgumentList @("--resourcepath=`"$Res`"", "--outdir=`"$tmp`"", '--job=0', '--gender=male', '--head=1', '--action=0', '--frame=0', '--headdir=straight', '--canvas=80x110+40+100', '--outputFormat=png')
-        $png = Get-ChildItem $tmp -Filter *.png -ErrorAction SilentlyContinue | Select-Object -First 1
+            -ArgumentList (@("--resourcepath=`"$Res`"", "--outdir=`"$tmp`"", '--job=0', '--gender=male', '--head=1', '--action=0', '--frame=0', '--headdir=straight', '--canvas=80x110+40+100', '--outputFormat=png') + $(if (Test-Path (Join-Path $Res 'data\sprite\shadow.act')) { @() } else { @('--enableShadow=false') }))
+        $png = Get-ChildItem $tmp -Recurse -Filter *.png -ErrorAction SilentlyContinue | Select-Object -First 1   # sai em <outdir>\<job>\
         if ($p.ExitCode -eq 0 -and $png) { Ok "desenho de teste gerado ($([math]::Round($png.Length / 1KB, 1)) KB)"; return $true }
         Falha "o zrenderer nao gerou o desenho de teste (codigo $($p.ExitCode)). Rode o comando a mao para ver a mensagem."
         return $false
@@ -139,7 +143,9 @@ function Diagnosticar {
     if ($x) { Ok "zextractor: $x" } else { Aviso "zextractor nao instalado (so precisa dele para extrair os arquivos do cliente)" }
 
     Passo 'Arquivos do cliente extraidos'
-    foreach ($d in 'data\sprite\인간족', 'data\palette', 'data\luafiles514\lua files\datainfo') {
+    if (-not (Test-Path (Join-Path $Res 'data\palette'))) { Aviso 'sem paletas (data\palette): cabelo e roupa saem na cor padrao' }
+    if (-not (Test-Path (Join-Path $Res 'data\sprite\shadow.act'))) { Aviso 'sem sombra (data\sprite\shadow.*): o site desenha sem ela' }
+    foreach ($d in 'data\sprite\인간족', 'data\luafiles514\lua files\datainfo') {
         $c = Join-Path $Res $d
         if (Test-Path $c) { Ok "$d ($((Get-ChildItem $c -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count) arquivos)" } else { Falha "falta $c" }
     }
@@ -218,6 +224,8 @@ $p = Start-Process -FilePath $xexe -WorkingDirectory (Split-Path $xexe) -NoNewWi
 if ($p.ExitCode -ne 0) { throw "O zextractor terminou com erro ($($p.ExitCode)). Nada mudou no site; para voltar: -Restaurar." }
 $n = (Get-ChildItem $Res -Recurse -File | Measure-Object).Count
 Ok "$n arquivos extraidos para $Res"
+if (-not (Test-Path (Join-Path $Res 'data\sprite\shadow.act'))) { Aviso 'o cliente nao tem a sombra (data\sprite\shadow.*): o site desenha sem ela' }
+if (-not (Test-Path (Join-Path $Res 'data\palette'))) { Aviso 'o cliente nao tem paletas (data\palette): cabelo e roupa saem na cor padrao' }
 
 Passo 'Teste'
 if (Teste-Desenho $zexe) {
