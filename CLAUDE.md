@@ -6,7 +6,8 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 ## Onde roda
 - **VPS Windows Server 2022** (HeavyHost, KVM, 4 GB RAM, 50 GB). IP público `177.155.199.116`. Sem Docker, sem WSL.
 - Licença: edição *Evaluation* com `slmgr.vbs -rearm` aplicado em 02/12/2026 (180 dias). **Reaplicar o rearm ou licenciar antes de ~maio/2027**, senão a VPS volta a reiniciar a cada hora.
-- Serviços (NSSM, iniciam sozinhos): `RagnaVerse-Caddy`, `RagnaVerse-PHP` (php-cgi 127.0.0.1:9000), `RagnaVerse-RA-login`, `RagnaVerse-RA-char`, `RagnaVerse-RA-map`, MariaDB.
+- Serviços (NSSM, iniciam sozinhos): `RagnaVerse-Caddy`, `RagnaVerse-PHP`, `-PHP-2`, `-PHP-3`, `-PHP-4` (4 php-cgi em 127.0.0.1:9000 a 9003, o Caddy reparte os pedidos; 13/12/2026), `RagnaVerse-RA-login`, `RagnaVerse-RA-char`, `RagnaVerse-RA-map`, MariaDB.
+- Caddy endurecido (13/12/2026; backups `C:\ragnaverse\Caddyfile.bak-seguranca-20261213` e `.bak-antes-robos-20261213`): pastas internas do repo (`/docs`, `/tools`, `/.claude`, `*.md`...) dão 404; cabeçalhos HSTS/nosniff/SAMEORIGIN/Referrer-Policy; cache de 7 dias em `/assets/*` (imagem trocada com o mesmo nome demora até 7 dias para quem já visitou: preferir nome novo); robôs de IA levam 403 em `/fluxcp/` (também no `robots.txt`).
 - Portas abertas: 80/443 (site), 6900/6121/5121 (jogo). **3306 (banco) e 3389 (RDP) não devem ficar públicas** (RDP ainda está aberto: restringir aos IPs dos donos no Firewall HeavyHost).
 - Caminhos na VPS: repo `C:\Users\Administrator\siteRagv3`; rAthena `C:\rathena`; FluxCP `C:\fluxcp` (clone separado, **tem senhas, nunca vai pro Git**); Caddyfile `C:\ragnaverse\Caddyfile` (fora do repo); segredos `C:\ragnaverse-secrets.txt`; backups `C:\backups`; cliente `C:\ragnaverse-client`.
 - Detalhes técnicos e histórico das fases: `ragnarok-vps/windows-rathena.md`.
