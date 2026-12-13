@@ -136,7 +136,9 @@ class RagnaLive {
     }
 
     /**
-     * URL da imagem do personagem como no jogo (parado, olhando para frente), ou null.
+     * URL da imagem do personagem como no jogo (em posicao de combate, olhando para frente), ou null.
+     * Pose 32 = "pronto para atacar" virado para o sul: no Ragnarok a arma so aparece nessa pose e nos ataques;
+     * parado (pose 0) o personagem guarda a arma.
      * Desenha com o zrenderer so quando o visual ainda nao tem imagem; falha fica marcada por 1 hora.
      */
     private function spriteUrl($job, array $look) {
@@ -149,6 +151,7 @@ class RagnaLive {
             'head' => max(1, (int) ($look['hair'] ?? 1)), 'headgear' => implode(',', $hg),
             'garment' => (int) ($look['robe'] ?? 0), 'weapon' => (int) ($look['weapon'] ?? 0), 'shield' => (int) ($look['shield'] ?? 0),
             'bodyPalette' => ((int) ($look['clothes_color'] ?? 0)) ?: -1, 'headPalette' => ((int) ($look['hair_color'] ?? 0)) ?: -1,
+            'action' => 32, // entra no hash: mudar a pose gera imagens novas
         ];
         $hash = self::spriteHash($args);
         $png = $dir . DIRECTORY_SEPARATOR . $hash . '.png';
@@ -166,7 +169,7 @@ class RagnaLive {
             '--job=' . $args['job'], '--gender=' . $args['gender'], '--head=' . $args['head'],
             '--garment=' . $args['garment'], '--weapon=' . $args['weapon'], '--shield=' . $args['shield'],
             '--bodyPalette=' . $args['bodyPalette'], '--headPalette=' . $args['headPalette'],
-            '--action=0', '--frame=0', '--headdir=straight', '--canvas=80x110+40+100', '--outputFormat=png', '--loglevel=error'];
+            '--action=' . $args['action'], '--frame=0', '--headdir=straight', '--canvas=80x110+40+100', '--outputFormat=png', '--loglevel=error'];
         if ($args['headgear'] !== '') { $cmd[] = '--headgear=' . $args['headgear']; }
         // Alguns clientes nao trazem data\sprite\shadow.* (fica no data.grf/sprites.grf): sem ela o zrenderer
         // falha em todo personagem. A opcao so vale na linha de comando (no zrenderer.conf e ignorada).
