@@ -662,3 +662,64 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 }
 @media (prefers-reduced-motion: reduce) { .hero::after { animation: none; } }
 .hero h1 { font-size: clamp(2.1rem, 4.1vw, 3.25rem); }
+
+/* ---------- Hall dos campeoes (home) ---------- */
+.champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.champ { position: relative; overflow: hidden; display: grid; grid-template-columns: 150px 1fr; grid-template-rows: auto auto auto auto 1fr; column-gap: 22px; align-items: start;
+  padding: 22px 24px; border-radius: 20px; border: 1px solid rgba(255, 178, 36, .3); background:
+    radial-gradient(260px 220px at 75px 60%, rgba(255, 178, 36, .2), transparent 70%),
+    linear-gradient(160deg, rgba(40, 50, 110, .85), rgba(17, 24, 58, .9));
+  box-shadow: 0 0 0 1px rgba(255, 178, 36, .08), 0 20px 50px rgba(0, 0, 0, .45); }
+.champ::before { content: ''; position: absolute; left: 12%; right: 12%; top: -1px; height: 2px; background: var(--gold-line); }
+.champ::after { content: '1º'; position: absolute; right: 18px; top: 10px; font: 800 3.6rem/1 var(--font-epic); color: rgba(255, 198, 82, .1); pointer-events: none; }
+.champ-av { grid-row: 1 / -1; align-self: center; display: grid; place-items: center; min-height: 170px; position: relative; }
+.champ-av::before { content: ''; position: absolute; bottom: 4px; width: 120px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 178, 36, .55), transparent); filter: blur(2px); animation: halo 3s ease-in-out infinite alternate; }
+.champ-av svg { position: relative; width: 130px; height: 169px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+.champ:not(.has-champ) .champ-av::after { content: '?'; position: relative; font: 800 5rem/1 var(--font-epic); color: rgba(255, 198, 82, .35); }
+.champ-kicker { color: var(--amber); font: 700 .78rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; margin-top: 6px; }
+.champ-name { margin-top: 8px; font: 800 1.6rem/1.15 var(--font-epic); color: var(--gold-1); overflow-wrap: anywhere; text-shadow: 0 2px 14px rgba(255, 150, 40, .3); }
+.champ:not(.has-champ) .champ-name { font-size: 1.2rem; color: var(--muted); text-shadow: none; }
+.champ-info { margin-top: 4px; color: var(--muted); font-size: .95rem; }
+.champ-stat { margin-top: 10px; font-weight: 800; color: var(--text); }
+.champ-stat:empty { display: none; }
+.champ-link { margin-top: 12px; align-self: end; justify-self: start; color: var(--amber); font-weight: 700; font-size: .92rem; text-decoration: none; }
+.champ-link::after { content: ' \2192'; }
+.champ-link:hover { text-decoration: underline; }
+@media (max-width: 860px) { .champs { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .champ { grid-template-columns: 104px 1fr; column-gap: 14px; padding: 18px; } .champ-av { min-height: 130px; } .champ-av svg { width: 96px; height: 125px; } .champ-name { font-size: 1.3rem; } }
+
+/* ---------- Mural com abas (home) ---------- */
+.mural { position: relative; margin-bottom: 16px; border-radius: 20px; border: 1px solid rgba(160, 180, 255, .16); background: var(--glass); backdrop-filter: blur(10px); box-shadow: 0 16px 44px rgba(0, 0, 0, .32); overflow: hidden; }
+.mural::after { content: ''; position: absolute; left: 14%; right: 14%; top: -1px; height: 2px; background: var(--gold-line); opacity: .75; }
+.mural-tabs { display: flex; align-items: stretch; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--line); background: rgba(10, 15, 36, .35); overflow-x: auto; }
+.mural-tabs [role="tab"] { position: relative; padding: 16px 16px 14px; border: 0; background: none; color: var(--muted); font: 700 .88rem var(--font-body); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.mural-tabs [role="tab"]:hover { color: var(--text); }
+.mural-tabs [role="tab"][aria-selected="true"] { color: var(--gold-1); }
+.mural-tabs [role="tab"][aria-selected="true"]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--gold-3), var(--gold-1), var(--gold-3)); box-shadow: 0 0 10px rgba(255, 178, 36, .7); }
+.mural-all { margin-left: auto; align-self: center; padding: 0 8px; color: var(--amber); font-weight: 700; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.mural-all::after { content: ' \2192'; }
+.mural-list { list-style: none; margin: 0; padding: 8px 12px 12px; }
+.mural-item { display: flex; align-items: center; gap: 14px; padding: 12px 12px; border-radius: 12px; }
+.mural-item + .mural-item { border-top: 1px solid rgba(160, 180, 255, .08); }
+.mural-item:hover { background: rgba(255, 178, 36, .05); }
+.mural-tag { flex: none; min-width: 76px; text-align: center; padding: 4px 8px; border-radius: 6px; font: 800 .68rem var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.tag-news { background: rgba(88, 130, 255, .2); color: #a9c1ff; border: 1px solid rgba(120, 160, 255, .4); }
+.tag-update { background: rgba(56, 217, 160, .14); color: #8ff0c9; border: 1px solid rgba(56, 217, 160, .4); }
+.tag-event { background: rgba(180, 110, 255, .16); color: #d4b3ff; border: 1px solid rgba(180, 120, 255, .4); }
+.mural-title { flex: 1; min-width: 0; font-weight: 700; color: var(--text); text-decoration: none; }
+a.mural-title:hover { color: var(--gold-1); }
+.mural-date { flex: none; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.mural-item.is-past { opacity: .45; }
+.mural-item.is-now .mural-date { color: var(--ok); font-weight: 800; }
+.mural-item.is-now { background: rgba(56, 217, 160, .07); }
+.mural-empty { padding: 14px 12px; color: var(--muted); }
+#painel-eventos { max-height: 380px; overflow-y: auto; }
+@media (max-width: 560px) { .mural-item { flex-wrap: wrap; gap: 6px 10px; } .mural-title { flex-basis: 100%; order: 3; } }
+
+/* ---------- Rodape: zeny em circulacao e hora do servidor ---------- */
+.srv-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 40px; margin-top: 28px; padding: 14px 18px; border-radius: 14px;
+  border: 1px solid rgba(255, 178, 36, .18); background: rgba(10, 15, 36, .5); color: #cdd5ec; font-size: .95rem; }
+.srv-item { display: inline-flex; align-items: baseline; gap: 8px; }
+.srv-item b { color: var(--gold-1); font-weight: 800; font-variant-numeric: tabular-nums; }
+.srv-item .dot { align-self: center; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.srv-bar + .copy { margin-top: 20px; }
