@@ -111,6 +111,9 @@ class RagnaLive {
         $ok = $this->readConf($bat . 'exp.conf', $v) & $this->readConf($bat . 'drops.conf', $v);
         foreach (['player.conf', 'skill.conf', 'party.conf', 'pet.conf', 'homunc.conf', 'misc.conf'] as $f) { $this->readConf($bat . $f, $v); }
         $this->readConf($base . 'import' . DIRECTORY_SEPARATOR . 'battle_conf.txt', $v); // sobrescreve
+        // party_share_level fica no inter_athena.conf (e no import\inter_conf.txt), nao nos arquivos de batalha
+        $this->readConf($base . 'inter_athena.conf', $v);
+        $this->readConf($base . 'import' . DIRECTORY_SEPARATOR . 'inter_conf.txt', $v);
         return $this->battle = $ok ? $v : null;
     }
 
@@ -123,11 +126,17 @@ class RagnaLive {
             if (isset($v[$k])) { $drops[] = $v[$k]; }
         }
         $dropSame = $drops && count(array_unique($drops)) === 1;
+        // Drop dos MVPs: item_rate_<tipo>_mvp (item_rate_mvp e outra coisa: o premio que vai direto para quem matou)
+        $mvp = [];
+        foreach (['common', 'heal', 'use', 'equip', 'card'] as $k) {
+            if (isset($v['item_rate_' . $k . '_mvp'])) { $mvp[] = $v['item_rate_' . $k . '_mvp']; }
+        }
+        $mvpSame = $mvp && count(array_unique($mvp)) === 1;
         return [
             'base' => $v['base_exp_rate'] / 100,
             'job'  => $v['job_exp_rate'] / 100,
             'drop' => $dropSame ? $drops[0] / 100 : null,   // null = varia por tipo de item
-            'mvp'  => isset($v['item_rate_mvp']) ? $v['item_rate_mvp'] / 100 : null,   // drop dos MVPs
+            'mvp'  => $mvpSame ? $mvp[0] / 100 : null,      // drop dos monstros MVP (item_rate_*_mvp); null = varia
         ];
     }
 
