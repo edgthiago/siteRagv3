@@ -105,6 +105,7 @@
 
     <main id="conteudo">
         <section class="hero" aria-labelledby="titulo">
+            <canvas class="hero-fx" aria-hidden="true"></canvas>
             <div class="wrap">
                 <div class="hero-copy">
                     <p class="hero-badge js-live"><i class="dot"></i><span class="js-state">Verificando</span><span class="hero-badge-sep" aria-hidden="true"></span><span class="hide-sm">Servidor brasileiro · </span>Pré-Renovação 99/70</p>
@@ -114,6 +115,7 @@
                         <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-lg">Criar conta grátis</a>
                         <a href="#jornada" class="btn btn-ghost btn-lg">Como começar</a>
                     </div>
+                    <p class="hero-next" id="hero-next" aria-live="off" hidden></p>
                     <ul class="hero-trust">
                         <li>Conta criada em 1 minuto</li>
                         <li>Servidor no Brasil, 24 horas</li>
@@ -133,6 +135,10 @@
                     <div class="kpi kpi-live js-live"><dt><i class="dot"></i>Jogando agora</dt><dd class="js-players">-</dd><dd class="kpi-d">Recorde: <b class="js-peak">-</b> ao mesmo tempo.</dd></div>
                 </dl>
                 <p class="kpi-foot"><span>Contas <b class="js-accounts">-</b></span><span>Personagens <b class="js-chars">-</b></span><span>Guildas <b class="js-guilds">-</b></span><a href="/servidor.html">Rates e sistemas</a></p>
+                <div class="ticker" role="region" aria-label="Acontecendo agora no servidor" hidden>
+                    <span class="ticker-label"><i class="dot" aria-hidden="true"></i>Ao vivo</span>
+                    <div class="ticker-view"><ul class="ticker-track" id="ticker"></ul></div>
+                </div>
             </div>
         </section>
 

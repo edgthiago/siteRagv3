@@ -723,3 +723,79 @@ a.mural-title:hover { color: var(--gold-1); }
 .srv-item b { color: var(--gold-1); font-weight: 800; font-variant-numeric: tabular-nums; }
 .srv-item .dot { align-self: center; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .srv-bar + .copy { margin-top: 20px; }
+
+/* =====================================================================
+   Pacote de vida (12/2026): particulas e profundidade no hero, proximo
+   evento, faixa "Ao vivo", cartoes 3D com brilho, entrada em cascata,
+   personagens respirando e Poring no rodape. Desliga com "reduzir movimento".
+   ===================================================================== */
+/* Hero */
+.hero > .wrap { position: relative; z-index: 1; }
+.hero-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+@media (min-width: 761px) and (hover: hover) {
+  .hero { background-position: 0 0, 0 0, calc(62% + var(--px, 0px)) calc(50% + var(--py, 0px)), 0 0; transition: background-position .6s cubic-bezier(.2, .7, .2, 1); }
+}
+.hero-copy > :nth-child(6) { animation-delay: .4s; }
+.hero-next { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 22px 0 0; padding: 10px 16px 10px 10px; border-radius: 14px;
+  background: rgba(10, 15, 36, .62); backdrop-filter: blur(8px); border: 1px solid rgba(255, 198, 82, .35); color: #dfe6ff; font-size: 1rem;
+  box-shadow: 0 0 26px rgba(255, 178, 36, .14); }
+.hero-next b { color: var(--text); }
+.hero-next .hn-tag { padding: 4px 10px; border-radius: 8px; background: linear-gradient(180deg, var(--gold-1), var(--gold-2)); color: var(--amber-ink); font: 800 .72rem var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.hero-next .hn-time { font: 800 1.15rem var(--font-epic); color: var(--gold-1); font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(255, 178, 36, .5); }
+.hero-next.is-now { border-color: rgba(56, 217, 160, .6); box-shadow: 0 0 30px rgba(56, 217, 160, .25); animation: pulsa 1.6s ease-in-out infinite; }
+.hero-next.is-now .hn-tag { background: var(--ok); color: #04261a; }
+.hero-next code { font-size: .85rem; }
+@keyframes pulsa { 50% { box-shadow: 0 0 44px rgba(56, 217, 160, .45); } }
+
+/* Faixa "Ao vivo" */
+.ticker { display: flex; align-items: center; margin-top: 18px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 178, 36, .25);
+  background: linear-gradient(90deg, rgba(255, 178, 36, .1), rgba(17, 24, 58, .8) 18%); box-shadow: 0 12px 34px rgba(0, 0, 0, .3); }
+.ticker-label { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; font: 800 .78rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-1); border-right: 1px solid rgba(255, 178, 36, .25); background: rgba(10, 15, 36, .55); }
+.ticker-label .dot { background: #ff5d5d; box-shadow: 0 0 0 0 rgba(255, 93, 93, .6); animation: pingv 1.6s infinite; }
+@keyframes pingv { 70% { box-shadow: 0 0 0 8px rgba(255, 93, 93, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 93, 93, 0); } }
+.ticker-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.ticker-track { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; animation: corre 40s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes corre { to { transform: translateX(-50%); } }
+.tk { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; white-space: nowrap; color: #cfd8f5; font-size: .95rem; }
+.tk::before { content: ''; width: 8px; height: 8px; flex: none; transform: rotate(45deg); background: var(--gold-2); box-shadow: 0 0 8px rgba(255, 178, 36, .7); }
+.tk-ok::before { background: var(--ok); box-shadow: 0 0 8px rgba(56, 217, 160, .7); }
+.tk-ev::before { background: #b98cff; box-shadow: 0 0 8px rgba(185, 140, 255, .8); }
+.tk-drop { color: var(--gold-1); }
+@media (max-width: 760px) { .ticker-label { padding: 10px 12px; font-size: .7rem; } .tk { padding: 10px 16px; font-size: .9rem; } }
+
+/* Cartoes: brilho que segue o mouse (o JS poe .lit e --mx/--my) */
+.card-link.lit, .journey li.lit, .benefit.lit, .kpi.lit:not(.kpi-live) {
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 190, 80, .16), transparent 65%), var(--glass); }
+.class-card.lit div { background: radial-gradient(240px circle at var(--mx, 50%) 0%, rgba(255, 190, 80, .14), transparent 70%); }
+.champ { transition: transform .25s, box-shadow .25s; }
+.champ.lit { box-shadow: var(--glow); }
+.card-link, .class-card, .kpi, .journey li, .champ, .benefit, .gallery a { transform-style: preserve-3d; will-change: transform; }
+
+/* Entrada em cascata dos cartoes quando a secao aparece */
+.js-reveal.is-in :is(.journey, .cols, .tops, .champs, .home-split, .classes, .gallery) > * { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.js-reveal.is-in :is(.journey, .cols, .tops, .champs, .home-split, .classes, .gallery) > :nth-child(2) { animation-delay: .08s; }
+.js-reveal.is-in :is(.journey, .cols, .tops, .champs, .home-split, .classes, .gallery) > :nth-child(3) { animation-delay: .16s; }
+.js-reveal.is-in :is(.journey, .cols, .tops, .champs, .home-split, .classes, .gallery) > :nth-child(4) { animation-delay: .24s; }
+.js-reveal.is-in :is(.journey, .cols, .tops, .champs, .home-split, .classes, .gallery) > :nth-child(5) { animation-delay: .32s; }
+.js-reveal.is-in :is(.journey, .cols, .tops, .champs, .home-split, .classes, .gallery) > :nth-child(n+6) { animation-delay: .4s; }
+
+/* Personagens respirando (campeoes e podio do Ranking de MVP) */
+.champ-av svg, .mvp-av svg { transform-origin: 50% 95%; animation: respira 3.2s ease-in-out infinite; }
+.champs > .champ:nth-child(2) .champ-av svg { animation-delay: -1.6s; }
+@keyframes respira { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-4px) scale(1.01, 1.03); } }
+
+/* Poring passeando no rodape (clique para ele pular) */
+.footer { overflow: visible; }
+.footer-poring { position: absolute; top: -50px; left: 0; width: 46px; height: auto; cursor: pointer; z-index: 2;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); animation: passeia 34s linear infinite, pula .55s ease-in-out infinite alternate; }
+.footer-poring.boing { animation: passeia 34s linear infinite, boing .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes passeia { 0% { left: 0; opacity: 0; } 4%, 96% { opacity: 1; } 100% { left: calc(100% - 46px); opacity: 0; } }
+@keyframes pula { from { transform: translateY(0) scale(1.08, .92); } to { transform: translateY(-14px) scale(.96, 1.04); } }
+@keyframes boing { 0% { transform: translateY(0); } 40% { transform: translateY(-46px) rotate(-12deg); } 100% { transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-view { overflow-x: auto; -webkit-mask: none; mask: none; }
+  .ticker-track { animation: none; }
+  .ticker-track .tk[aria-hidden] { display: none; }
+}
