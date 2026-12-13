@@ -21,14 +21,20 @@
 
   Programas de terceiros (licenca MIT) e arquivos do cliente ficam FORA do repositorio, como o eBG e o roBrowser.
 
-  -Cliente precisa da pasta com os .grf: na VPS e C:\Users\Administrator\Desktop\iori (C:\ragnaverse-client so tem scripts).
+  -Cliente precisa da pasta com os .grf: na VPS e C:\Users\Administrator\Desktop\iori (o padrao).
+  NAO use -Cliente C:\ragnaverse-client: desde 13/12/2026 la esta o data.grf da iRO (formato 0x300, "Event Horizon"),
+  que o zextractor nao le (da erro de zlib e, com 4 GB de RAM, faz o pagefile crescer ate lotar o disco).
+  Por seguranca, o script pula qualquer GRF 0x300 ou mais novo e avisa. Sombra e paletas de cabelo da iRO foram
+  postas a mao em resources (manifesto em C:\backups\zrenderer-paletas-20261213-170248.txt): -Instalar manda a
+  pasta inteira para o backup, entao elas somem ate um -Restaurar. Para tirar mais arquivos do data.grf da iRO, use
+  C:\ragnaverse\grf-extrator\extrair-grf.php (le aos poucos).
   Sem sombra (data\sprite\shadow.*) o site desenha sem ela; sem paletas, cabelo e roupa saem na cor padrao.
   Este arquivo e UTF-8 COM BOM: sem o BOM o Windows PowerShell 5.1 nao entende os nomes coreanos e nem abre o script.
 
 .EXAMPLE
   .\install-zrenderer.ps1                                          # diagnostico (nao muda nada)
-  .\install-zrenderer.ps1 -Instalar -Cliente C:\ragnaverse-client
-  .\install-zrenderer.ps1 -Instalar -Cliente C:\ragnaverse-client -ZrendererZip C:\Users\Administrator\Downloads\zrenderer-windows.zip -ZextractorZip C:\Users\Administrator\Downloads\zextractor-windows.zip
+  .\install-zrenderer.ps1 -Instalar -Cliente C:\Users\Administrator\Desktop\iori
+  .\install-zrenderer.ps1 -Instalar -Cliente C:\Users\Administrator\Desktop\iori -ZrendererZip C:\Users\Administrator\Downloads\zrenderer-windows.zip -ZextractorZip C:\Users\Administrator\Downloads\zextractor-windows.zip
   .\install-zrenderer.ps1 -Restaurar C:\backups\zrenderer-20261213-120000
   .\install-zrenderer.ps1 -Remover
 #>
@@ -38,7 +44,7 @@ param(
     [switch]$Instalar,
     [string]$Restaurar,
     [switch]$Remover,
-    [string]$Cliente       = 'C:\ragnaverse-client',
+    [string]$Cliente       = 'C:\Users\Administrator\Desktop\iori',
     [string]$Destino       = 'C:\ragnaverse\zrenderer',
     [string]$Extrator      = 'C:\ragnaverse\zextractor',
     [string]$DataDir       = 'C:\ragnaverse\data',
@@ -93,7 +99,26 @@ function Grfs-Do-Cliente([string]$Pasta) {
         $lista = $lista | Sort-Object N | ForEach-Object { Join-Path $Pasta $_.Arq } | Where-Object { Test-Path $_ }
     }
     if (-not $lista) { $lista = Get-ChildItem -Path $Pasta -Filter '*.grf' -ErrorAction SilentlyContinue | ForEach-Object FullName }
-    return @($lista)
+    # o zextractor so le GRF 0x200 e 0x103; o 0x300 (data.grf da iRO, "Event Horizon") estoura a memoria: fica de fora
+    $ok = @()
+    foreach ($g in $lista) {
+        $v = Versao-Grf $g
+        if ($v -ge 0x300) { Aviso ("{0} e GRF 0x{1:X} (o zextractor nao le): ficou de fora" -f (Split-Path $g -Leaf), $v) }
+        else { $ok += $g }
+    }
+    return @($ok)
+}
+
+# versao do GRF: numero de 4 bytes na posicao 42 do cabecalho (0x200, 0x103, 0x300...); 0 se nao der para ler
+function Versao-Grf([string]$Arq) {
+    try {
+        $fs = [System.IO.File]::OpenRead($Arq)
+        try {
+            $b = New-Object byte[] 46
+            if ($fs.Read($b, 0, 46) -lt 46) { return 0 }
+            return [BitConverter]::ToUInt32($b, 42)
+        } finally { $fs.Dispose() }
+    } catch { return 0 }
 }
 
 function Baixar-Release([string]$Repo, [string]$Pasta) {
@@ -174,6 +199,10 @@ function Diagnosticar {
 # ---------------------------------------------------------------------------
 if ($Restaurar) {
     if (-not (Test-Path $Restaurar)) { throw "Backup nao encontrado: $Restaurar" }
+    # o backup e copiado (continua guardado); antes, confere se cabe no disco
+    $tam   = (Get-ChildItem $Restaurar -Recurse -File | Measure-Object Length -Sum).Sum
+    $livre = (Get-PSDrive (Split-Path $Destino -Qualifier).TrimEnd(':')).Free
+    if ($tam -gt ($livre - 1GB)) { throw ("Pouco disco: o backup tem {0:N1} GB e sobram {1:N1} GB. Libere espaco ou devolva com Move-Item." -f ($tam / 1GB), ($livre / 1GB)) }
     if (Test-Path $Destino) { Remove-Item $Destino -Recurse -Force }
     Copy-Item $Restaurar $Destino -Recurse
     Get-ChildItem $Sprites -Include *.png, *.falhou -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force
