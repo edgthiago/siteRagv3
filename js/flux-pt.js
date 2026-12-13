@@ -100,11 +100,32 @@
     if (v === 22 || (v >= 26 && v <= 29) || v >= 4050) o.remove();
   });
   var DB_PAGE = /module=(item|monster)\b/.test(location.search);
+  // Banco de monstros: tamanho, raca, elemento e comportamento (so em module=monster)
+  var MON_PAGE = /module=monster\b/.test(location.search);
+  var ELEM = { 'Neutral': 'Neutro', 'Water': 'Água', 'Earth': 'Terra', 'Fire': 'Fogo', 'Wind': 'Vento', 'Poison': 'Veneno',
+    'Holy': 'Sagrado', 'Dark': 'Sombrio', 'Shadow': 'Sombrio', 'Ghost': 'Fantasma', 'Undead': 'Morto-vivo' };
+  var MON = {
+    'Any': 'Qualquer', 'Small': 'Pequeno', 'Medium': 'Médio', 'Large': 'Grande', 'Yes': 'Sim', 'No': 'Não',
+    'Formless': 'Amorfo', 'Brute': 'Bruto', 'Plant': 'Planta', 'Insect': 'Inseto', 'Fish': 'Peixe', 'Demon': 'Demônio',
+    'Demi-Human': 'Humanoide', 'Angel': 'Anjo', 'Dragon': 'Dragão',
+    'Can Move': 'Anda', 'Can Attack': 'Ataca', 'Looter': 'Pega itens do chão', 'Aggressive': 'Agressivo', 'Assist': 'Ajuda os aliados',
+    'Cast Sensor Idle': 'Percebe magias (parado)', 'Cast Sensor Chase': 'Percebe magias (perseguindo)', 'Change Chase': 'Troca de alvo ao perseguir',
+    'Change Target Chase': 'Troca de alvo (perseguindo)', 'Change Target Melee': 'Troca de alvo (corpo a corpo)', 'Angry': 'Raivoso',
+    'Detector': 'Detecta escondidos', 'Boss': 'Chefe', 'MVP': 'MVP', 'Target Weak': 'Prefere alvos fracos', 'Random Target': 'Alvo aleatório',
+    'No Random Walk': 'Não anda à toa', 'No Cast': 'Não usa magias', 'Can Fly': 'Voa', 'Teleport Block': 'Bloqueia teleporte',
+    'Knockback Immune': 'Não é empurrado', 'Status Immune': 'Imune a status', 'Skill Immune': 'Imune a habilidades', 'Fixed Item Drop': 'Drop fixo',
+    'Ignore Melee': 'Ignora corpo a corpo', 'Ignore Magic': 'Ignora magia', 'Ignore Ranged': 'Ignora longa distância', 'Ignore Misc': 'Ignora dano especial'
+  };
   var TOPNOUNS = { 'Characters': 'jogadores', 'Guilds': 'guildas', 'Richest Characters': 'mais ricos', 'Most Killed Characters': 'que mais morreram', 'Alchemist Characters': 'alquimistas', 'Blacksmith Characters': 'ferreiros', 'Homunculi': 'homúnculos' };
   var NOUNS = { 'Characters': 'personagens', 'Guilds': 'guildas', 'Alchemists': 'alquimistas', 'Blacksmiths': 'ferreiros' };
   function tr(key, raw) {
     var m;
     if (MAP[key]) return raw.replace(key, MAP[key]);
+    if (MON_PAGE) {
+      if (MON[key]) return raw.replace(key, MON[key]);
+      if (ELEM[key]) return raw.replace(key, ELEM[key]);
+      if ((m = key.match(/^(\w+) \(Lv (\d)\)$/)) && ELEM[m[1]]) return raw.replace(key, ELEM[m[1]] + ' (Nv ' + m[2] + ')');
+    }
     if ((m = key.match(/^(.+?)\s*([\u25B2\u25BC])$/)) && MAP[m[1]]) return raw.replace(key, MAP[m[1]] + ' ' + m[2]);
     if (/^Server Status for /.test(key)) return raw.replace(key, 'Status do servidor');
     if ((m = key.match(/^Top (\d+) (Richest Characters|Most Killed Characters|Alchemist Characters|Blacksmith Characters|Characters|Guilds|Homunculi)(?: \((.+?)\))? on .*$/))) {
