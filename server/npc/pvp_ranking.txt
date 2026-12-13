@@ -375,7 +375,7 @@ OnInit:
 	if (strnpcinfo(2) != "") setunittitle(getnpcid(0), "[ Arena e Ranking PvP ]");
 	end;
 }
-prontera,181,166,6	duplicate(PvP_Arena_src)	Arena PvP#prt	4_NFCOFFIN
+prontera,159,192,4	duplicate(PvP_Arena_src)	Arena PvP#prt	4_NFCOFFIN
 quiz_02,356,387,4	duplicate(PvP_Arena_src)	Arena PvP#vip	4_NFCOFFIN
 
 //---- Estatuas ---------------------------------------------------------------------
