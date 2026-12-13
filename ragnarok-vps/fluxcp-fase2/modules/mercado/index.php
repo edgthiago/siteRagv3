@@ -42,3 +42,39 @@ $sql = $paginator->getSQL($sql);
 $sth = $server->connection->getStatement($sql);
 $sth->execute($bind);
 $rows = $sth->fetchAll();
+
+// ---- Mural de lojas (?module=mercado&ver=lojas): uma carta por loja aberta ----
+// autotrade = 1: a loja continua aberta com o vendedor desconectado (@autotrade).
+$ver   = $params->get('ver') === 'lojas' ? 'lojas' : 'itens';
+$lojas = array();
+if ($ver === 'lojas') {
+	$sth = $server->connection->getStatement(
+		"SELECT v.id, v.title, v.map, v.x, v.y, v.autotrade, c.name AS char_name,
+		        COUNT(vi.cartinventory_id) AS n, MIN(vi.price) AS pmin
+		   FROM vendings v
+		   LEFT JOIN vending_items vi ON vi.vending_id = v.id
+		   LEFT JOIN {$server->charMapDatabase}.`char` c ON c.char_id = v.char_id
+		  GROUP BY v.id, v.title, v.map, v.x, v.y, v.autotrade, c.name
+		  ORDER BY v.autotrade ASC, n DESC
+		  LIMIT 60");
+	$sth->execute();
+	foreach ($sth->fetchAll() as $l) { $lojas[(int) $l->id] = array('loja' => $l, 'itens' => array()); }
+	if ($lojas) {
+		// ate 4 itens de cada loja, os mais caros primeiro (o que costuma chamar atencao)
+		$ids = array_keys($lojas);
+		$in  = implode(',', array_fill(0, count($ids), '?'));
+		$sth = $server->connection->getStatement(
+			"SELECT vi.vending_id, ci.nameid, ci.refine, items.name_english AS item_name, vi.price
+			   FROM vending_items vi
+			   JOIN cart_inventory ci ON ci.id = vi.cartinventory_id
+			   LEFT JOIN items ON items.id = ci.nameid
+			  WHERE vi.vending_id IN ($in)
+			  ORDER BY vi.price DESC");
+		$sth->execute($ids);
+		foreach ($sth->fetchAll() as $it) {
+			$k = (int) $it->vending_id;
+			if (isset($lojas[$k]) && count($lojas[$k]['itens']) < 4) { $lojas[$k]['itens'][] = $it; }
+		}
+	}
+}
+

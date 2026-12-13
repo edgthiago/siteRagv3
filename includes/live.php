@@ -98,14 +98,26 @@ class RagnaLive {
         return true;
     }
 
+    /**
+     * Configuracao de batalha do rAthena: arquivos conf/battle/*.conf e, por cima, conf/import/battle_conf.txt
+     * (o que o dono mudou). null se os arquivos principais nao existirem.
+     */
+    private $battle = false;
+    private function battleConf() {
+        if ($this->battle !== false) { return $this->battle; }
+        $base = rtrim($this->cfg['rathena_dir'], '\\/') . DIRECTORY_SEPARATOR . 'conf' . DIRECTORY_SEPARATOR;
+        $bat = $base . 'battle' . DIRECTORY_SEPARATOR;
+        $v = [];
+        $ok = $this->readConf($bat . 'exp.conf', $v) & $this->readConf($bat . 'drops.conf', $v);
+        foreach (['player.conf', 'skill.conf', 'party.conf', 'pet.conf', 'homunc.conf', 'misc.conf'] as $f) { $this->readConf($bat . $f, $v); }
+        $this->readConf($base . 'import' . DIRECTORY_SEPARATOR . 'battle_conf.txt', $v); // sobrescreve
+        return $this->battle = $ok ? $v : null;
+    }
+
     /** Rates como multiplicador (100 = 1x). null se nao der para ler os arquivos. */
     private function rates() {
-        $base = rtrim($this->cfg['rathena_dir'], '\\/') . DIRECTORY_SEPARATOR . 'conf' . DIRECTORY_SEPARATOR;
-        $v = [];
-        $ok = $this->readConf($base . 'battle' . DIRECTORY_SEPARATOR . 'exp.conf', $v)
-            & $this->readConf($base . 'battle' . DIRECTORY_SEPARATOR . 'drops.conf', $v);
-        $this->readConf($base . 'import' . DIRECTORY_SEPARATOR . 'battle_conf.txt', $v); // sobrescreve
-        if (!$ok || !isset($v['base_exp_rate'], $v['job_exp_rate'])) { return null; }
+        $v = $this->battleConf();
+        if (!$v || !isset($v['base_exp_rate'], $v['job_exp_rate'])) { return null; }
         $drops = [];
         foreach (['item_rate_common', 'item_rate_heal', 'item_rate_use', 'item_rate_equip', 'item_rate_card'] as $k) {
             if (isset($v[$k])) { $drops[] = $v[$k]; }
@@ -115,7 +127,38 @@ class RagnaLive {
             'base' => $v['base_exp_rate'] / 100,
             'job'  => $v['job_exp_rate'] / 100,
             'drop' => $dropSame ? $drops[0] / 100 : null,   // null = varia por tipo de item
+            'mvp'  => isset($v['item_rate_mvp']) ? $v['item_rate_mvp'] / 100 : null,   // drop dos MVPs
         ];
+    }
+
+    /**
+     * Mecanicas do servidor para a pagina Servidor: tudo lido da configuracao real (nada escrito a mao).
+     * Cada valor vem null quando a chave nao existe nos arquivos.
+     */
+    public function info() {
+        return $this->cached('info', function () {
+            $v = $this->battleConf();
+            if (!$v) { return ['available' => false]; }
+            $g = function ($k) use ($v) { return isset($v[$k]) ? $v[$k] : null; };
+            $pct = function ($k, $div) use ($g) { $x = $g($k); return $x === null ? null : $x / $div; };
+            return [
+                'available' => true,
+                'rates' => $this->rates(),
+                'max_parameter' => $g('max_parameter'),
+                'max_aspd' => $g('max_aspd'),
+                'castrate_dex_scale' => $g('castrate_dex_scale'),           // DEX para conjuracao instantanea
+                'death_penalty_base' => $pct('death_penalty_base', 100),    // em %, 100 = 1%
+                'death_penalty_job' => $pct('death_penalty_job', 100),
+                'exp_bonus_attacker' => $g('exp_bonus_attacker'),           // % por atacante extra
+                'exp_bonus_max_attacker' => $g('exp_bonus_max_attacker'),
+                'party_share_level' => $g('party_share_level'),             // diferenca maxima de nivel para dividir EXP
+                'party_even_share_bonus' => $g('party_even_share_bonus'),   // % por membro na divisao igual
+                'mvp_exp_rate' => $pct('mvp_exp_rate', 100),               // multiplicador
+                'quest_exp_rate' => $pct('quest_exp_rate', 100),
+                'pet_friendly_rate' => $pct('pet_friendly_rate', 100),
+                'homunculus_friendly_rate' => $pct('homunculus_friendly_rate', 100),
+            ];
+        });
     }
 
     /* ---------- personagem real (zrenderer) ---------- */
@@ -661,6 +704,70 @@ class RagnaLive {
                 }
             } catch (Throwable $e) {
                 error_log('RagnaLive::destaques bg: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
+    /**
+     * Rankings da pagina rankings.html. tipo: nivel (com filtro de familia de classe), classes, ricos, corrida.
+     * Sempre sem a equipe (live.hidden_groups), sem contas banidas e sem personagens apagados.
+     * Nunca devolve conta, IP ou grupo: so nome do personagem, classe, guild e o numero do ranking.
+     */
+    public function rankings($tipo, $familia = '') {
+        $tipos = ['nivel', 'classes', 'ricos', 'corrida'];
+        if (!in_array($tipo, $tipos, true)) { $tipo = 'nivel'; }
+        $fams = rv_job_families();
+        if (!isset($fams[$familia])) { $familia = ''; }
+        return $this->cached('rk-' . $tipo . ($familia ? '-' . $familia : ''), function () use ($tipo, $familia, $fams) {
+            $out = ['available' => false, 'tipo' => $tipo, 'rows' => []];
+            $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+            $base = "FROM `char` c JOIN `login` l ON l.`account_id` = c.`account_id`
+                LEFT JOIN `guild` g ON g.`guild_id` = c.`guild_id`
+                WHERE l.`state` = 0 AND l.`group_id` NOT IN ($hidden) AND (c.`delete_date` IS NULL OR c.`delete_date` = 0)";
+            try {
+                $pdo = $this->pdo();
+                if ($tipo === 'nivel') {
+                    $f = $familia ? ' AND c.`class` IN (' . implode(',', array_map('intval', $fams[$familia])) . ')' : '';
+                    $rows = $pdo->query("SELECT c.`name`, c.`class`, c.`base_level`, c.`job_level`, g.`name` AS guild $base AND c.`base_level` > 1 $f
+                        ORDER BY c.`base_level` DESC, c.`base_exp` DESC, c.`job_level` DESC, c.`job_exp` DESC LIMIT 50")->fetchAll();
+                    foreach ($rows as $r) {
+                        $out['rows'][] = ['name' => $r['name'], 'class' => rv_job_name($r['class']), 'level' => (int) $r['base_level'],
+                            'job_level' => (int) $r['job_level'], 'guild' => $r['guild']];
+                    }
+                } elseif ($tipo === 'classes') {
+                    // so personagens que sairam do nivel 1 (evita contar quem criou e nunca jogou)
+                    $rows = $pdo->query("SELECT c.`class`, COUNT(*) AS n $base AND c.`base_level` > 1 GROUP BY c.`class`")->fetchAll();
+                    $soma = [];
+                    foreach ($rows as $r) { $n = rv_job_name($r['class']); $soma[$n] = ($soma[$n] ?? 0) + (int) $r['n']; }
+                    arsort($soma);
+                    foreach ($soma as $n => $q) { $out['rows'][] = ['class' => $n, 'count' => $q]; }
+                } elseif ($tipo === 'ricos') {
+                    $rows = $pdo->query("SELECT c.`name`, c.`class`, c.`base_level`, c.`zeny`, g.`name` AS guild $base AND c.`zeny` > 0
+                        ORDER BY c.`zeny` DESC LIMIT 20")->fetchAll();
+                    foreach ($rows as $r) {
+                        $out['rows'][] = ['name' => $r['name'], 'class' => rv_job_name($r['class']), 'level' => (int) $r['base_level'],
+                            'zeny' => (int) $r['zeny'], 'guild' => $r['guild']];
+                    }
+                } else {
+                    // Corrida ao 99: tabela gravada pelo NPC server/npc/corrida99.txt. Sem a tabela: available = false e ligado = false.
+                    $out['ligado'] = false;
+                    $t = $pdo->query("SHOW TABLES LIKE 'corrida99'")->fetch();
+                    if (!$t) { $out['available'] = true; return $out; }
+                    $out['ligado'] = true;
+                    $rows = $pdo->query("SELECT c.`name`, k.`classe`, k.`tipo`, k.`data`, g.`name` AS guild
+                        FROM `corrida99` k JOIN `char` c ON c.`char_id` = k.`char_id` JOIN `login` l ON l.`account_id` = c.`account_id`
+                        LEFT JOIN `guild` g ON g.`guild_id` = c.`guild_id`
+                        WHERE l.`group_id` NOT IN ($hidden)
+                        ORDER BY k.`data` ASC LIMIT 100")->fetchAll();
+                    foreach ($rows as $r) {
+                        $out['rows'][] = ['name' => $r['name'], 'class' => rv_job_name($r['classe']), 'tipo' => $r['tipo'],
+                            'at' => date('c', strtotime($r['data'])), 'guild' => $r['guild']];
+                    }
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::rankings ' . $tipo . ': ' . $e->getMessage());
             }
             return $out;
         });
