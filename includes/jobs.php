@@ -25,6 +25,13 @@ function rv_job_name($id) {
 
 /** Familia visual da classe (para o desenho do personagem no site): novice, sword, mage, archer, acolyte, merchant, thief, special. */
 function rv_job_family($id) {
+    $fam = rv_job_families();
+    foreach ($fam as $name => $ids) { if (in_array((int) $id, $ids, true)) { return $name; } }
+    return 'novice';
+}
+
+/** Ids de classe por familia (aprendiz = novice: 0, 4001, 4023). */
+function rv_job_families() {
     static $fam = [
         'sword' => [1, 7, 13, 14, 21, 4002, 4008, 4014, 4015, 4022, 4024, 4030, 4036, 4037, 4044],
         'mage' => [2, 9, 16, 4003, 4010, 4017, 4025, 4032, 4039],
@@ -33,7 +40,7 @@ function rv_job_family($id) {
         'merchant' => [5, 10, 18, 4006, 4011, 4019, 4028, 4033, 4041],
         'thief' => [6, 12, 17, 4007, 4013, 4018, 4029, 4035, 4040],
         'special' => [23, 24, 25, 4046, 4047, 4048, 4049],
+        'novice' => [0, 4001, 4023, 4045],
     ];
-    foreach ($fam as $name => $ids) { if (in_array((int) $id, $ids, true)) { return $name; } }
-    return 'novice';
+    return $fam;
 }

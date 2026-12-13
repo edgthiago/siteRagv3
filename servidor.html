@@ -31,7 +31,7 @@
             <nav class="nav" id="nav" aria-label="Principal">
                 <a href="/index.html">Início</a>
                 <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Guia</button><div class="nav-dd-menu"><a href="/wiki.html">Wiki</a><a href="/wiki-comandos.html">Comandos</a><a href="/wiki-vip.html">VIP</a><a href="/#classes">Classes</a></div></div>
-                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Servidor</button><div class="nav-dd-menu"><a href="/servidor.html" aria-current="page">Rates e sistemas</a><a href="/noticias.html">Notícias</a><a href="/roadmap.html">Roadmap</a><a href="/ranking-mvp.html">Ranking de MVP</a><a href="/mvp-timer.html">Cronômetro de MVP</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Servidor</button><div class="nav-dd-menu"><a href="/servidor.html" aria-current="page">Rates e sistemas</a><a href="/noticias.html">Notícias</a><a href="/roadmap.html">Roadmap</a><a href="/rankings.html">Rankings</a><a href="/ranking-mvp.html">Ranking de MVP</a><a href="/mvp-timer.html">Cronômetro de MVP</a></div></div>
                 <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Eventos</button><div class="nav-dd-menu"><a href="/eventos.html">Agenda diária</a><a href="/fluxcp/?module=wiki&amp;action=battleground">Battleground</a></div></div>
                 <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
                 <a href="/download.html">Download</a>
@@ -56,12 +56,18 @@
         <div class="wrap page-body">
             <section class="f-sec" aria-labelledby="rates-t">
                 <h2 id="rates-t">Rates</h2>
-                <dl class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-                    <div class="kpi"><dt>EXP de base</dt><dd class="js-rate-base">1.000x</dd><dd class="kpi-d">Vários níveis por monstro.</dd></div>
-                    <div class="kpi"><dt>EXP de classe</dt><dd class="js-rate-job">1.000x</dd><dd class="kpi-d">O mesmo para o nível de classe (job).</dd></div>
-                    <div class="kpi"><dt>Drop de itens</dt><dd class="js-rate-drop">10.000x</dd><dd class="kpi-d">Monstros comuns. Nos MVPs o drop é 1.000x.</dd></div>
+                <dl class="kpis kpis-3">
+                    <div class="kpi"><dt>EXP de base</dt><dd class="js-rate-base">-</dd><dd class="kpi-d">Multiplicador da EXP de base de cada monstro.</dd></div>
+                    <div class="kpi"><dt>EXP de classe</dt><dd class="js-rate-job">-</dd><dd class="kpi-d">O mesmo para o nível de classe (job).</dd></div>
+                    <div class="kpi"><dt>Drop de itens</dt><dd class="js-rate-drop">-</dd><dd class="kpi-d">Monstros comuns. Nos MVPs: <b class="js-rate-mvp">-</b>.</dd></div>
                 </dl>
-                <p class="note">Os números acima são lidos direto do servidor.</p>
+                <p class="note">Os números acima são lidos direto da configuração do servidor. Se aparecer "-", o servidor não respondeu agora.</p>
+            </section>
+
+            <section class="f-sec" aria-labelledby="mec-t" id="mecanicas-sec">
+                <h2 id="mec-t">Mecânicas</h2>
+                <dl class="kpis mec-grid" id="mecanicas"><div class="kpi"><dt>Carregando</dt><dd>-</dd></div></dl>
+                <p class="note">Também lidas da configuração do servidor, na hora. Quando o dono muda um valor, esta lista muda junto.</p>
             </section>
 
             <section class="f-sec" aria-labelledby="modo-t">
@@ -79,7 +85,7 @@
                     <a class="card card-link f-item" href="/wiki-vip.html"><h3>VIP</h3><p>Opcional: +50% de EXP e drop, armazém maior e Sala VIP. Ticket VIP na Loja de Cash. Jogar continua grátis.</p></a>
                     <a class="card card-link f-item" href="/eventos.html"><h3>Eventos automáticos</h3><p>Dez eventos por dia, com Poring Coins trocadas na Loja de Eventos.</p></a>
                     <a class="card card-link f-item" href="/fluxcp/?module=wiki&amp;action=battleground"><h3>Battleground</h3><p>Time contra time em oito modos. Entre com @joinbg (nível 80+).</p></a>
-                    <a class="card card-link f-item" href="/fluxcp/?module=ranking&amp;action=character"><h3>Rankings</h3><p>Jogadores, guildas, zeny, mortes, MVPs e Battleground.</p></a>
+                    <a class="card card-link f-item" href="/rankings.html"><h3>Rankings</h3><p>Nível por classe, classes mais jogadas, mais ricos e MVP do mês. Guildas, mortes e Battleground no painel.</p></a>
                     <a class="card card-link f-item" href="/fluxcp/?module=mercado"><h3>Mercado</h3><p>Itens à venda nas lojas abertas pelos jogadores.</p></a>
                     <a class="card card-link f-item" href="/fluxcp/?module=drops"><h3>Drops raros</h3><p>Quem conseguiu cartas e itens de MVP.</p></a>
                     <a class="card card-link f-item" href="/guerra-mvp.html"><h3>Guerra de MVPs e outros</h3><p>Invasão de MVP, Tesouro Perdido, Ponto Quente e Desafio Real: em breve. Ainda não estão ligados.</p></a>

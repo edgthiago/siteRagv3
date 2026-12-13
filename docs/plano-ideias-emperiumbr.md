@@ -18,7 +18,7 @@ As rates de hoje (EXP 1000x, drop 10000x, MVP 1000x) **são de teste**. As defin
 compatíveis com um 99/70 clássico (valor a decidir pelo dono).
 
 - [ ] **[J] R** Dono decide as rates. Claude da VPS muda `C:\rathena\conf\import\battle_conf.txt` (backup antes).
-- [ ] **[S]** Tirar os números fixos de teste do site. Os blocos com `js-rate-*` já são lidos da configuração ao vivo,
+- [x] **[S]** Tirar os números fixos de teste do site. Os blocos com `js-rate-*` já são lidos da configuração ao vivo,
       mas há texto fixo em:
       - `index.html`: `meta description`, `og:description`, JSON-LD e o valor inicial dos `kpi` (linhas ~10, 19, 70, 132-133);
       - `servidor.html`: valores iniciais e textos "Vários níveis por monstro" / "Nos MVPs o drop é 1.000x" (~60-62);
@@ -31,7 +31,7 @@ compatíveis com um 99/70 clássico (valor a decidir pelo dono).
 ## 1. Site (PRs aqui no GitHub)
 
 ### 1.1 Página de Informações completa (`servidor.html`)
-- [ ] **[S]** Bloco "Mecânicas", lido da configuração real pela API (`/api/?endpoint=status` ou endpoint novo `info`):
+- [x] **[S]** Bloco "Mecânicas", lido da configuração real pela API (`/api/?endpoint=status` ou endpoint novo `info`):
       status máximo, ASPD máxima, DEX para conjuração instantânea, perda de EXP ao morrer, bônus de EXP por
       atacante extra, diferença máxima de nível para dividir EXP no grupo, lealdade de pet e de homúnculo,
       EXP de MVP e de quests. (Arquivos: `conf/battle/*.conf` + `conf/import/battle_conf.txt`; o PHP já lê as rates
@@ -43,31 +43,31 @@ compatíveis com um 99/70 clássico (valor a decidir pelo dono).
 
 ### 1.2 Rankings novos (FluxCP `ragnarok-vps/fluxcp-rankings` e/ou API do site)
 Todos sem contas da equipe (grupo GM), como os rankings de hoje.
-- [ ] **[S]** **Classes mais jogadas**: contagem de personagens por classe (`char.class`), em gráfico de barras.
-- [ ] **[S]** **Mais ricos**: zeny do personagem (+ banco de zeny da conta, quando o banco for ligado).
-- [ ] **[S]** **MVP do mês**: o mesmo ranking de MVP filtrado pelo mês atual (`mvplog.mvp_date`), com o mês anterior
+- [x] **[S]** **Classes mais jogadas**: contagem de personagens por classe (`char.class`), em gráfico de barras.
+- [x] **[S]** **Mais ricos**: zeny do personagem (+ banco de zeny da conta, quando o banco for ligado).
+- [x] **[S]** **MVP do mês** (já existia em `ranking-mvp.html`; a nova página `rankings.html` aponta para ela): o mesmo ranking de MVP filtrado pelo mês atual (`mvplog.mvp_date`), com o mês anterior
       guardado como "campeão de novembro" etc.
-- [ ] **[S]** **Top Nível** com filtro por classe.
-- [ ] **[S+J] @r** **Corrida ao 99**: o banco não guarda quando o personagem chegou ao 99. Script
+- [x] **[S]** **Top Nível** com filtro por classe.
+- [x] **[S]** / [ ] **[J] @r** **Corrida ao 99** (site e script prontos; falta ligar `corrida99.txt` no `ativos.txt`): o banco não guarda quando o personagem chegou ao 99. Script
       `server/npc/corrida99.txt` com `OnPCBaseLvUpEvent` grava em tabela própria (`ragnaverse_corrida99`:
       char_id, classe, data) quando `BaseLevel == 99` (e outra linha para classe 70). Site mostra os primeiros
       por classe. Começa a contar quando for ligado (avisar isso na página).
 
 ### 1.3 Mercado com abas (`ragnarok-vps/fluxcp-fase2/modules/mercado`)
-- [ ] **[S]** **Mural de lojas**: cartões por loja (título, vendedor, mapa e coordenadas, nº de itens, menor preço) e
+- [x] **[S]** **Mural de lojas**: cartões por loja (título, vendedor, mapa e coordenadas, nº de itens, menor preço) e
       selo "vendendo agora" / "vendedor ausente" (`autotrade` na tabela `vendings`).
-- [ ] **[S]** **Busca por item**: digita o item e vê todas as lojas que vendem, do mais barato ao mais caro.
+- [x] **[S]** **Busca por item** (já existia no Mercado): digita o item e vê todas as lojas que vendem, do mais barato ao mais caro.
 - [ ] **[S]** **Procura-se**: lojas de compra (`buyingstores` + `buyingstore_items`). Só mostrar a aba depois que as lojas de
       compra forem testadas no jogo (2.2).
 - [ ] **[S+J]** **Índice de preços**: preço médio/mínimo por item nos últimos 30 dias. Precisa de histórico: tarefa
       agendada na VPS (a cada hora) copia as lojas para uma tabela `ragnaverse_precos` (data, item, preço, qtd).
 
 ### 1.4 Wiki
-- [ ] **[S]** **Busca na wiki** (campo no topo que filtra títulos e textos das páginas).
-- [ ] **[S]** **Primeiros passos numerado**: do cadastro até o primeiro mapa de upar (já existe a seção; deixar em
+- [x] **[S]** **Busca na wiki** (já existia) (campo no topo que filtra títulos e textos das páginas).
+- [x] **[S]** **Primeiros passos numerado**: do cadastro até o primeiro mapa de upar (já existe a seção; deixar em
       passos 1, 2, 3... e linkar o `@guia` quando ele existir).
 - [ ] **[S]** Página "Sistemas do servidor" na wiki, uma seção por sistema testado (mesma fonte do 1.1).
-- [ ] **[S]** "Onde upar": tabela por faixa de nível (mesmos dados do `@guia`, seção 2.3), para quem está fora do jogo.
+- [x] **[S]** "Onde upar": no painel, Mapas > Onde upar (`?module=map&nivel=N`), calculado com os monstros que nascem em cada mapa.
 
 ### 1.5 Regras
 - [ ] **Dono** decide os 3 pontos em aberto de `docs/regras-rascunho.md` (multi-conta, devolução em golpes, recurso
@@ -76,8 +76,8 @@ Todos sem contas da equipe (grupo GM), como os rankings de hoje.
       seções numeradas 1.1, 1.2... com índice no topo. Sem canal de denúncia enquanto não houver suporte público.
 
 ### 1.6 Home
-- [ ] **[S]** Bloco "Recompensas" só com o que existe (check-in, eventos, missões de caça), cada um com link para a wiki.
-- [ ] **[S]** "Campeão de MVP do mês" ao lado do campeão geral (depende de 1.2).
+- [x] **[S]** Bloco "Recompensas" só com o que existe (check-in, eventos, missões de caça), cada um com link para a wiki.
+- [x] **[S]** "Campeão de MVP do mês": o campeão da home já é o 1º do ranking do mês.
 
 ## 2. Jogo (VPS, Claude da VPS; backup antes de cada mudança)
 
