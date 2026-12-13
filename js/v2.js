@@ -330,9 +330,11 @@
   }
   function mvpFig(p, destaque) {
     var d = document.createElement('div'); d.className = 'mvp-fig' + (destaque ? ' mvp-fig-' + p.pos : '');
-    var medalha = ['', '🥇', '🥈', '🥉'][p.pos] || '';
+    var medalha = ['', 'moeda-ouro', 'moeda-prata', 'moeda-bronze'][p.pos] || '';
     var av = document.createElement('div'); av.className = 'mvp-av'; av.innerHTML = mvpAvatar(p); ligaReserva(av, p); d.appendChild(av);
-    var n = document.createElement('b'); n.textContent = medalha + ' ' + p.name; d.appendChild(n);
+    var n = document.createElement('b');
+    if (medalha) { var md = document.createElement('img'); md.className = 'mvp-medalha'; md.src = '/assets/jogo/' + medalha + '.png'; md.width = 24; md.height = 24; md.alt = p.pos + 'º lugar:'; n.appendChild(md); }
+    n.appendChild(document.createTextNode(p.name)); d.appendChild(n);
     var c = document.createElement('span'); c.className = 'mvp-cls';
     c.textContent = p.class + (p.level ? ' · nv ' + p.level : '') + (p.guild ? ' · ' + p.guild : ''); d.appendChild(c);
     var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.kills + ' MVPs'; d.appendChild(k);
