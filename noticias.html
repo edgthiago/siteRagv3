@@ -6,21 +6,21 @@
     <title>Notícias | RagnaVerse</title>
     <meta name="description" content="Novidades, eventos e atualizações do servidor RagnaVerse de Ragnarok Online.">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="http://177.155.199.116/noticias.html">
+    <link rel="canonical" href="https://achadosdoethan.com.br/noticias.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Notícias | RagnaVerse">
     <meta property="og:description" content="Novidades, eventos e atualizações do servidor RagnaVerse de Ragnarok Online.">
-    <meta property="og:image" content="http://177.155.199.116/assets/og-banner.jpg">
+    <meta property="og:image" content="https://achadosdoethan.com.br/assets/og-banner.jpg">
     <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#0a0f24">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/v2.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+    <link rel="preload" href="/assets/fonts/figtree-dab710.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+<noscript><style>.js-live{display:none!important}</style></noscript>
 </head>
 <body>
     <a href="#conteudo" class="skip">Pular para o conteúdo</a>
@@ -29,20 +29,12 @@
         <div class="wrap">
             <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
             <nav class="nav" id="nav" aria-label="Principal">
-                <a href="index.html">Início</a>
-                <a href="index.html#ficha">Ficha do servidor</a>
-                <a href="index.html#classes">Classes</a>
-                <a href="wiki.html">Wiki</a>
+                <a href="/index.html">Início</a>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Guia</button><div class="nav-dd-menu"><a href="/wiki.html">Wiki</a><a href="/wiki-comandos.html">Comandos</a><a href="/wiki-vip.html">VIP</a><a href="/#classes">Classes</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Servidor</button><div class="nav-dd-menu"><a href="/servidor.html">Rates e sistemas</a><a href="/noticias.html" aria-current="page">Notícias</a><a href="/roadmap.html">Roadmap</a><a href="/rankings.html">Rankings</a><a href="/ranking-mvp.html">Ranking de MVP</a><a href="/ranking-pvp.html">Ranking PvP</a><a href="/mvp-timer.html">Cronômetro de MVP</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Eventos</button><div class="nav-dd-menu"><a href="/eventos.html">Agenda diária</a><a href="/fluxcp/?module=wiki&amp;action=battleground">Battleground</a></div></div>
                 <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
-                <a href="download.html">Download</a>
-                <a href="noticias.html" aria-current="page">Notícias</a>
-                <a href="/roadmap.html">Roadmap</a>
-                <a href="/guerra-mvp.html">Guerra de MVPs</a>
-                <a href="/invasao-mvp.html">Invasão de MVP</a>
-                <a href="/tesouro-perdido.html">Tesouro Perdido</a>
-                <a href="/ponto-quente.html">Ponto Quente</a>
-                <a href="/desafio-real.html">Desafio Real</a>
-                <!-- DOACOES: link do menu oculto enquanto as doacoes nao estiverem abertas. Para reativar, remova o comentario: <a href="doacoes.html">Doações</a> -->
+                <a href="/download.html">Download</a>
             </nav>
             <div class="topbar-end">
                 <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
@@ -62,10 +54,24 @@
         </div></section>
 
         <div class="wrap page-body">
+            <section aria-labelledby="mud-t">
+                <h2 id="mud-t">O que mudou</h2>
+                <ul class="top-list mud-list">
+                    <li><time datetime="2026-12-13">13/12/2026</time> · <strong>Arena PvP:</strong> duas arenas (uma de todos contra todos e outra em que a mesma guild não se ataca), com <a href="/ranking-pvp.html">Ranking PvP</a> mensal, estátuas do Top 3 em Prontera e prêmio pelo correio. Entre com <code>@arena</code>.</li>
+                    <li><time datetime="2026-12-13">13/12/2026</time> · <strong>Curandeira de Prontera:</strong> o antigo Healer (151,185) cura e dá Aumentar Agilidade e Bênção; quem é VIP recebe mais buffs.</li>
+                    <li><time datetime="2026-12-13">13/12/2026</time> · <strong>Rankings e Corrida ao 99:</strong> página nova de <a href="/rankings.html">Rankings</a> (nível por classe, classes mais jogadas, mais ricos) e a Corrida ao 99, que registra quem chega ao nível 99.</li>
+                    <li><time datetime="2026-12-06">06/12/2026</time> · <strong>Site:</strong> menu reorganizado, página Servidor, agenda de eventos e endereço novo com HTTPS.</li>
+                    <li><time datetime="2026-12-03">03/12/2026</time> · <strong>Battleground:</strong> oito modos de time contra time, com ranking no site.</li>
+                    <li><time datetime="2026-12-03">03/12/2026</time> · <strong>Eventos automáticos:</strong> dez eventos por dia, com Poring Coins trocadas na Loja de Eventos.</li>
+                    <li><time datetime="2026-12-03">03/12/2026</time> · <strong>VIP:</strong> ativado com o Ticket VIP da Loja de Cash. Veja a <a href="/wiki-vip.html">página do VIP</a>.</li>
+                </ul>
+                <p class="note">O que ainda vem fica no <a href="/roadmap.html">Roadmap</a>.</p>
+            </section>
+
             <section aria-labelledby="ult-t">
                 <h2 id="ult-t">Últimas novidades</h2>
                 <div class="news-list" id="news-list" aria-live="polite">
-                    <article class="news-item"><h3>Bem-vindo ao RagnaVerse</h3><p class="meta">Equipe RagnaVerse</p><p>O servidor está no ar, em Pré-Renovação (clássico), com EXP 1000x, drop 10000x (MVP 1000x) e cliente 2022-04-06. Crie sua conta, baixe o cliente e entre em Midgard.</p></article>
+                    <article class="news-item"><h3>Bem-vindo ao RagnaVerse</h3><p class="meta">Equipe RagnaVerse</p><p>O servidor está no ar, em Pré-Renovação (clássico), com cliente 2022-04-06. As rates atuais estão na página <a href="/servidor.html">Servidor</a>. Crie sua conta, baixe o cliente e entre em Midgard.</p></article>
                 </div>
             </section>
         </div>
@@ -77,18 +83,13 @@
                 <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
                 <nav class="footer-links" aria-label="Rodapé">
                     <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
-                    <a href="wiki.html">Wiki</a>
-                    <a href="download.html">Download</a>
-                    <a href="noticias.html">Notícias</a>
+                    <a href="/servidor.html">Servidor</a>
+                    <a href="/wiki.html">Wiki</a>
+                    <a href="/download.html">Download</a>
+                    <a href="/noticias.html">Notícias</a>
                     <a href="/roadmap.html">Roadmap</a>
-                    <a href="/guerra-mvp.html">Guerra de MVPs</a>
-                    <a href="/invasao-mvp.html">Invasão de MVP</a>
-                    <a href="/tesouro-perdido.html">Tesouro Perdido</a>
-                    <a href="/ponto-quente.html">Ponto Quente</a>
-                    <a href="/desafio-real.html">Desafio Real</a>
-                <a href="doacoes.html">Doações</a>
+                    <a href="/eventos.html">Eventos</a>
                     <a href="#" class="js-discord" hidden>Discord</a>
-                    <a href="mailto:suporte@ragnaverse.com">suporte@ragnaverse.com</a>
                 </nav>
             </div>
             <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Rankings | RagnaVerse</title>
+    <meta name="description" content="Rankings do RagnaVerse ao vivo: maiores níveis por classe, classes mais jogadas, mais ricos e Corrida ao 99. Sem contas da equipe.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://achadosdoethan.com.br/rankings.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Rankings | RagnaVerse">
+    <meta property="og:description" content="Rankings do RagnaVerse ao vivo: maiores níveis por classe, classes mais jogadas, mais ricos e Corrida ao 99. Sem contas da equipe.">
+    <meta property="og:image" content="https://achadosdoethan.com.br/assets/og-banner.jpg">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="preload" href="/assets/fonts/figtree-dab710.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+<noscript><style>.js-live{display:none!important}</style></noscript>
+</head>
+<body>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo.png" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="/index.html">Início</a>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Guia</button><div class="nav-dd-menu"><a href="/wiki.html">Wiki</a><a href="/wiki-comandos.html">Comandos</a><a href="/wiki-vip.html">VIP</a><a href="/#classes">Classes</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Servidor</button><div class="nav-dd-menu"><a href="/servidor.html">Rates e sistemas</a><a href="/noticias.html">Notícias</a><a href="/roadmap.html">Roadmap</a><a href="/rankings.html" aria-current="page">Rankings</a><a href="/ranking-mvp.html">Ranking de MVP</a><a href="/ranking-pvp.html">Ranking PvP</a><a href="/mvp-timer.html">Cronômetro de MVP</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Eventos</button><div class="nav-dd-menu"><a href="/eventos.html">Agenda diária</a><a href="/fluxcp/?module=wiki&amp;action=battleground">Battleground</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
+                <a href="/download.html">Download</a>
+            </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="conteudo">
+        <section class="page-head page-head-art art-batalha"><div class="wrap">
+            <h1>Rankings</h1>
+            <p>Quem está na frente em Midgard, direto do banco do jogo. Contas da equipe ficam de fora.</p>
+        </div></section>
+
+        <div class="wrap page-body">
+            <div class="mural rk">
+                <div class="mural-tabs" role="tablist" aria-label="Rankings">
+                    <button type="button" role="tab" id="tab-nivel" aria-controls="painel-rk" aria-selected="true" data-tipo="nivel">Top Nível</button>
+                    <button type="button" role="tab" id="tab-classes" aria-controls="painel-rk" aria-selected="false" tabindex="-1" data-tipo="classes">Classes mais jogadas</button>
+                    <button type="button" role="tab" id="tab-ricos" aria-controls="painel-rk" aria-selected="false" tabindex="-1" data-tipo="ricos">Mais ricos</button>
+                    <button type="button" role="tab" id="tab-corrida" aria-controls="painel-rk" aria-selected="false" tabindex="-1" data-tipo="corrida">Corrida ao 99</button>
+                    <a class="mural-all" href="/ranking-mvp.html">MVP do mês</a>
+                    <a class="mural-all" href="/ranking-pvp.html" style="margin-left:0">Ranking PvP</a>
+                </div>
+                <div class="rk-panel" role="tabpanel" id="painel-rk" aria-labelledby="tab-nivel" aria-live="polite">
+                    <div class="rk-filtro" id="rk-filtro">
+                        <label for="rk-familia">Classe</label>
+                        <select id="rk-familia">
+                            <option value="">Todas</option>
+                            <option value="sword">Espadachins (Cavaleiro, Templário...)</option>
+                            <option value="mage">Magos (Bruxo, Sábio...)</option>
+                            <option value="archer">Arqueiros (Caçador, Bardo, Odalisca...)</option>
+                            <option value="acolyte">Noviços (Sacerdote, Monge...)</option>
+                            <option value="merchant">Mercadores (Ferreiro, Alquimista...)</option>
+                            <option value="thief">Gatunos (Assassino, Arruaceiro...)</option>
+                            <option value="special">Especiais (Super Aprendiz, Taekwon, Ninja, Artilheiro...)</option>
+                            <option value="novice">Aprendizes</option>
+                        </select>
+                    </div>
+                    <p class="rk-desc" id="rk-desc"></p>
+                    <div id="rk-conteudo"><p class="note">Carregando...</p></div>
+                </div>
+            </div>
+            <p class="note">A página atualiza sozinha a cada minuto. Mais rankings (guildas, mortes, Battleground) ficam no <a href="/fluxcp/?module=ranking&amp;action=character">painel</a>.</p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-row">
+                <img src="assets/logo.png" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="/servidor.html">Servidor</a>
+                    <a href="/wiki.html">Wiki</a>
+                    <a href="/download.html">Download</a>
+                    <a href="/noticias.html">Notícias</a>
+                    <a href="/roadmap.html">Roadmap</a>
+                    <a href="/eventos.html">Eventos</a>
+                    <a href="#" class="js-discord" hidden>Discord</a>
+                </nav>
+            </div>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
+        </div>
+    </footer>
+
+    <script src="js/site-config.js"></script>
+    <script src="js/v2.js" defer></script>
+</body>
+</html>

@@ -22,7 +22,7 @@ OnClock1100:
 OnClock1730:
 OnIniciar:
 	if (.start) {
-		if (playerattached()) dispbottom "[Ponto Quente] Ja esta em andamento.";
+		if (playerattached()) dispbottom "[Ponto Quente] Já está em andamento.";
 		end;
 	}
 	.@gm = playerattached();
@@ -30,8 +30,8 @@ OnIniciar:
 	if (.@gm) detachrid;
 	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
 	if (!.@forcar && (agitcheck() || agitcheck2())) {
-		debugmes "[Ponto Quente] Nao iniciado: WoE em andamento.";
-		if (.@gm) message .@gmname$, "Nao iniciado: WoE em andamento. Use @pontoquentestart forcar para iniciar mesmo assim.";
+		debugmes "[Ponto Quente] Não iniciado: WoE em andamento.";
+		if (.@gm) message .@gmname$, "Não iniciado: WoE em andamento. Use @pontoquentestart forcar para iniciar mesmo assim.";
 		end;
 	}
 	.start = 1;
@@ -47,7 +47,7 @@ OnIniciar:
 	query_sql("SELECT MAX(id) FROM pontoquente_edicoes", .ed);
 	announce .npc$ + " PONTO QUENTE em " + .nome$[.sel] + " (" + .m$ + ")! Em 90 segundos aparece uma zona que muda de lugar a cada 40s. Quem ficar dentro dela soma pontos. Va para o mapa!", bc_all;
 	sleep 60000;
-	announce .npc$ + " Faltam 30 segundos! Concentracao em " + .nome$[.sel] + " (" + .m$ + ").", bc_all;
+	announce .npc$ + " Faltam 30 segundos! Concentração em " + .nome$[.sel] + " (" + .m$ + ").", bc_all;
 	sleep 30000;
 
 	.ativo = 1;
@@ -76,7 +76,7 @@ S_NovoPonto:
 	.y = .@d[UMOB_Y];
 	unitkill .@gid;
 	mapannounce .m$, .npc$ + " O PONTO QUENTE esta agora perto de " + .x + "," + .y + " (raio " + .raio + "). Corram!", bc_map;
-	if (.@t == 0) announce .npc$ + " O ponto quente comecou em " + .m$ + "! Primeira posicao: " + .x + "," + .y + ".", bc_all;
+	if (.@t == 0) announce .npc$ + " O ponto quente começou em " + .m$ + "! Primeira posição: " + .x + "," + .y + ".", bc_all;
 	return;
 
 // soma pontos a quem esta dentro do ponto (1 por conta, 1 por IP)
@@ -110,7 +110,7 @@ S_Tick:
 
 S_Premiar:
 	if (.p_n < 1) {
-		announce .npc$ + " Ninguem pontuou no Ponto Quente. Ate a proxima!", bc_all;
+		announce .npc$ + " Ninguém pontuou no Ponto Quente. Até a próxima!", bc_all;
 		query_sql("UPDATE pontoquente_edicoes SET fim=NOW(), status='vazio' WHERE id=" + .ed);
 		return;
 	}
@@ -131,11 +131,11 @@ S_Premiar:
 		if (.p_pts[.@k] < .pts_min) .@moedas = 0;
 		.@vit = (.@i == 0 && .@moedas > 0) ? 1 : 0;
 		.@pod = (.@i < 3 && .@moedas > 0) ? 1 : 0;
-		query_sql("INSERT INTO pontoquente_ranking (account_id, nome, vitorias, podios, participacoes, pontos_total, ultima) VALUES (" + .p_aid[.@k] + ", '" + escape_sql(.p_nome$[.@k]) + "', " + .@vit + ", " + .@pod + ", 1, " + .p_pts[.@k] + ", NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), vitorias=vitorias+" + .@vit + ", podios=podios+" + .@pod + ", participacoes=participacoes+1, pontos_total=pontos_total+" + .p_pts[.@k] + ", ultima=NOW()");
-		if (.@moedas > 0) callsub S_Pagar, .p_aid[.@k], .@moedas, "[Ponto Quente] Voce fez " + .p_pts[.@k] + " pontos e ganhou " + .@moedas + " Poring Coin.";
+		query_sql("INSERT INTO pontoquente_ranking (account_id, nome, vitorias, podios, participacoes, pontos_total, ultima) VALUES (" + .p_aid[.@k] + ", '" + escape_sql(.p_nome$[.@k]) + "', " + .@vit + ", " + .@pod + ", 1, " + .p_pts[.@k] + ", NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), vitorias=vitorias+" + .@vit + ", pódios=pódios+" + .@pod + ", participações=participações+1, pontos_total=pontos_total+" + .p_pts[.@k] + ", última=NOW()");
+		if (.@moedas > 0) callsub S_Pagar, .p_aid[.@k], .@moedas, "[Ponto Quente] Você fez " + .p_pts[.@k] + " pontos e ganhou " + .@moedas + " Poring Coin.";
 	}
 	.@w = .@ord[0];
-	announce .npc$ + " FIM! Rei do Ponto Quente: " + .p_nome$[.@w] + " com " + .p_pts[.@w] + " pontos!" + (.p_n > 1 ? " 2o: " + .p_nome$[.@ord[1]] + " (" + .p_pts[.@ord[1]] + ")" : "") + (.p_n > 2 ? " 3o: " + .p_nome$[.@ord[2]] + " (" + .p_pts[.@ord[2]] + ")" : ""), bc_all;
+	announce .npc$ + " FIM! Rei do Ponto Quente: " + .p_nome$[.@w] + " com " + .p_pts[.@w] + " pontos!" + (.p_n > 1 ? " 2º: " + .p_nome$[.@ord[1]] + " (" + .p_pts[.@ord[1]] + ")" : "") + (.p_n > 2 ? " 3º: " + .p_nome$[.@ord[2]] + " (" + .p_pts[.@ord[2]] + ")" : ""), bc_all;
 	query_sql("UPDATE pontoquente_edicoes SET fim=NOW(), status='encerrado', jogadores=" + .p_n + ", vencedor='" + escape_sql(.p_nome$[.@w]) + "', pontos=" + .p_pts[.@w] + " WHERE id=" + .ed);
 	return;
 
@@ -158,28 +158,28 @@ OnPCLoginEvent:
 		.@v = $pontoquente_pend[.@aid];
 		$pontoquente_pend[.@aid] = 0;
 		getitem Poring_Coin, .@v;
-		dispbottom "[Ponto Quente] Voce recebeu " + .@v + " Poring Coin do evento.";
+		dispbottom "[Ponto Quente] Você recebeu " + .@v + " Poring Coin do evento.";
 	}
 	end;
 
 OnEventInfo:
 	if (!.start) {
-		message strcharinfo(0), "Nao ha Ponto Quente agora. Horarios: 11:00 e 17:30 (Brasilia).";
+		message strcharinfo(0), "Não há Ponto Quente agora. Horários: 11:00 e 17:30 (Brasília).";
 		end;
 	}
-	if (!.ativo) message strcharinfo(0), "Ponto Quente: concentracao em " + .nome$[.sel] + " (" + .m$ + "). A zona aparece em instantes.";
-	else message strcharinfo(0), "Ponto Quente em " + .m$ + ": a zona esta perto de " + .x + "," + .y + " (raio " + .raio + ").";
+	if (!.ativo) message strcharinfo(0), "Ponto Quente: concentração em " + .nome$[.sel] + " (" + .m$ + "). A zona aparece em instantes.";
+	else message strcharinfo(0), "Ponto Quente em " + .m$ + ": a zona está perto de " + .x + "," + .y + " (raio " + .raio + ").";
 	end;
 
 OnEventRank:
 	.@n = query_sql("SELECT nome, vitorias, podios, pontos_total FROM pontoquente_ranking ORDER BY vitorias DESC, podios DESC, pontos_total DESC LIMIT 5", .@nome$, .@v, .@p, .@pt);
 	if (!.@n) {
-		message strcharinfo(0), "O ranking do Ponto Quente ainda esta vazio.";
+		message strcharinfo(0), "O ranking do Ponto Quente ainda está vazio.";
 		end;
 	}
 	dispbottom "=== Ponto Quente: top reis ===";
 	for (.@i = 0; .@i < .@n; .@i++)
-		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@v[.@i] + " vitorias, " + .@p[.@i] + " podios (" + .@pt[.@i] + " pontos)";
+		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@v[.@i] + " vitórias, " + .@p[.@i] + " pódios (" + .@pt[.@i] + " pontos)";
 	end;
 
 OnInit:
@@ -201,7 +201,7 @@ OnInit:
 	callsub S_Mapa, "pay_fild04", "Campo de Payon 04";
 	callsub S_Mapa, "moc_fild01", "Campo de Morroc 01";
 	callsub S_Mapa, "moc_fild07", "Campo de Morroc 07";
-	callsub S_Mapa, "cmd_fild01", "Campo de Comodo 01";
+	callsub S_Mapa, "cmd_fild01", "Campo de Cômodo 01";
 	freeloop(0);
 	.start = 0;
 	.ativo = 0;

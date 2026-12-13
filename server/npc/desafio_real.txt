@@ -1,7 +1,7 @@
 //===== RagnaVerse ===========================================
 //= Desafio Real: evento EXCLUSIVO da guild dona do castelo da semana.
 //= Em cada WoE so um castelo fica liberado. Quem o conquista e dono dele ate a proxima WoE.
-//= Todo dia as 20:30 (fora da WoE) um MVP "Soberano" invade o castelo. So os membros da
+//= Todo dia às 20:30 (fora da WoE) um MVP "Soberano" invade o castelo. So os membros da
 //= guild dona entram (@desafioreal), lutam juntos e dividem o premio. Nenhuma outra guild entra.
 //=
 //= Qual e o castelo da semana: tabela castelo_real_config (1 linha). O GM troca com
@@ -26,7 +26,7 @@
 OnClock2030:
 OnIniciar:
 	if (.start) {
-		if (playerattached()) dispbottom "[Desafio Real] Ja esta em andamento.";
+		if (playerattached()) dispbottom "[Desafio Real] Já está em andamento.";
 		end;
 	}
 	.@gm = playerattached();
@@ -34,18 +34,18 @@ OnIniciar:
 	if (.@gm) detachrid;
 	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
 	if (!.@forcar && (agitcheck() || agitcheck2())) {
-		debugmes "[Desafio Real] Nao iniciado: WoE em andamento.";
-		if (.@gm) message .@gmname$, "Nao iniciado: WoE em andamento. Use @desafiostart forcar para iniciar mesmo assim.";
+		debugmes "[Desafio Real] Não iniciado: WoE em andamento.";
+		if (.@gm) message .@gmname$, "Não iniciado: WoE em andamento. Use @desafiostart forcar para iniciar mesmo assim.";
 		end;
 	}
 	if (.mvpn < 1) {
-		debugmes "[Desafio Real] Nenhum MVP elegivel na lista; nao iniciado.";
+		debugmes "[Desafio Real] Nenhum MVP elegível na lista; não iniciado.";
 		end;
 	}
 	.gid = getcastledata(.map$, CD_GUILD_ID);
 	if (.gid < 1) {
-		debugmes "[Desafio Real] O castelo " + .map$ + " nao tem dono; nao iniciado.";
-		if (.@gm) message .@gmname$, "O castelo " + .cnome$ + " (" + .map$ + ") nao tem dono; nada a fazer.";
+		debugmes "[Desafio Real] O castelo " + .map$ + " não tem dono; não iniciado.";
+		if (.@gm) message .@gmname$, "O castelo " + .cnome$ + " (" + .map$ + ") não tem dono; nada a fazer.";
 		end;
 	}
 	.gnome$ = getguildname(.gid);
@@ -89,7 +89,7 @@ OnIniciar:
 	}
 	detachrid;
 	if (.p_n < 1) {
-		announce .npc$ + " Ninguem da guild " + .gnome$ + " entrou. O Desafio Real foi cancelado.", bc_all;
+		announce .npc$ + " Ninguém da guild " + .gnome$ + " entrou. O Desafio Real foi cancelado.", bc_all;
 		query_sql("UPDATE castelo_real_desafios SET fim=NOW(), status='cancelado' WHERE id=" + .ed);
 		callsub S_Encerrar;
 		end;
@@ -98,7 +98,7 @@ OnIniciar:
 	.start = 2;
 
 	.@mult = 100 + .hp_por_jogador * (.p_n - 1);          // em %
-	mapannounce .map$, .npc$ + " " + .p_n + " membro(s) da guild " + .gnome$ + " no castelo. " + .bn$ + " vai ter " + .@mult + "% da vida normal. Tempo maximo: " + (.t_max / 60) + " minutos!", bc_map;
+	mapannounce .map$, .npc$ + " " + .p_n + " membro(s) da guild " + .gnome$ + " no castelo. " + .bn$ + " vai ter " + .@mult + "% da vida normal. Tempo máximo: " + (.t_max / 60) + " minutos!", bc_map;
 	sleep 5000;
 	monster .map$, 0, 0, .bn$, .bid, 1, strnpcinfo(3) + "::OnDie";
 	.bossgid = $@mobid[0];
@@ -144,18 +144,18 @@ OnIniciar:
 	for (.@i = 0; .@i < .p_n; .@i++) {
 		if (.@vitoria) {
 			if (.p_mortes[.@i] >= 3) {
-				.@msg$ = "Voce morreu 3 vezes ou mais e ficou sem o premio de vitoria do Desafio Real.";
+				.@msg$ = "Você morreu 3 vezes ou mais e ficou sem o prêmio de vitória do Desafio Real.";
 				.@moedas = 0;
 			} else {
 				.@moedas = .coin_base;
-				.@msg$ = "Vitoria! Voce ganhou " + .coin_base + " Poring Coin";
+				.@msg$ = "Vitória! Você ganhou " + .coin_base + " Poring Coin";
 				if (.p_mortes[.@i] == 0) { .@moedas += .coin_surv; .@msg$ += " + " + .coin_surv + " (sobrevivente)"; }
 				if (.p_aid[.@i] == .killer_aid) { .@moedas += .coin_final; .@msg$ += " + " + .coin_final + " (golpe final)"; }
 				.@msg$ += ".";
 			}
 		} else {
 			.@moedas = .coin_cons;
-			.@msg$ = "O Soberano escapou. Premio de consolo: " + .coin_cons + " Poring Coin.";
+			.@msg$ = "O Soberano escapou. Prêmio de consolo: " + .coin_cons + " Poring Coin.";
 		}
 		if (.@moedas > 0) callsub S_Pagar, .p_aid[.@i], .@moedas, "[Desafio Real] " + .@msg$;
 		else {
@@ -163,13 +163,13 @@ OnIniciar:
 		}
 	}
 	if (.@vitoria) {
-		announce .npc$ + " VITORIA! A guild " + .gnome$ + " derrotou " + .bn$ + " em " + (.@seg / 60) + "min" + (.@seg % 60) + "s" + (.@killer$ != "" ? " (golpe final de " + .@killer$ + ")" : "") + ", defendendo o castelo " + .cnome$ + "!", bc_all;
+		announce .npc$ + " VITÓRIA! A guild " + .gnome$ + " derrotou " + .bn$ + " em " + (.@seg / 60) + "min" + (.@seg % 60) + "s" + (.@killer$ != "" ? " (golpe final de " + .@killer$ + ")" : "") + ", defendendo o castelo " + .cnome$ + "!", bc_all;
 		query_sql("UPDATE castelo_real_desafios SET fim=NOW(), status='vitoria', tempo_s=" + .@seg + ", golpe_final='" + escape_sql(.@killer$) + "' WHERE id=" + .ed);
 	} else {
-		announce .npc$ + " " + .bn$ + " escapou do castelo " + .cnome$ + ". A guild " + .gnome$ + " nao conseguiu derrota-lo a tempo.", bc_all;
+		announce .npc$ + " " + .bn$ + " escapou do castelo " + .cnome$ + ". A guild " + .gnome$ + " não conseguiu derrotá-lo a tempo.", bc_all;
 		query_sql("UPDATE castelo_real_desafios SET fim=NOW(), status='derrota', tempo_s=" + .@seg + " WHERE id=" + .ed);
 	}
-	query_sql("INSERT INTO castelo_real_guilds (guild_id, guild_nome, vitorias, derrotas, melhor_tempo_s, ultima) VALUES (" + .gid + ", '" + escape_sql(.gnome$) + "', " + .@vitoria + ", " + (1 - .@vitoria) + ", " + (.@vitoria ? .@seg : "NULL") + ", NOW()) ON DUPLICATE KEY UPDATE guild_nome=VALUES(guild_nome), vitorias=vitorias+" + .@vitoria + ", derrotas=derrotas+" + (1 - .@vitoria) + ", melhor_tempo_s=" + (.@vitoria ? "IF(melhor_tempo_s IS NULL OR " + .@seg + " < melhor_tempo_s, " + .@seg + ", melhor_tempo_s)" : "melhor_tempo_s") + ", ultima=NOW()");
+	query_sql("INSERT INTO castelo_real_guilds (guild_id, guild_nome, vitorias, derrotas, melhor_tempo_s, ultima) VALUES (" + .gid + ", '" + escape_sql(.gnome$) + "', " + .@vitoria + ", " + (1 - .@vitoria) + ", " + (.@vitoria ? .@seg : "NULL") + ", NOW()) ON DUPLICATE KEY UPDATE guild_nome=VALUES(guild_nome), vitorias=vitorias+" + .@vitoria + ", derrotas=derrotas+" + (1 - .@vitoria) + ", melhor_tempo_s=" + (.@vitoria ? "IF(melhor_tempo_s IS NULL OR " + .@seg + " < melhor_tempo_s, " + .@seg + ", melhor_tempo_s)" : "melhor_tempo_s") + ", última=NOW()");
 	sleep 15000;
 	callsub S_Encerrar;
 	end;
@@ -199,7 +199,7 @@ OnPCLoginEvent:
 		.@v = $desafioreal_pend[.@aid];
 		$desafioreal_pend[.@aid] = 0;
 		getitem Poring_Coin, .@v;
-		dispbottom "[Desafio Real] Voce recebeu " + .@v + " Poring Coin do evento.";
+		dispbottom "[Desafio Real] Você recebeu " + .@v + " Poring Coin do evento.";
 	}
 	end;
 
@@ -222,7 +222,7 @@ OnDie:
 
 OnEventJoin:
 	if (!.start) {
-		message strcharinfo(0), "Nao ha Desafio Real agora. Horario: 20:30 (Brasilia), so para a guild dona do castelo da semana.";
+		message strcharinfo(0), "Não há Desafio Real agora. Horário: 20:30 (Brasília), só para a guild dona do castelo da semana.";
 		end;
 	}
 	if (getcharid(2) != .gid) {
@@ -230,16 +230,16 @@ OnEventJoin:
 		end;
 	}
 	if (strcharinfo(3) == .map$) {
-		message strcharinfo(0), "Voce ja esta no castelo.";
+		message strcharinfo(0), "Você já está no castelo.";
 		end;
 	}
 	if (.start == 2 && inarray(.p_aid, getcharid(3)) < 0) {
-		message strcharinfo(0), "A entrada ja foi encerrada. Fique de olho no proximo anuncio!";
+		message strcharinfo(0), "A entrada já foi encerrada. Fique de olho no próximo anúncio!";
 		end;
 	}
 	.@m$ = strcharinfo(3);
 	if (getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_BATTLEGROUND) || compare(.@m$, "@")) {
-		message strcharinfo(0), "Nao da para entrar daqui (PvP, WoE, Batalha Campal ou instancia).";
+		message strcharinfo(0), "Não dá para entrar daqui (PvP, WoE, Batalha Campal ou instância).";
 		end;
 	}
 	warp .map$, .wx, .wy;
@@ -248,7 +248,7 @@ OnEventJoin:
 OnEventInfo:
 	if (!.start) {
 		.@g = getcastledata(.map$, CD_GUILD_ID);
-		message strcharinfo(0), "Castelo da semana: " + .cnome$ + " (" + .map$ + "). Dona: " + (.@g > 0 ? getguildname(.@g) : "ninguem") + ". Desafio Real todo dia as 20:30, so para a guild dona.";
+		message strcharinfo(0), "Castelo da semana: " + .cnome$ + " (" + .map$ + "). Dona: " + (.@g > 0 ? getguildname(.@g) : "ninguém") + ". Desafio Real todo dia às 20:30, só para a guild dona.";
 		end;
 	}
 	if (.start == 1) message strcharinfo(0), "Desafio Real: " + .bn$ + " no castelo " + .cnome$ + ". Entrada aberta para a guild " + .gnome$ + " (@desafioreal).";
@@ -258,12 +258,12 @@ OnEventInfo:
 OnEventRank:
 	.@n = query_sql("SELECT guild_nome, vitorias, derrotas FROM castelo_real_guilds ORDER BY vitorias DESC, derrotas ASC LIMIT 5", .@nome$, .@vit, .@der);
 	if (!.@n) {
-		message strcharinfo(0), "O ranking do Desafio Real ainda esta vazio.";
+		message strcharinfo(0), "O ranking do Desafio Real ainda está vazio.";
 		end;
 	}
 	dispbottom "=== Desafio Real: top guilds ===";
 	for (.@i = 0; .@i < .@n; .@i++)
-		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@vit[.@i] + " vitorias, " + .@der[.@i] + " derrotas";
+		dispbottom (.@i + 1) + ". " + .@nome$[.@i] + " - " + .@vit[.@i] + " vitórias, " + .@der[.@i] + " derrotas";
 	end;
 
 OnEventCastelo:
@@ -278,7 +278,7 @@ OnEventCastelo:
 		end;
 	}
 	if (.start) {
-		message strcharinfo(0), "Nao da para trocar com o Desafio Real em andamento.";
+		message strcharinfo(0), "Não dá para trocar com o Desafio Real em andamento.";
 		end;
 	}
 	callsub S_DefinirCastelo, .@k;
@@ -349,6 +349,6 @@ OnInit:
 		.mvpn++;
 	}
 	freeloop(0);
-	debugmes "[Desafio Real] castelo " + .map$ + "; " + .mvpn + " MVPs elegiveis.";
+	debugmes "[Desafio Real] castelo " + .map$ + "; " + .mvpn + " MVPs elegíveis.";
 	end;
 }

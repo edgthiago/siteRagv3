@@ -143,6 +143,6 @@ Abra o Claude Code na pasta do repositório na VPS e peça, por exemplo:
 > Leia `C:\backups\mudancas\<pasta>\relatorio.txt` e o `MUDANCAS.txt` da mesma pasta.
 > Registre as mudanças conforme o `ragnarok-vps/GUIA-MUDANCAS.md`: crie uma branch a partir da `main`,
 > commite o que estiver em `server\`, acrescente um resumo em `server/MUDANCAS.md`, atualize o site/wiki/roadmap
-> com o que ficou pronto e abra um PR sem merge. Não commite nada de `conf\import` nem senhas.
+> com o que ficou pronto e faça push da branch `vps/AAAA-MM-DD` (o Claude do GitHub abre o PR e faz o merge). Não commite nada de `conf\import` nem senhas.
 
 Depois gere um novo backup em `C:\backups` e copie o zip para o seu PC.

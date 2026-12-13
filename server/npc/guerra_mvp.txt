@@ -17,25 +17,25 @@
 OnSat2100:
 OnIniciar:
 	if (.start) {
-		if (playerattached()) dispbottom "[Guerra de MVPs] O torneio ja esta em andamento.";
+		if (playerattached()) dispbottom "[Guerra de MVPs] O torneio já está em andamento.";
 		end;
 	}
 	.@gm = playerattached();
 	.@gmname$ = strcharinfo(0);
 	if (.@gm) detachrid;
 	if (.mvpn < .n) {
-		debugmes "[Guerra de MVPs] MVPs insuficientes na lista; torneio nao iniciado.";
+		debugmes "[Guerra de MVPs] MVPs insuficientes na lista; torneio não iniciado.";
 		end;
 	}
 	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
 	if (!.@forcar && (agitcheck() || agitcheck2())) {
-		debugmes "[Guerra de MVPs] Nao iniciado: WoE em andamento.";
-		if (.@gm) message .@gmname$, "Nao iniciado: WoE em andamento. Use @guerrastart forcar para iniciar mesmo assim.";
+		debugmes "[Guerra de MVPs] Não iniciado: WoE em andamento.";
+		if (.@gm) message .@gmname$, "Não iniciado: WoE em andamento. Use @guerrastart forcar para iniciar mesmo assim.";
 		end;
 	}
 	if ($eventdice || getvariableofnpc(.start, "MVP_vs_MVP")) {      // mesmo mapa (quiz_01)
-		debugmes "[Guerra de MVPs] Nao iniciado: Dice ou MVP vs MVP em andamento.";
-		if (.@gm) message .@gmname$, "Nao iniciado: Dice ou MVP vs MVP em andamento.";
+		debugmes "[Guerra de MVPs] Não iniciado: Dice ou MVP vs MVP em andamento.";
+		if (.@gm) message .@gmname$, "Não iniciado: Dice ou MVP vs MVP em andamento.";
 		end;
 	}
 
@@ -117,7 +117,7 @@ OnIniciar:
 		query_sql("UPDATE guerra_mvp_edicoes SET fim=NOW(), status='cancelada' WHERE id=" + .ed);
 	} else {
 		.@camp$ = getmonsterinfo(.q[0], MOB_NAME);
-		announce .npc$ + " O GRANDE CAMPEAO DA GUERRA DE MVPs E: " + .@camp$ + "!!!", bc_all;
+		announce .npc$ + " O GRANDE CAMPEÃO DA GUERRA DE MVPs É: " + .@camp$ + "!!!", bc_all;
 		query_sql("UPDATE guerra_mvp_edicoes SET fim=NOW(), status='concluida', campeao='" + escape_sql(.@camp$) + "' WHERE id=" + .ed);
 	}
 	sleep 6000;
@@ -207,9 +207,9 @@ S_Luta:
 		else .winner = 3;
 	}
 	.start = 5;
-	if (.winner == 1) mapannounce .map$, .npc$ + " Vencedor: [1] " + .na$ + "! Ele avanca no torneio.", bc_map;
-	else if (.winner == 2) mapannounce .map$, .npc$ + " Vencedor: [2] " + .nb$ + "! Ele avanca no torneio.", bc_map;
-	else mapannounce .map$, .npc$ + " Empate! Apostas devolvidas; um MVP avanca por sorteio.", bc_map;
+	if (.winner == 1) mapannounce .map$, .npc$ + " Vencedor: [1] " + .na$ + "! Ele avança no torneio.", bc_map;
+	else if (.winner == 2) mapannounce .map$, .npc$ + " Vencedor: [2] " + .nb$ + "! Ele avança no torneio.", bc_map;
+	else mapannounce .map$, .npc$ + " Empate! Apostas devolvidas; um MVP avança por sorteio.", bc_map;
 	query_sql("UPDATE guerra_mvp_lutas SET vencedor=" + .winner + " WHERE edicao=" + .ed + " AND rodada=" + .@rod + " AND luta=" + .@num);
 	sleep 3000;
 	killmonster .map$, "All";
@@ -226,10 +226,10 @@ S_Luta:
 		.@z = (.@ac ? .bet_rewd - .bet_cost : 0);     // ganho liquido (so informativo no ranking)
 		query_sql("INSERT INTO guerra_mvp_ranking (account_id,nome,apostas,acertos,pontos,zeny_ganho,ultima) VALUES (" + .@aid + ",'" + escape_sql(.bet_nome$[.@i]) + "',1," + .@ac + "," + (.@ac ? .@rod : 0) + "," + .@z + ",NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome),apostas=apostas+1,acertos=acertos+VALUES(acertos),pontos=pontos+VALUES(pontos),zeny_ganho=zeny_ganho+VALUES(zeny_ganho),ultima=NOW()");
 		if (.@ac) {
-			callsub S_Pagar, .@aid, .bet_rewd, "Parabens! Voce acertou o vencedor e ganhou " + F_InsertComma(.bet_rewd) + "z e " + .@rod + " ponto(s) no ranking!";
+			callsub S_Pagar, .@aid, .bet_rewd, "Parabéns! Você acertou o vencedor e ganhou " + F_InsertComma(.bet_rewd) + "z e " + .@rod + " ponto(s) no ranking!";
 			.@pagos++;
 		} else if (isloggedin(.@aid) && attachrid(.@aid)) {
-			message strcharinfo(0), "Que pena! O MVP que voce escolheu perdeu. Boa sorte na proxima luta!";
+			message strcharinfo(0), "Que pena! O MVP que você escolheu perdeu. Boa sorte na próxima luta!";
 			detachrid;
 		}
 	}
@@ -258,7 +258,7 @@ OnPCLoginEvent:
 		.@v = $guerramvp_pend[.@aid];
 		$guerramvp_pend[.@aid] = 0;
 		Zeny += .@v;
-		dispbottom "[Guerra de MVPs] Voce recebeu " + F_InsertComma(.@v) + "z de apostas do torneio.";
+		dispbottom "[Guerra de MVPs] Você recebeu " + F_InsertComma(.@v) + "z de apostas do torneio.";
 	}
 	end;
 
@@ -273,27 +273,27 @@ OnDieB:
 
 OnEventBet:
 	if (strcharinfo(3) != .map$) {
-		message strcharinfo(0), "Voce precisa estar na sala da Guerra de MVPs para apostar (@guerrajoin).";
+		message strcharinfo(0), "Você precisa estar na sala da Guerra de MVPs para apostar (@guerrajoin).";
 		end;
 	}
 	if (!.start) {
-		message strcharinfo(0), "O torneio nao esta ativo.";
+		message strcharinfo(0), "O torneio não está ativo.";
 		end;
 	}
 	if (.start != 3) {
-		message strcharinfo(0), "As apostas desta luta nao estao abertas agora.";
+		message strcharinfo(0), "As apostas desta luta não estão abertas agora.";
 		end;
 	}
 	if (inarray(.bet_aid, getcharid(3)) >= 0) {
-		message strcharinfo(0), "Voce ja apostou nesta luta.";
+		message strcharinfo(0), "Você já apostou nesta luta.";
 		end;
 	}
 	if (Zeny < .bet_cost) {
-		message strcharinfo(0), "Voce nao tem zeny suficiente para apostar (" + F_InsertComma(.bet_cost) + "z).";
+		message strcharinfo(0), "Você não tem zeny suficiente para apostar (" + F_InsertComma(.bet_cost) + "z).";
 		end;
 	}
 	mes .npc$;
-	mes "Em qual MVP voce vai apostar?";
+	mes "Em qual MVP você vai apostar?";
 	mes "Custo: " + F_InsertComma(.bet_cost) + "z. Se acertar, recebe " + F_InsertComma(.bet_rewd) + "z.";
 	next;
 	.@s = select("[1] " + .na$ + " (Lv " + getmonsterinfo(.ida, MOB_LV) + "):[2] " + .nb$ + " (Lv " + getmonsterinfo(.idb, MOB_LV) + "):Cancelar");
@@ -305,7 +305,7 @@ OnEventBet:
 	}
 	if (Zeny < .bet_cost || inarray(.bet_aid, getcharid(3)) >= 0) {
 		mes .npc$;
-		mes "Nao foi possivel registrar a aposta. Nada foi cobrado.";
+		mes "Não foi possível registrar a aposta. Nada foi cobrado.";
 		close;
 	}
 	Zeny -= .bet_cost;
@@ -319,20 +319,20 @@ OnEventBet:
 
 OnEventJoin:
 	if (!.start) {
-		message strcharinfo(0), "O torneio nao esta ativo.";
+		message strcharinfo(0), "O torneio não está ativo.";
 		end;
 	}
 	if (.start != 1) {
-		message strcharinfo(0), "A entrada da Guerra de MVPs ja foi encerrada.";
+		message strcharinfo(0), "A entrada da Guerra de MVPs já foi encerrada.";
 		end;
 	}
 	if (strcharinfo(3) == .map$) {
-		message strcharinfo(0), "Voce ja esta na sala do torneio.";
+		message strcharinfo(0), "Você já está na sala do torneio.";
 		end;
 	}
 	.@m$ = strcharinfo(3);
 	if (getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_BATTLEGROUND) || compare(.@m$, "@")) {
-		message strcharinfo(0), "Nao da para entrar daqui (PvP, WoE, Batalha Campal ou instancia).";
+		message strcharinfo(0), "Não dá para entrar daqui (PvP, WoE, Batalha Campal ou instância).";
 		end;
 	}
 	setpcblock PCBLOCK_ATTACK | PCBLOCK_IMMUNE, true;
@@ -343,7 +343,7 @@ OnEventJoin:
 OnEventRank:
 	.@n = query_sql("SELECT nome, pontos, acertos, apostas FROM guerra_mvp_ranking ORDER BY pontos DESC, acertos DESC LIMIT 5", .@nome$, .@pts, .@ac, .@ap);
 	if (!.@n) {
-		message strcharinfo(0), "O ranking de apostadores da Guerra de MVPs ainda esta vazio.";
+		message strcharinfo(0), "O ranking de apostadores da Guerra de MVPs ainda está vazio.";
 		end;
 	}
 	dispbottom "=== Guerra de MVPs: top apostadores ===";

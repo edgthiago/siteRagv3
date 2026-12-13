@@ -28,7 +28,7 @@ OnPCLoginEvent:
 		.@txt$ += .@h + (.@h == 1 ? " hora e " : " horas e ");
 	.@txt$ += .@m + (.@m == 1 ? " minuto" : " minutos");
 	dispbottom "==========================";
-	dispbottom "Voce e VIP! Tempo restante: " + .@txt$ + ".";
+	dispbottom "Você é VIP! Tempo restante: " + .@txt$ + ".";
 	dispbottom "Fale com o Porteiro VIP, em Prontera, para ir a Sala VIP.";
 	dispbottom "==========================";
 	end;
