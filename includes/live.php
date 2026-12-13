@@ -587,12 +587,16 @@ class RagnaLive {
                 $p = $pdo->query("SELECT `periodo` FROM `mvp_ranking_historico` ORDER BY `data` DESC LIMIT 1")->fetch();
                 if ($p) {
                     $out['hall']['periodo'] = $p['periodo'];
-                    $st = $pdo->prepare("SELECT `posicao`, `nome`, `classe`, `sexo`, `cabelo`, `cor_cabelo`, `cor_roupa`, `topo`, `meio`, `baixo`, `robe`, `kills`, `premio`
-                                           FROM `mvp_ranking_historico` WHERE `periodo` = ? ORDER BY `posicao`");
+                    // a foto do mes nao guarda arma/escudo: vem do personagem hoje (se ele ainda existir)
+                    $st = $pdo->prepare("SELECT h.`posicao`, h.`nome`, h.`classe`, h.`sexo`, h.`cabelo`, h.`cor_cabelo`, h.`cor_roupa`, h.`topo`, h.`meio`, h.`baixo`, h.`robe`,
+                                                h.`kills`, h.`premio`, COALESCE(c.`weapon`, 0) AS weapon, COALESCE(c.`shield`, 0) AS shield
+                                           FROM `mvp_ranking_historico` h LEFT JOIN `char` c ON c.`char_id` = h.`char_id`
+                                          WHERE h.`periodo` = ? ORDER BY h.`posicao`");
                     $st->execute([$p['periodo']]);
                     foreach ($st->fetchAll() as $x) {
                         $look = ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
-                            'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe']];
+                            'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe'],
+                            'weapon' => (int) $x['weapon'], 'shield' => (int) $x['shield']];
                         $out['hall']['top'][] = [
                             'pos' => (int) $x['posicao'], 'name' => $x['nome'], 'class' => rv_job_name($x['classe']), 'family' => rv_job_family($x['classe']),
                             'kills' => (int) $x['kills'], 'premio' => $x['premio'],
