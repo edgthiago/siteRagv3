@@ -16,13 +16,21 @@
         capas, armas e escudos, paletas e tabelas .lub) para C:\ragnaverse\zrenderer\resources.
      3. Faz um desenho de teste (Aprendiz) e apaga as marcas de falha antigas do site.
      Se C:\ragnaverse\zrenderer ja existir, ele vai inteiro para C:\backups\zrenderer-<data> antes.
-  -Restaurar <pasta do backup>: volta a pasta do backup. Com -Remover (sem backup): apaga C:\ragnaverse\zrenderer
+  -Restaurar <pasta do backup>: MOVE a pasta do backup de volta (nao copia: sao ~3,6 GB). Com -Remover (sem backup): apaga C:\ragnaverse\zrenderer
      e as imagens geradas; o site volta ao desenho simples.
 
   Programas de terceiros (licenca MIT) e arquivos do cliente ficam FORA do repositorio, como o eBG e o roBrowser.
 
-  -Cliente precisa da pasta com os .grf: na VPS e C:\Users\Administrator\Desktop\iori (C:\ragnaverse-client so tem scripts).
+  -Cliente precisa da pasta com os .grf: na VPS e C:\ragnaverse-client (data.grf/event.grf da iRO + fdata.grf/house.grf
+  do servidor, ordem no DATA.INI).
+  GRF 0x300 ("Event Horizon", o data.grf dos clientes oficiais novos): o zextractor NAO le (erro de zlib) e, com 4 GB de
+  RAM, carregar um GRF de 4,6 GB fez o pagefile crescer ate lotar o disco (13/12/2026). Por isso esses GRFs ficam fora
+  do zextractor e deles sai so a sombra e as paletas de CABELO, pelo extrair-grf.php (le aos poucos; precisa do PHP e
+  do Grf.php do roBrowserLegacy-RemoteClient-PHP em C:\ragnaverse\grf-extrator\rc, fora do repositorio).
+  Paletas de ROUPA da iRO nao entram: os sprites de corpo vem do fdata.grf e com elas o corpo sai magenta.
   Sem sombra (data\sprite\shadow.*) o site desenha sem ela; sem paletas, cabelo e roupa saem na cor padrao.
+  Antes do backup confere o disco: precisa caber a pasta atual (vai para o backup) + a extracao nova + 1 GB
+  (no minimo -EspacoMinimoGB, padrao 2). Se nao couber, para sem mudar nada.
   Este arquivo e UTF-8 COM BOM: sem o BOM o Windows PowerShell 5.1 nao entende os nomes coreanos e nem abre o script.
 
 .EXAMPLE
@@ -44,7 +52,9 @@ param(
     [string]$DataDir       = 'C:\ragnaverse\data',
     [string]$Backups       = 'C:\backups',
     [string]$ZrendererZip  = '',
-    [string]$ZextractorZip = ''
+    [string]$ZextractorZip = '',
+    [string]$Php           = '',
+    [double]$EspacoMinimoGB = 2
 )
 $ErrorActionPreference = 'Stop'
 $script:problemas = 0
@@ -94,6 +104,27 @@ function Grfs-Do-Cliente([string]$Pasta) {
     }
     if (-not $lista) { $lista = Get-ChildItem -Path $Pasta -Filter '*.grf' -ErrorAction SilentlyContinue | ForEach-Object FullName }
     return @($lista)
+}
+
+# Cabecalho do GRF: assinatura (15/16 bytes) ... versao no byte 42. O zextractor so le os antigos (ate 0x200 "Master of Magic").
+function Grf-Info([string]$Arq) {
+    $b = New-Object byte[] 46
+    $f = [IO.File]::OpenRead($Arq)
+    try { $n = $f.Read($b, 0, 46) } finally { $f.Close() }
+    if ($n -lt 46) { return [pscustomobject]@{ Arq = $Arq; Assinatura = '?'; Versao = 0; Novo = $false } }
+    $sig = [Text.Encoding]::ASCII.GetString($b, 0, 15).TrimEnd([char]0)
+    if ($sig -like 'Event Horizon*') { $sig = 'Event Horizon' }   # depois do nome vem lixo, nao zeros
+    $ver = [BitConverter]::ToUInt32($b, 42)
+    return [pscustomobject]@{ Arq = $Arq; Assinatura = $sig; Versao = $ver; Novo = ($ver -ge 0x300 -or $sig -like 'Event Horizon*') }
+}
+
+# extrair-grf.php (do repo, ao lado deste script) + PHP + Grf.php do RemoteClient: tudo para ler GRFs 0x300
+function Extrator-Php {
+    $script = Join-Path $PSScriptRoot 'extrair-grf.php'
+    $exe = if ($Php) { $Php } else { $c = Get-Command php -ErrorAction SilentlyContinue; if ($c) { $c.Source } elseif (Test-Path 'C:\tools\php86\php.exe') { 'C:\tools\php86\php.exe' } else { $null } }
+    $rc = if ($env:RAGNAVERSE_GRF_RC) { $env:RAGNAVERSE_GRF_RC } else { 'C:\ragnaverse\grf-extrator\rc' }
+    $temGrf = [bool](Get-ChildItem $rc -Recurse -Filter Grf.php -ErrorAction SilentlyContinue | Select-Object -First 1)
+    return [pscustomobject]@{ Php = $exe; Script = $script; Rc = $rc; Pronto = ($exe -and (Test-Path $script) -and $temGrf) }
 }
 
 function Baixar-Release([string]$Repo, [string]$Pasta) {
@@ -151,7 +182,18 @@ function Diagnosticar {
     }
     Passo 'Cliente do jogo'
     $g = Grfs-Do-Cliente $Cliente
-    if ($g) { Ok ("GRFs: " + ($g -join ', ')) } else { Aviso "nenhum .grf em $Cliente (use -Cliente <pasta do cliente>)" }
+    if ($g) {
+        foreach ($a in $g) {
+            $i = Grf-Info $a
+            $quem = if ($i.Novo) { 'extrair-grf.php (so sombra e paletas de cabelo)' } else { 'zextractor' }
+            Ok ("{0}: {1} 0x{2:X} -> {3}" -f (Split-Path $a -Leaf), $i.Assinatura, $i.Versao, $quem)
+        }
+        if (@($g | Where-Object { (Grf-Info $_).Novo }).Count) {
+            $x = Extrator-Php
+            if ($x.Pronto) { Ok "extrair-grf.php pronto (PHP $($x.Php))" } else { Aviso "para GRF 0x300 falta o PHP, o extrair-grf.php ou o Grf.php do RemoteClient em $($x.Rc): sem eles a instalacao pula esses GRFs" }
+        }
+    } else { Aviso "nenhum .grf em $Cliente (use -Cliente <pasta do cliente>)" }
+    Ok ('disco: {0:N1} GB livres' -f ((Get-PSDrive ($Destino.Substring(0, 1))).Free / 1GB))
 
     Passo 'PHP e pasta de dados'
     $php = Get-Command php -ErrorAction SilentlyContinue
@@ -175,7 +217,7 @@ function Diagnosticar {
 if ($Restaurar) {
     if (-not (Test-Path $Restaurar)) { throw "Backup nao encontrado: $Restaurar" }
     if (Test-Path $Destino) { Remove-Item $Destino -Recurse -Force }
-    Copy-Item $Restaurar $Destino -Recurse
+    Move-Item $Restaurar $Destino   # mover (mesmo disco) nao ocupa espaco; copiar 3,6 GB ja lotou o disco
     Get-ChildItem $Sprites -Include *.png, *.falhou -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force
     Ok "zrenderer voltou do backup $Restaurar (imagens antigas apagadas; o site gera de novo)"
     return
@@ -189,8 +231,23 @@ if ($Remover) {
 if (-not $Instalar) { Diagnosticar; return }
 
 # ---------------------------- Instalar --------------------------------------
-$grfs = Grfs-Do-Cliente $Cliente
-if (-not $grfs) { throw "Nenhum .grf encontrado em $Cliente. Use -Cliente <pasta do cliente do jogo>." }
+$todos = Grfs-Do-Cliente $Cliente
+if (-not $todos) { throw "Nenhum .grf encontrado em $Cliente. Use -Cliente <pasta do cliente do jogo>." }
+# Separa ANTES de mexer em qualquer coisa: GRF 0x300 derruba o zextractor (e lota o disco pelo pagefile)
+$infos = @($todos | ForEach-Object { Grf-Info $_ })
+$grfs  = @($infos | Where-Object { -not $_.Novo } | ForEach-Object Arq)
+$novos = @($infos | Where-Object { $_.Novo } | ForEach-Object Arq)
+if (-not $grfs) { throw "Todos os GRFs de $Cliente sao 0x300, que o zextractor nao le. Os sprites de corpo precisam de um GRF 0x200 ou mais antigo (ex. o fdata.grf). Nada mudou." }
+$xphp = Extrator-Php
+if ($novos) {
+    if ($xphp.Pronto) { Ok ("GRF 0x300 fora do zextractor (deles sai so sombra e cabelo): " + (($novos | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')) }
+    else { Aviso ("GRF 0x300 ignorados (falta PHP/extrair-grf.php/Grf.php em $($xphp.Rc)): " + (($novos | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')) }
+}
+# a pasta atual fica inteira no backup E a extracao nova ocupa mais ou menos o mesmo: precisa caber as duas
+$livre = (Get-PSDrive ($Destino.Substring(0, 1))).Free / 1GB
+$atual = if (Test-Path $Destino) { (Get-ChildItem $Destino -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1GB } else { 0 }
+$preciso = [math]::Max($EspacoMinimoGB, $atual + 1)
+if ($livre -lt $preciso) { throw ("So {0:N1} GB livres; precisa de {1:N1} GB (a pasta atual de {2:N1} GB vai para o backup e a nova ocupa o mesmo, + 1 GB de folga). Libere espaco (ex. backups antigos do zrenderer em $Backups): nada mudou." -f $livre, $preciso, $atual) }
 
 Passo 'Backup'
 if (Test-Path $Destino) {
@@ -224,6 +281,15 @@ $p = Start-Process -FilePath $xexe -WorkingDirectory (Split-Path $xexe) -NoNewWi
 if ($p.ExitCode -ne 0) { throw "O zextractor terminou com erro ($($p.ExitCode)). Nada mudou no site; para voltar: -Restaurar." }
 $n = (Get-ChildItem $Res -Recurse -File | Measure-Object).Count
 Ok "$n arquivos extraidos para $Res"
+if ($novos -and $xphp.Pronto) {
+    # so acrescenta o que faltou (os GRFs do servidor ja tiveram prioridade); paleta de ROUPA nao: o corpo sairia magenta
+    $man = Join-Path $Destino 'extrair-grf-manifesto.txt'
+    foreach ($g in $novos) {
+        Write-Host "  $(Split-Path $g -Leaf): sombra e paletas de cabelo"
+        & $xphp.Php $xphp.Script $g $Res $man 'data\sprite\shadow.' 'data\palette\머리\'
+        if ($LASTEXITCODE -ne 0) { Aviso "extrair-grf.php terminou com codigo $LASTEXITCODE em $(Split-Path $g -Leaf) (o resto da instalacao segue)" }
+    }
+}
 if (-not (Test-Path (Join-Path $Res 'data\sprite\shadow.act'))) { Aviso 'o cliente nao tem a sombra (data\sprite\shadow.*): o site desenha sem ela' }
 if (-not (Test-Path (Join-Path $Res 'data\palette'))) { Aviso 'o cliente nao tem paletas (data\palette): cabelo e roupa saem na cor padrao' }
 
