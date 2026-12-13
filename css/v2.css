@@ -818,3 +818,14 @@ a.mural-title:hover { color: var(--gold-1); }
 .card-link, .class-card, .kpi, .journey li, .champ, .benefit, .gallery a { will-change: auto; }
 .card-link.lit, .class-card.lit, .kpi.lit, .journey li.lit, .champ.lit, .benefit.lit, .gallery a.lit { will-change: transform; }
 .champ-av::before { filter: none; }
+
+/* ---------- Personagem real (imagem do jogo, zrenderer) nos campeoes e no podio do MVP ---------- */
+.sprite-real { display: block; width: 160px; height: 220px; image-rendering: pixelated; position: relative;
+  transform-origin: 50% 92%; animation: respira 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.champ:has(.sprite-real) { grid-template-columns: 170px 1fr; }
+.champ-av:has(.sprite-real) { min-height: 220px; }
+.champ-av:has(.sprite-real)::before { bottom: 18px; }
+.mvp-av .sprite-real { width: 120px; height: 165px; }
+.mvp-col-1 .mvp-av .sprite-real { width: 160px; height: 220px; }
+@media (max-width: 480px) { .champ:has(.sprite-real) { grid-template-columns: 110px 1fr; } .champ-av .sprite-real { width: 104px; height: 143px; } .champ-av:has(.sprite-real) { min-height: 150px; } }
+@media (max-width: 720px) { .mvp-av .sprite-real { width: 90px; height: 124px; } .mvp-col-1 .mvp-av .sprite-real { width: 120px; height: 165px; } }

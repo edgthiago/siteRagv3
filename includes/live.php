@@ -118,6 +118,97 @@ class RagnaLive {
         ];
     }
 
+    /* ---------- personagem real (zrenderer) ---------- */
+
+    private $spritesNovos = 0;
+
+    private function spriteDir() {
+        $dir = $this->dataDir();
+        if (!$dir) { return null; }
+        $s = $dir . DIRECTORY_SEPARATOR . 'sprites';
+        if (!is_dir($s)) { @mkdir($s, 0775, true); }
+        return is_dir($s) && is_writable($s) ? $s : null;
+    }
+
+    /** Nome do arquivo (hash) para um visual: muda so quando o visual muda. */
+    public static function spriteHash(array $args) {
+        return substr(sha1(json_encode($args)), 0, 20);
+    }
+
+    /**
+     * URL da imagem do personagem como no jogo (parado, olhando para frente), ou null.
+     * Desenha com o zrenderer so quando o visual ainda nao tem imagem; falha fica marcada por 1 hora.
+     */
+    private function spriteUrl($job, array $look) {
+        $z = isset($this->cfg['zrenderer']) ? $this->cfg['zrenderer'] : null;
+        $dir = $this->spriteDir();
+        if (!$z || !$dir) { return null; }
+        $hg = array_values(array_filter([(int) ($look['head_top'] ?? 0), (int) ($look['head_mid'] ?? 0), (int) ($look['head_bottom'] ?? 0)]));
+        $args = [
+            'job' => (int) $job, 'gender' => (($look['sex'] ?? 'M') === 'F') ? 'female' : 'male',
+            'head' => max(1, (int) ($look['hair'] ?? 1)), 'headgear' => implode(',', $hg),
+            'garment' => (int) ($look['robe'] ?? 0), 'weapon' => (int) ($look['weapon'] ?? 0), 'shield' => (int) ($look['shield'] ?? 0),
+            'bodyPalette' => ((int) ($look['clothes_color'] ?? 0)) ?: -1, 'headPalette' => ((int) ($look['hair_color'] ?? 0)) ?: -1,
+        ];
+        $hash = self::spriteHash($args);
+        $png = $dir . DIRECTORY_SEPARATOR . $hash . '.png';
+        $url = '/api/?endpoint=sprite&h=' . $hash;
+        if (is_file($png)) { return $url; }
+        $fail = $png . '.falhou';
+        if (is_file($fail) && time() - (int) @filemtime($fail) < 3600) { return null; }
+        if (!is_file($z['exe']) || !is_dir($z['resources'])) { return null; }
+        if ($this->spritesNovos >= (int) ($z['por_vez'] ?? 4)) { return null; }
+        $this->spritesNovos++;
+
+        $tmp = $dir . DIRECTORY_SEPARATOR . 'tmp-' . $hash . '-' . getmypid();
+        @mkdir($tmp, 0775, true);
+        $cmd = [$z['exe'], '--resourcepath=' . $z['resources'], '--outdir=' . $tmp,
+            '--job=' . $args['job'], '--gender=' . $args['gender'], '--head=' . $args['head'],
+            '--garment=' . $args['garment'], '--weapon=' . $args['weapon'], '--shield=' . $args['shield'],
+            '--bodyPalette=' . $args['bodyPalette'], '--headPalette=' . $args['headPalette'],
+            '--action=0', '--frame=0', '--headdir=straight', '--canvas=80x110+40+100', '--outputFormat=png', '--loglevel=error'];
+        if ($args['headgear'] !== '') { $cmd[] = '--headgear=' . $args['headgear']; }
+        $ok = $this->roda($cmd, dirname($z['exe']), 15);
+        $saida = $ok ? glob($tmp . DIRECTORY_SEPARATOR . '*.png') : [];
+        if ($saida && @rename($saida[0], $png)) {
+            $this->limpa($tmp);
+            return $url;
+        }
+        $this->limpa($tmp);
+        @touch($fail);
+        error_log('RagnaLive::sprite: zrenderer nao gerou a imagem (job ' . $args['job'] . ')');
+        return null;
+    }
+
+    /** Roda um programa sem shell, com limite de tempo. true se terminou com codigo 0. */
+    private function roda(array $cmd, $cwd, $limite) {
+        $linha = implode(' ', array_map(function ($a) { return '"' . str_replace('"', '', $a) . '"'; }, $cmd));
+        $nul = DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null';
+        $p = @proc_open($linha, [0 => ['file', $nul, 'r'], 1 => ['file', $nul, 'w'], 2 => ['file', $nul, 'w']], $pipes, $cwd, null, ['bypass_shell' => true]);
+        if (!is_resource($p)) { return false; }
+        $fim = microtime(true) + $limite;
+        do {
+            $st = proc_get_status($p);
+            if (!$st['running']) { proc_close($p); return $st['exitcode'] === 0; }
+            usleep(100000);
+        } while (microtime(true) < $fim);
+        proc_terminate($p); proc_close($p);
+        return false;
+    }
+
+    private function limpa($tmp) {
+        foreach ((array) glob($tmp . DIRECTORY_SEPARATOR . '*') as $f) { @unlink($f); }
+        @rmdir($tmp);
+    }
+
+    /** Entrega a imagem guardada (endpoint sprite). false se nao existir. */
+    public function spriteFile($hash) {
+        if (!preg_match('/^[a-f0-9]{20}$/', (string) $hash)) { return false; }
+        $dir = $this->spriteDir();
+        $png = $dir ? $dir . DIRECTORY_SEPARATOR . $hash . '.png' : null;
+        return $png && is_file($png) ? $png : false;
+    }
+
     /* ---------- endpoints ---------- */
 
     public function status() {
@@ -404,7 +495,7 @@ class RagnaLive {
                 $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
                 $rows = $pdo->query(
                     "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
-                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, g.`name` AS guild, SUM(m.`kills`) AS k
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, c.`weapon`, c.`shield`, g.`name` AS guild, SUM(m.`kills`) AS k
                        FROM `mvpladder` m
                        JOIN `char` c ON c.`char_id` = m.`char_id`
                        JOIN `login` l ON l.`account_id` = c.`account_id`
@@ -415,11 +506,13 @@ class RagnaLive {
                       LIMIT 10"
                 )->fetchAll();
                 foreach ($rows as $i => $x) {
+                    $look = ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
+                        'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe'],
+                        'weapon' => (int) $x['weapon'], 'shield' => (int) $x['shield']];
                     $out['ranking'][] = [
                         'pos' => $i + 1, 'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
                         'level' => (int) $x['base_level'], 'guild' => $x['guild'], 'kills' => (int) $x['k'],
-                        'look' => ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
-                            'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe']],
+                        'look' => $look, 'img' => $i < 3 ? $this->spriteUrl($x['class'], $look) : null,
                     ];
                 }
                 $p = $pdo->query("SELECT `periodo` FROM `mvp_ranking_historico` ORDER BY `data` DESC LIMIT 1")->fetch();
@@ -429,11 +522,12 @@ class RagnaLive {
                                            FROM `mvp_ranking_historico` WHERE `periodo` = ? ORDER BY `posicao`");
                     $st->execute([$p['periodo']]);
                     foreach ($st->fetchAll() as $x) {
+                        $look = ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
+                            'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe']];
                         $out['hall']['top'][] = [
                             'pos' => (int) $x['posicao'], 'name' => $x['nome'], 'class' => rv_job_name($x['classe']), 'family' => rv_job_family($x['classe']),
                             'kills' => (int) $x['kills'], 'premio' => $x['premio'],
-                            'look' => ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
-                                'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe']],
+                            'look' => $look, 'img' => $this->spriteUrl($x['classe'], $look),
                         ];
                     }
                 }
@@ -471,7 +565,7 @@ class RagnaLive {
             try {
                 $x = $pdo->query(
                     "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
-                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, g.`name` AS guild,
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, c.`weapon`, c.`shield`, g.`name` AS guild,
                             cb.`points`, cb.`win`, cb.`lost`, cb.`tie`
                        FROM `char_bg` cb
                        JOIN `char` c ON c.`char_id` = cb.`char_id`
@@ -482,12 +576,14 @@ class RagnaLive {
                       LIMIT 1"
                 )->fetch();
                 if ($x) {
+                    $look = ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
+                        'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe'],
+                        'weapon' => (int) $x['weapon'], 'shield' => (int) $x['shield']];
                     $out['campeoes']['bg'] = [
                         'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
                         'level' => (int) $x['base_level'], 'guild' => $x['guild'],
                         'points' => (int) $x['points'], 'win' => (int) $x['win'], 'lost' => (int) $x['lost'], 'tie' => (int) $x['tie'],
-                        'look' => ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
-                            'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe']],
+                        'look' => $look, 'img' => $this->spriteUrl($x['class'], $look),
                     ];
                 }
             } catch (Throwable $e) {

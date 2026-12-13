@@ -300,7 +300,20 @@
     thief: '<path d="M80 96 L84 70" stroke="#dfe6f5" stroke-width="3"/>',
     special: '<path d="M80 60 l3 7 7 1 -5 5 2 7 -7 -4 -7 4 2 -7 -5 -5 7 -1z" fill="#ffd45c"/>'
   };
+  // Personagem real (imagem do jogo, gerada na VPS pelo zrenderer) quando a API manda p.img; senao, o desenho simples.
   function mvpAvatar(p) {
+    if (p.img && /^\/api\/\?endpoint=sprite&h=[a-f0-9]{20}$/.test(p.img)) {
+      var alt = String(p.class || '').replace(/[<>"&]/g, '');
+      return '<img class="sprite-real" src="' + p.img.replace('&', '&amp;') + '" width="160" height="220" alt="Personagem ' + alt + ', como aparece no jogo" decoding="async">';
+    }
+    return mvpDesenho(p);
+  }
+  // Se a imagem real nao carregar, troca pelo desenho simples
+  function ligaReserva(box, p) {
+    var img = box.querySelector('img.sprite-real');
+    if (img) img.addEventListener('error', function () { box.innerHTML = mvpDesenho(p); }, { once: true });
+  }
+  function mvpDesenho(p) {
     var l = p.look, hair = MVP_HAIR[l.hair_color % MVP_HAIR.length] || MVP_HAIR[0], cor = MVP_FAM[p.family] || MVP_FAM.novice, f = l.sex === 'F';
     var s = '<svg viewBox="0 0 100 130" width="120" height="156" role="img" aria-label="Personagem ' + p.class + '" xmlns="http://www.w3.org/2000/svg">';
     s += '<ellipse cx="50" cy="122" rx="30" ry="6" fill="rgba(0,0,0,.35)"/>';
@@ -318,7 +331,7 @@
   function mvpFig(p, destaque) {
     var d = document.createElement('div'); d.className = 'mvp-fig' + (destaque ? ' mvp-fig-' + p.pos : '');
     var medalha = ['', '🥇', '🥈', '🥉'][p.pos] || '';
-    var av = document.createElement('div'); av.className = 'mvp-av'; av.innerHTML = mvpAvatar(p); d.appendChild(av);
+    var av = document.createElement('div'); av.className = 'mvp-av'; av.innerHTML = mvpAvatar(p); ligaReserva(av, p); d.appendChild(av);
     var n = document.createElement('b'); n.textContent = medalha + ' ' + p.name; d.appendChild(n);
     var c = document.createElement('span'); c.className = 'mvp-cls';
     c.textContent = p.class + (p.level ? ' · nv ' + p.level : '') + (p.guild ? ' · ' + p.guild : ''); d.appendChild(c);
@@ -513,7 +526,8 @@
     var setChamp = function (tipo, p, info, stat) {
       var card = champs.querySelector('[data-champ="' + tipo + '"]'); if (!card || !p) return;
       card.classList.add('has-champ');
-      card.querySelector('.champ-av').innerHTML = mvpAvatar(p);
+      var av = card.querySelector('.champ-av'), novo = mvpAvatar(p);
+      if (av.getAttribute('data-av') !== novo) { av.innerHTML = novo; av.setAttribute('data-av', novo); ligaReserva(av, p); } // nao redesenha a cada minuto
       card.querySelector('.champ-name').textContent = p.name;
       card.querySelector('.champ-info').textContent = info;
       card.querySelector('.champ-stat').textContent = stat;
