@@ -8,6 +8,7 @@
     (nunca sobrescreve um backup existente).
   - header.php: injeta fontes + /css/flux-theme.css, troca o logo por /assets/logo.png,
     adiciona a barra de navegacao do site e troca o favicon.
+  - header.php: tambem acrescenta a tag viewport (celular).
   - footer.php: carrega /js/flux-pt.js (complemento de traducao).
   - application.php: SiteTitle = RagnaVerse e DefaultLanguage = pt_br (se lang\pt_br.php existir).
   Os assets (/css, /assets, /js) vem do site, servido pelo Caddy na raiz; nada e copiado para o FluxCP.
@@ -89,6 +90,12 @@ try {
         $s = $rxA.Replace($s, { param($x) '<a href="/">' + $x.Groups[1].Value }, 1)
     }
     $s = $s.Replace('href="./favicon.ico"', 'href="/assets/icon-32.png"')
+    # celular: sem a tag viewport o celular mostra a versao de computador encolhida
+    # (o js/flux-pt.js tambem poe a tag, mas aqui ela vale desde o primeiro desenho da pagina)
+    if ($s -notmatch 'name="viewport"') {
+        $i = $s.IndexOf('</head>')
+        if ($i -ge 0) { $s = $s.Insert($i, "`t`t" + '<meta name="viewport" content="width=device-width, initial-scale=1" />' + "`r`n`t") }
+    }
     Gravar $header $s
 
     # --- footer.php (traducao) ---

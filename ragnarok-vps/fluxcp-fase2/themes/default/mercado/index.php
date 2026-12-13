@@ -29,8 +29,8 @@
 			<a href="<?php echo $this->url('item', 'view', array('id' => $r->nameid)) ?>"><?php echo htmlspecialchars($r->item_name ?: ('Item ' . $r->nameid)) ?></a><?php if ($r->slots > 0): ?> [<?php echo (int) $r->slots ?>]<?php endif ?>
 			<?php if ($r->card0 && !in_array((int) $r->card0, array(254, 255, -256), true)): ?><span class="not-applicable">(com cartas)</span><?php endif ?>
 		</td>
-		<td align="right"><?php echo number_format($r->amount) ?></td>
-		<td align="right"><?php echo number_format($r->price) ?>z</td>
+		<td align="right"><?php echo number_format($r->amount, 0, ',', '.') ?></td>
+		<td align="right"><?php echo number_format($r->price, 0, ',', '.') ?>z</td>
 		<td><?php echo htmlspecialchars($r->char_name ?: '-') ?></td>
 		<td><a href="<?php echo $this->url('vending', 'viewshop', array('id' => $r->vending_id)) ?>"><?php echo htmlspecialchars($r->title) ?></a></td>
 		<td><?php echo htmlspecialchars($r->map) ?> (<?php echo (int) $r->x ?>, <?php echo (int) $r->y ?>)</td>

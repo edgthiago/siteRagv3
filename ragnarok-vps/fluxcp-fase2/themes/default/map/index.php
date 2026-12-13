@@ -15,7 +15,7 @@
 	</p>
 </form>
 <?php if ($maps): ?>
-<p><?php echo number_format($total) ?> mapa(s) encontrado(s). Página <?php echo $page ?> de <?php echo $pages ?>.</p>
+<p><?php echo number_format($total, 0, ',', '.') ?> mapa(s) encontrado(s). Página <?php echo $page ?> de <?php echo $pages ?>.</p>
 <table class="horizontal-table">
 	<tr><th>Mapa</th><th>ID do mapa</th><th>Tipo</th><th>Espécies de monstros</th><th>Monstros no mapa</th></tr>
 	<?php foreach ($maps as $m): ?>
@@ -24,7 +24,7 @@
 		<td align="right"><?php echo (int) $m['id'] ?></td>
 		<td><?php echo htmlspecialchars($m['kind']) ?></td>
 		<td align="right"><?php echo (int) $m['species'] ?></td>
-		<td align="right"><?php echo number_format($m['amount']) ?></td>
+		<td align="right"><?php echo number_format($m['amount'], 0, ',', '.') ?></td>
 	</tr>
 	<?php endforeach ?>
 </table>

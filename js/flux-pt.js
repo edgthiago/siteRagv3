@@ -1,6 +1,12 @@
 /* RagnaVerse — acabamento do painel FluxCP: redireciona páginas-modelo para o site e completa a tradução em português */
 (function () {
   'use strict';
+  // Celular: o header.php padrão do FluxCP não tem a tag viewport, então o celular mostrava a versão de
+  // computador encolhida. Sem ela as regras de celular do css/flux-theme.css nunca valiam.
+  if (!document.querySelector('meta[name=viewport]')) {
+    var mv = document.createElement('meta'); mv.name = 'viewport'; mv.content = 'width=device-width, initial-scale=1';
+    document.head.appendChild(mv);
+  }
   var q = location.search, SITE_REDIRECTS = [
     [/module=service&action=tos/, '/termos.html'],
     [/module=pages&action=content&path=rules/, '/termos.html'],
@@ -14,6 +20,8 @@
   document.querySelectorAll('a[href*="module=service&action=tos"]').forEach(function (a) { a.href = '/termos.html'; a.target = '_blank'; a.rel = 'noopener'; });
 
   var side = document.getElementById('sidebar');
+  organizarMenu(side);
+  numerosEmPortugues();
   if (!side || !/Registrar|Novidades|Informações do servidor/.test(side.textContent)) return;
 
   var MAP = {
@@ -122,4 +130,43 @@
   }
   var c = document.getElementById('content'); if (c) walk(c);
   document.querySelectorAll('td[align=right]').forEach(walk);
+
+  // Menu de abas: os rankings (Jogadores, Guildas, Zeny, Mortes, MVPs) viram uma aba só, "Rankings",
+  // porque a própria página de ranking já tem as abas de cada um. A aba da página atual fica marcada.
+  function organizarMenu(menu) {
+    if (!menu) return;
+    var aqui = new URLSearchParams(location.search), modAqui = aqui.get('module') || 'main', acaoAqui = aqui.get('action') || '';
+    var ativa = null;
+    menu.querySelectorAll('td.menuitem a[href*="module="]').forEach(function (a) {
+      var u = new URLSearchParams(a.getAttribute('href').split('?')[1] || ''), mod = u.get('module'), acao = u.get('action') || '';
+      var td = a.closest('td');
+      if (mod === 'ranking') {
+        if (acao && acao !== 'character') { td.classList.add('rv-oculto'); return; }
+        var alvo = a.querySelector('span') || a; alvo.textContent = 'Rankings';
+      }
+      if (mod === modAqui && (mod === 'ranking' || !acao || acao === acaoAqui)) {
+        td.classList.add('rv-ativo'); a.setAttribute('aria-current', 'page'); ativa = ativa || td;
+      }
+    });
+    // no celular o menu rola de lado: mostra a aba atual
+    if (ativa) {
+      var trilho = menu.querySelector('tbody') || menu, rolar = function () {
+        if (trilho.scrollWidth > trilho.clientWidth) trilho.scrollLeft += ativa.getBoundingClientRect().left - trilho.getBoundingClientRect().left - 12;
+      };
+      // espera as fontes: a largura das abas muda quando elas carregam
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(rolar); else rolar();
+    }
+  }
+
+  // Números no jeito brasileiro nas tabelas: 99,999,999 -> 99.999.999 (o FluxCP formata em inglês)
+  function numerosEmPortugues() {
+    var rx = /^(\d{1,3}(?:,\d{3})+)(\s?z|\s?zeny)?$/i;
+    document.querySelectorAll('#content .horizontal-table td, #content .vertical-table td').forEach(function (td) {
+      var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) {
+        var t = n.nodeValue.trim(), m = t.match(rx);
+        if (m) n.nodeValue = n.nodeValue.replace(t, m[1].replace(/,/g, '.') + (m[2] || ''));
+      }
+    });
+  }
 })();
