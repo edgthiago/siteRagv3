@@ -5,7 +5,7 @@ description: Fluxo para publicar qualquer mudança no site do RagnaVerse (págin
 
 # Publicar mudança no site do RagnaVerse
 
-O site vai do GitHub para a VPS sozinho: o dono faz o merge do PR na `main` e, em até 5 minutos, o `ragnarok-vps/auto-deploy.ps1` atualiza a pasta do site (só com fast-forward, e volta atrás se o site quebrar). Por isso todo trabalho termina num **PR sem merge**. Ninguém edita o site direto na VPS: uma pasta "suja" trava o auto-deploy.
+O site vai do GitHub para a VPS sozinho: o PR entra na `main` (merge automático quando a checagem fica verde) e, em até 5 minutos, o `ragnarok-vps/auto-deploy.ps1` atualiza a pasta do site (só com fast-forward, e volta atrás se o site quebrar). Por isso todo trabalho termina num **PR**, com merge feito pelo Claude depois da checagem verde. Ninguém edita o site direto na VPS: uma pasta "suja" trava o auto-deploy.
 
 Fale com o dono em português e explique cada passo em linguagem simples.
 
@@ -59,11 +59,16 @@ Depois **olhe no navegador**: sirva a pasta (`python -m http.server 8765`) e abr
   - checar.py / verificar-site.py: OK
   - Olhado no navegador: <páginas, computador e celular>
 
-  ## Depois do merge (dono)
+  ## Depois do merge (VPS)
   - <só se houver AVISO: @reloadscript, rodar install-flux-*.ps1 na VPS, etc.>
   ```
 
-- **Não faça merge** e não ligue auto-merge: quem decide é o dono.
+- **Merge automático** (decisão do dono, 13/12/2026): espere a checagem "verificar" do PR ficar verde e faça o merge:
+  ```bash
+  gh api "repos/edgthiago/siteRagv3/commits/$(git rev-parse HEAD)/check-runs" --jq '.check_runs[]|select(.name=="verificar")|"\(.status) \(.conclusion)"'
+  gh api -X PUT repos/edgthiago/siteRagv3/pulls/<n>/merge -f merge_method=merge
+  ```
+  Se a checagem falhar, corrija e envie de novo; nunca contorne. **Exceções** (só abrir o PR e perguntar ao dono): ligar NPC ainda não testado, mudar rates/regras/preços, apagar páginas ou dados, PR aberto por outra pessoa.
 - Se houver outro PR aberto mexendo nos mesmos arquivos, diga se conflita (`git merge-tree --write-tree origin/<outra-branch> HEAD`).
 
 ## 5. O que dizer ao dono no fim

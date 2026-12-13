@@ -20,7 +20,7 @@ Site + painel + servidor de jogo de um servidor privado de **Ragnarok Online PR�
 
 ## Regras (importantes)
 1. **Nunca** commitar senhas, `conf\import`, `config\` do FluxCP, `.env`, dumps de banco ou zips de backup. Mascarar qualquer senha que apareça na saída do terminal.
-2. Trabalhar em **branch nova a partir da `main`**, abrir PR **sem merge** (o dono decide). Não fazer push direto na `main`.
+2. Trabalhar em **branch nova a partir da `main`** e abrir PR. Não fazer push direto na `main`. **Merge automático (decisão do dono, 13/12/2026):** quando a checagem "verificar" do PR ficar verde, o próprio Claude faz o merge (`gh api -X PUT repos/edgthiago/siteRagv3/pulls/<n>/merge -f merge_method=merge`), sem esperar o dono. Exceções (abrir PR e **perguntar** antes do merge): ligar no `ativos.txt` um NPC que ainda não foi testado, mudar rates/regras/preços, apagar páginas ou dados, e PRs abertos por outras pessoas (#19, #20, #28 e outros antigos).
 3. Fazer **backup antes de sobrescrever** arquivos do FluxCP/rAthena; gerar novo zip em `C:\backups` depois de mudanças grandes.
 4. **Manter o visual atual** do site (escuro, azul-marinho/laranja). Só corrigir conteúdo e acrescentar blocos no mesmo estilo.
 5. **Honestidade no conteúdo**: o site só pode prometer o que o servidor realmente tem. **VIP existe desde 03/12/2026** e **eventos automáticos também** (ver seções VIP e Eventos). Hoje **não existem**: doações em dinheiro (rotas escondidas; RagPay não instalado), evento PvP (`evento_pvp` desligado), Discord (sem link). Rates reais (03/12/2026, em `C:\rathena\conf\import\battle_conf.txt`): EXP base/classe 1000x (vários níveis por monstro), drop de monstros normais 10000x, drop de MVP 1000x.
@@ -72,14 +72,15 @@ Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "l
 
 ## Deploy automatico do site (fluxo normal, sem Claude na VPS)
 `ragnarok-vps/auto-deploy.ps1` (tarefa agendada `RagnaVerse-AutoDeploy`, a cada 5 min, instalada com `-Instalar`): atualiza a pasta do site a partir da `main` do GitHub, **so** com fast-forward, so se a pasta estiver na `main` e limpa, e **nunca reinicia servico**. Log em `C:\ragnaverse\auto-deploy.log`. Se `server\npc` mudar, cria `C:\ragnaverse\npcs-mudaram.txt` (precisa de `@reloadscript` ou restart do map-server, decisao do dono).
-Fluxo: pedir aqui -> o Claude do GitHub faz a branch e abre PR -> o dono faz o merge -> a VPS atualiza sozinha. O Claude da VPS fica para infraestrutura (servicos, rAthena, FluxCP, firewall), nao para publicar o site. Mudancas feitas direto na VPS (sem Git) travam o auto-deploy (pasta suja): commitar antes.
+Fluxo: pedir aqui -> o Claude do GitHub faz a branch, abre PR e faz o merge quando a checagem fica verde (regra 2) -> a VPS atualiza sozinha. O Claude da VPS fica para infraestrutura (servicos, rAthena, FluxCP, firewall), nao para publicar o site. Mudancas feitas direto na VPS (sem Git) travam o auto-deploy (pasta suja): commitar antes.
 
 ## Fluxo de trabalho seguro (regras)
 1. **Cada coisa viaja em um so sentido.** Site: GitHub -> VPS (so pelo auto-deploy, ninguem edita o site na VPS). Jogo/NPCs: feitos na VPS (Claude da VPS/socio, com `registrar-mudancas.ps1`) e, se forem para o Git, vao para uma branch `vps/AAAA-MM-DD`, **nunca commit na `main` local da VPS** (a historia divergiria e o auto-deploy para).
 2. **Nada entra na `main` sem PR e sem a checagem verde** (`tools/verificar-site.py`, rodada pelo GitHub Actions em cada PR: links, ancoras, menu igual em todas as paginas, JS, arquivos sensiveis). Rodar antes de abrir PR: `python3 tools/verificar-site.py`. Para mudar o site, seguir a skill `.claude/skills/publicar-site` (branch, `CACHE_NAME`, menu, sitemap, segredos e o que fica para a VPS; o `scripts/checar.py` dela roda tudo isso e o verificar-site).
 3. **Todo deploy tem rede de seguranca:** o auto-deploy testa o site depois de atualizar e volta sozinho para o commit anterior se falhar (`git reset --keep`).
 4. **O jogo nunca e reiniciado automaticamente.** NPCs novos: `@reloadscript` ou restart do map-server, decisao do dono (aviso em `C:\ragnaverse\npcs-mudaram.txt`).
-5. **Dono liga no GitHub** (Settings > Branches): exigir PR e a checagem "verificar" na `main`.
+5. **No GitHub** (Settings > Branches, já ligado): exigir PR e a checagem "verificar" na `main`. É isso que segura o merge automático: PR com checagem vermelha não entra.
+6. **Branches `vps/...`:** o `gh` da VPS não tem login, então o Claude da VPS só faz push da branch. O dono avisa o Claude do GitHub, que abre o PR e faz o merge (regra 2).
 
 ## Mudanças feitas pelo sócio (sem Git)
 O sócio mexe direto na VPS. Fluxo e regras em `ragnarok-vps/GUIA-MUDANCAS.md`: atalhos em `ragnarok-vps/atalhos/`
