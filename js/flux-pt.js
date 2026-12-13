@@ -74,8 +74,32 @@
     'Vendors': 'Lojas abertas', 'Vendor ID': 'ID da loja', 'Vendor Name': 'Vendedor', 'Buyers': 'Compradores', 'Buyer ID': 'ID do comprador',
     'Buyer Name': 'Comprador', 'Title': 'Título', 'Gender': 'Sexo', 'Map': 'Mapa', 'Amount': 'Quantidade', 'Price': 'Preço', 'Refine': 'Refino',
     'Technical Support': 'Suporte técnico', 'General Support': 'Suporte geral', 'Report an Abuse': 'Denunciar abuso',
-    'Slots': 'Slots', 'None': 'Nenhum', 'ID': 'ID', 'No Vendors found.': 'Nenhuma loja aberta no momento.', 'No Buyers found.': 'Nenhum comprador no momento.'
+    'Slots': 'Slots', 'None': 'Nenhum', 'ID': 'ID', 'Guild': 'Guilda', 'Hidden': 'Oculto',
+    'English': 'Inglês', 'Spanish': 'Espanhol', 'Indonesian': 'Indonésio', 'Portuguese': 'Português', 'No Vendors found.': 'Nenhuma loja aberta no momento.', 'No Buyers found.': 'Nenhum comprador no momento.'
   };
+  // Classes (nomes do config\jobs.php do FluxCP): so as da pre-renovacao. Vale em celulas e opcoes, fora dos bancos de itens/monstros.
+  var JOBS = {
+    'Novice': 'Aprendiz', 'Swordsman': 'Espadachim', 'Swordman': 'Espadachim', 'Mage': 'Mago', 'Archer': 'Arqueiro', 'Acolyte': 'Noviço',
+    'Merchant': 'Mercador', 'Thief': 'Gatuno', 'Knight': 'Cavaleiro', 'Priest': 'Sacerdote', 'Wizard': 'Bruxo', 'Blacksmith': 'Ferreiro',
+    'Hunter': 'Caçador', 'Assassin': 'Assassino', 'Crusader': 'Templário', 'Monk': 'Monge', 'Sage': 'Sábio', 'Rogue': 'Arruaceiro',
+    'Alchemist': 'Alquimista', 'Bard': 'Bardo', 'Dancer': 'Odalisca', 'Super Novice': 'Super Aprendiz', 'Gunslinger': 'Artilheiro', 'Ninja': 'Ninja',
+    'High Novice': 'Aprendiz Transcendental', 'High Swordsman': 'Espadachim Transcendental', 'High Mage': 'Mago Transcendental', 'High Archer': 'Arqueiro Transcendental', 'High Acolyte': 'Noviço Transcendental',
+    'High Merchant': 'Mercador Transcendental', 'High Thief': 'Gatuno Transcendental', 'Lord Knight': 'Lorde', 'High Priest': 'Sumo Sacerdote', 'High Wizard': 'Arquimago',
+    'Whitesmith': 'Mestre-Ferreiro', 'Sniper': 'Atirador de Elite', 'Assassin Cross': 'Algoz', 'Paladin': 'Paladino', 'Champion': 'Mestre',
+    'Professor': 'Professor', 'Stalker': 'Desordeiro', 'Creator': 'Criador', 'Clown': 'Menestrel', 'Gypsy': 'Cigana',
+    'Baby': 'Bebê', 'Baby Swordsman': 'Bebê Espadachim', 'Baby Mage': 'Bebê Mago', 'Baby Archer': 'Bebê Arqueiro', 'Baby Acolyte': 'Bebê Noviço',
+    'Baby Merchant': 'Bebê Mercador', 'Baby Thief': 'Bebê Gatuno', 'Baby Knight': 'Bebê Cavaleiro', 'Baby Priest': 'Bebê Sacerdote',
+    'Baby Wizard': 'Bebê Bruxo', 'Baby Blacksmith': 'Bebê Ferreiro', 'Baby Hunter': 'Bebê Caçador', 'Baby Assassin': 'Bebê Assassino',
+    'Baby Crusader': 'Bebê Templário', 'Baby Monk': 'Bebê Monge', 'Baby Sage': 'Bebê Sábio', 'Baby Rogue': 'Bebê Arruaceiro',
+    'Baby Alchemist': 'Bebê Alquimista', 'Baby Bard': 'Bebê Bardo', 'Baby Dancer': 'Bebê Odalisca', 'Super Baby': 'Super Bebê',
+    'Taekwon': 'Taekwon', 'Star Gladiator': 'Gladiador Estelar', 'Soul Linker': 'Ligador de Almas'
+  };
+  // Filtro de classe: esconde as classes que nao existem na pre-renovacao (3as, 4as, expandidas) e as roupas de evento
+  document.querySelectorAll('select[name=jobclass] option').forEach(function (o) {
+    var v = o.value === '' ? -1 : +o.value;
+    if (v === 22 || (v >= 26 && v <= 29) || v >= 4050) o.remove();
+  });
+  var DB_PAGE = /module=(item|monster)\b/.test(location.search);
   var TOPNOUNS = { 'Characters': 'jogadores', 'Guilds': 'guildas', 'Richest Characters': 'mais ricos', 'Most Killed Characters': 'que mais morreram', 'Alchemist Characters': 'alquimistas', 'Blacksmith Characters': 'ferreiros', 'Homunculi': 'homúnculos' };
   var NOUNS = { 'Characters': 'personagens', 'Guilds': 'guildas', 'Alchemists': 'alquimistas', 'Blacksmiths': 'ferreiros' };
   function tr(key, raw) {
@@ -91,6 +115,7 @@
     if ((m = key.match(/^(.+) Item Drops$/))) return raw.replace(key, 'Drops de ' + m[1]);
     if (/^Showing players on-line/.test(key)) return raw.replace(key, 'Jogadores conectados agora.');
     if (/^No characters found on /.test(key)) return raw.replace(key, 'Nenhum personagem online no momento.');
+    if ((m = key.match(/^(\d+) (person has|people have) chosen to hide themselves from this list\.$/))) return raw.replace(key, m[1] + (m[1] === '1' ? ' jogador escolheu' : ' jogadores escolheram') + ' não aparecer nesta lista.');
     if (/No news articles have been found/.test(key)) {
       return raw.replace(key, /module=news/.test(location.search)
         ? 'Ainda não há novidades por aqui. Veja as notícias do servidor no topo do site.'
@@ -104,7 +129,9 @@
     list.forEach(function (t) {
       var raw = t.nodeValue, trimmed = raw.trim(), key = trimmed.replace(/\s+/g, ' ');
       if (!key) return;
-      var out = tr(key, key); if (out !== null) t.nodeValue = raw.replace(trimmed, out);
+      var out = tr(key, key);
+      if (out === null && JOBS[key] && !DB_PAGE && t.parentNode && /^(TD|OPTION|A|SPAN)$/.test(t.parentNode.nodeName)) out = JOBS[key];
+      if (out !== null) t.nodeValue = raw.replace(trimmed, out);
     });
     root.querySelectorAll && root.querySelectorAll('input[type=submit],input[type=button]').forEach(function (b) { if (MAP[b.value]) b.value = MAP[b.value]; });
   }
