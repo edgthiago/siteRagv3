@@ -82,7 +82,7 @@ Todos sem contas da equipe (grupo GM), como os rankings de hoje.
 ## 2. Jogo (VPS, Claude da VPS; backup antes de cada mudança)
 
 ### 2.1 Diagnóstico (fazer primeiro)
-- [ ] **[J]** Script `ragnarok-vps/diagnostico-sistemas.ps1` (só lê, não muda nada): lista em
+- [x] **[J]** Script `ragnarok-vps/diagnostico-sistemas.ps1` (pronto; falta rodar na VPS) (só lê, não muda nada): lista em
       `conf/battle/feature.conf` + imports o estado de `bank`, `buying_store`, `search_stores`, `refineui`,
       `equipswitch`, `pet_evolution`/`pet_autofeed`, `stylist`, `mvp_tomb`, `attendance`, `achievement`,
       e em `drops.conf` o `rare_drop_announce`. Mostra também o PACKETVER compilado (alguns sistemas exigem cliente
