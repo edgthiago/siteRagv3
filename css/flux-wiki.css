@@ -32,3 +32,18 @@
 .wiki .kpi-foot { color: var(--muted); }
 .wiki .btn { display: inline-block; background: var(--amber); color: var(--amber-ink) !important; font-weight: 700; padding: 9px 16px; border-radius: 10px; }
 .wiki .btn:hover { background: var(--amber-hi); text-decoration: none; }
+/* Mercado: abas e mural de lojas */
+.mk-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
+.mk-tabs a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); color: var(--muted); font-weight: 700; text-decoration: none; }
+.mk-tabs a:hover { color: var(--text); }
+.mk-tabs a[aria-current="page"] { color: var(--amber-ink); background: var(--amber); border-color: var(--amber); }
+.wiki .mk-loja { display: flex; flex-direction: column; gap: 8px; }
+.wiki .mk-loja h3 a { color: var(--amber-hi); }
+.mk-st { font-size: 13px; font-weight: 700; }
+.mk-on { color: #38d9a0; }
+.mk-off { color: var(--muted); }
+.mk-itens { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.mk-itens li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.mk-itens span { color: var(--amber-hi); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wiki .mk-loja .mk-rod { font-size: 13px; }
+.wiki .mk-loja .btn { align-self: flex-start; margin-top: auto; }

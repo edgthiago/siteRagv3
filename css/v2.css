@@ -428,6 +428,7 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
 .mvp-col { display: flex; flex-direction: column; align-items: center; width: 210px; }
 .mvp-fig { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px 14px; }
 .mvp-fig b { font-family: var(--font-display); font-size: 1.15rem; }
+.mvp-medalha { display: inline-block; width: 24px; height: 24px; margin-right: 6px; vertical-align: -5px; image-rendering: pixelated; }
 .mvp-cls, .mvp-pr { color: var(--muted); font-size: .85rem; }
 .mvp-k { color: #ffb224; font-weight: 700; }
 .mvp-av svg { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
@@ -586,14 +587,15 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 #ficha .kpi::before { content: ''; position: absolute; top: 18px; right: 18px; width: 42px; height: 42px; border-radius: 50%;
   border: 1px solid rgba(255, 178, 36, .45); background: radial-gradient(circle at 30% 30%, rgba(255, 198, 82, .28), rgba(255, 178, 36, .06) 70%) center / cover;
   box-shadow: 0 0 18px rgba(255, 178, 36, .18); }
-#ficha .kpi > dt::after { content: ''; position: absolute; top: 29px; right: 29px; width: 20px; height: 20px; background: var(--gold-1);
-  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
-#ficha .kpi:nth-child(1) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z'/%3E%3C/svg%3E"); }
-#ficha .kpi:nth-child(2) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 2l7.5 7.5-2 2-1.5-1.5-6 6 1.5 1.5-2 2L10.5 18 6 22.5 1.5 18 6 13.5 4.5 12l2-2L8 11.5l6-6L12.5 4z'/%3E%3C/svg%3E"); }
-#ficha .kpi:nth-child(3) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9a5 5 0 015-5h8a5 5 0 015 5v1H3zm0 3h7v2h4v-2h7v8H3z'/%3E%3C/svg%3E"); }
-#ficha .kpi:nth-child(4) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Ccircle cx='17.5' cy='9.5' r='3'/%3E%3Cpath d='M1 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5zm16.5 0c0-2-.8-3.8-2.2-5 3.8-.4 7.7 1.3 7.7 5z'/%3E%3C/svg%3E"); }
+/* Icones do proprio jogo (assets/jogo, pixel art de 24px: sem esticar para nao borrar) */
+#ficha .kpi > dt::after { content: ''; position: absolute; top: 27px; right: 27px; width: 24px; height: 24px;
+  background: var(--ico) center / contain no-repeat; image-rendering: pixelated; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+#ficha .kpi:nth-child(1) { --ico: url("../assets/jogo/emperium.png"); }
+#ficha .kpi:nth-child(2) { --ico: url("../assets/jogo/manual-de-combate.png"); }
+#ficha .kpi:nth-child(3) { --ico: url("../assets/jogo/chiclete.png"); }
+#ficha .kpi:nth-child(4) { --ico: url("../assets/jogo/poring.png"); }
 #ficha .kpi-live::before { border-color: rgba(56, 217, 160, .5); background: radial-gradient(circle at 30% 30%, rgba(56, 217, 160, .3), rgba(56, 217, 160, .06) 70%); box-shadow: 0 0 18px rgba(56, 217, 160, .2); }
-#ficha .kpi-live > dt::after { background: #9ff0cf; }
+#ficha .kpi-live > dt::after { width: 28px; height: 28px; top: 25px; right: 25px; }
 #ficha .kpi dt { padding-right: 52px; }
 
 /* Ranking: medalhas de ouro, prata e bronze */
@@ -657,7 +659,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 @media (max-width: 760px) {
   .section-head .eyebrow::before, .section-head .eyebrow::after { width: 28px; }
   #ficha .kpi::before { top: 12px; right: 12px; width: 32px; height: 32px; }
-  #ficha .kpi > dt::after { top: 20px; right: 20px; width: 16px; height: 16px; }
+  #ficha .kpi > dt::after { top: 16px; right: 16px; width: 24px; height: 24px; }
   #ficha .kpi dt { padding-right: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero::after { animation: none; } }
@@ -675,7 +677,10 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .champ-av { grid-row: 1 / -1; align-self: center; display: grid; place-items: center; min-height: 170px; position: relative; }
 .champ-av::before { content: ''; position: absolute; bottom: 4px; width: 120px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 178, 36, .55), transparent); filter: blur(2px); animation: halo 3s ease-in-out infinite alternate; }
 .champ-av svg { position: relative; width: 130px; height: 169px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
-.champ:not(.has-champ) .champ-av::after { content: '?'; position: relative; font: 800 5rem/1 var(--font-epic); color: rgba(255, 198, 82, .35); }
+/* Sem campeao: o Baphomet (MVP) ou a Insignia de Bravura (Battleground) esperando, apagados */
+.champ:not(.has-champ) .champ-av::after { content: ''; position: relative; width: 94px; height: 132px; opacity: .42;
+  background: url("../assets/jogo/baphomet.png") center / contain no-repeat; filter: grayscale(.35) drop-shadow(0 8px 12px rgba(0, 0, 0, .5)); }
+.champ[data-champ="bg"]:not(.has-champ) .champ-av::after { width: 72px; height: 72px; margin-bottom: 20px; background-image: url("../assets/jogo/insignia-bravura.png"); image-rendering: pixelated; opacity: .5; }
 .champ-kicker { color: var(--amber); font: 700 .78rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; margin-top: 6px; }
 .champ-name { margin-top: 8px; font: 800 1.6rem/1.15 var(--font-epic); color: var(--gold-1); overflow-wrap: anywhere; text-shadow: 0 2px 14px rgba(255, 150, 40, .3); }
 .champ:not(.has-champ) .champ-name { font-size: 1.2rem; color: var(--muted); text-shadow: none; }
@@ -762,6 +767,18 @@ a.mural-title:hover { color: var(--gold-1); }
 .tk-ok::before { background: var(--ok); box-shadow: 0 0 8px rgba(56, 217, 160, .7); }
 .tk-ev::before { background: #b98cff; box-shadow: 0 0 8px rgba(185, 140, 255, .8); }
 .tk-drop { color: var(--gold-1); }
+/* Itens do jogo no lugar dos losangos (o verde de "jogadores agora" continua como luz de status) */
+.tk-ev::before, .tk-drop::before, .tk-champ::before, .tk-zeny::before { width: 24px; height: 24px; transform: none; box-shadow: none;
+  background: center / contain no-repeat; image-rendering: pixelated; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.tk-ev::before { background-image: url("../assets/jogo/poring-coin.png"); }
+.tk-drop::before { background-image: url("../assets/jogo/carta.png"); }
+.tk-champ::before { background-image: url("../assets/jogo/coroa.png"); }
+.tk-zeny::before { background-image: url("../assets/jogo/moeda-ouro.png"); }
+/* Drops raros: o ícone do próprio item (cartas usam o ícone de carta, igual ao jogo) */
+.item-ico { width: 24px; height: 24px; flex: none; image-rendering: pixelated; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.tk-com-ico::before { display: none; }
+.drop-list li:has(> .item-ico) { align-items: center; }
+.drop-list .item-ico { margin-right: 2px; }
 @media (max-width: 760px) { .ticker-label { padding: 10px 12px; font-size: .7rem; } .tk { padding: 10px 16px; font-size: .9rem; } }
 
 /* Cartoes: brilho que segue o mouse (o JS poe .lit e --mx/--my) */
@@ -818,3 +835,41 @@ a.mural-title:hover { color: var(--gold-1); }
 .card-link, .class-card, .kpi, .journey li, .champ, .benefit, .gallery a { will-change: auto; }
 .card-link.lit, .class-card.lit, .kpi.lit, .journey li.lit, .champ.lit, .benefit.lit, .gallery a.lit { will-change: transform; }
 .champ-av::before { filter: none; }
+
+/* ---------- Personagem real (imagem do jogo, zrenderer) nos campeoes e no podio do MVP ---------- */
+.sprite-real { display: block; width: 160px; height: 220px; image-rendering: pixelated; position: relative;
+  transform-origin: 50% 92%; animation: respira 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.champ:has(.sprite-real) { grid-template-columns: 170px 1fr; }
+.champ-av:has(.sprite-real) { min-height: 220px; }
+.champ-av:has(.sprite-real)::before { bottom: 18px; }
+.mvp-av .sprite-real { width: 120px; height: 165px; }
+.mvp-col-1 .mvp-av .sprite-real { width: 160px; height: 220px; }
+@media (max-width: 480px) { .champ:has(.sprite-real) { grid-template-columns: 110px 1fr; } .champ-av .sprite-real { width: 104px; height: 143px; } .champ-av:has(.sprite-real) { min-height: 150px; } }
+@media (max-width: 720px) { .mvp-av .sprite-real { width: 90px; height: 124px; } .mvp-col-1 .mvp-av .sprite-real { width: 120px; height: 165px; } }
+
+/* ---------- Mecanicas (servidor.html) ---------- */
+.mec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mec-grid .kpi dd:not(.kpi-d) { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.mec-grid > .note { grid-column: 1 / -1; }
+@media (max-width: 980px) { .mec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mec-grid .kpi:first-child { grid-column: auto; } }
+
+/* ---------- Rankings (rankings.html) ---------- */
+.rk-panel { padding: 18px 20px 22px; }
+.rk-filtro { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.rk-filtro[hidden] { display: none; }
+.rk-filtro label { color: var(--muted); font-weight: 600; }
+.rk-filtro select { min-width: 240px; max-width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: 600 .95rem var(--font-body); }
+.rk-desc { margin: 0 0 14px; color: var(--muted); font-size: .95rem; }
+.rk-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rk-bars li { display: grid; grid-template-columns: 170px 1fr 110px; align-items: center; gap: 12px; }
+.rk-bar-n { font-weight: 700; }
+.rk-bar { height: 12px; border-radius: 6px; background: rgba(160, 180, 255, .1); overflow: hidden; }
+.rk-bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--gold-3), var(--gold-1)); }
+.rk-bar-q { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 640px) {
+  .rk-panel { padding: 14px 12px 16px; }
+  .rk-bars li { grid-template-columns: 1fr auto; gap: 4px 10px; }
+  .rk-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+.kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .kpis-3 { grid-template-columns: 1fr; } .kpis-3 .kpi:first-child { grid-column: auto; } }

@@ -65,6 +65,7 @@
       setText('.js-rate-base', rate(d.rates.base));
       setText('.js-rate-job', rate(d.rates.job));
       setText('.js-rate-drop', rate(d.rates.drop));
+      setText('.js-rate-mvp', d.rates.mvp == null ? '-' : rate(d.rates.mvp));
     }
     setGoal(d.total_accounts, db);
   }
@@ -96,11 +97,22 @@
     var d = new Date(iso); if (isNaN(d)) return '';
     return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: C.timezone || 'America/Sao_Paulo' });
   }
+  // Ícone do item como no jogo: toda carta usa o mesmo ícone; os demais vêm da API (guardados na VPS).
+  // Se o ícone não existir, a imagem some (nunca mostra o ícone de outro item).
+  function itemIcon(r, manterEspaco) {
+    var src = r.kind === 'Carta' ? '/assets/jogo/carta.png' : (r.item_id ? '/api/?endpoint=icone&id=' + encodeURIComponent(r.item_id) : '');
+    if (!src) return null;
+    var img = document.createElement('img');
+    img.className = 'item-ico'; img.src = src; img.width = 24; img.height = 24; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.addEventListener('error', function () { if (manterEspaco) img.style.visibility = 'hidden'; else img.remove(); });
+    return img;
+  }
   function setDrops(d) {
     var ok = d && d.available;
     fillList('home-drops', ok ? d.drops : null,
       ok ? 'Ainda não há drops raros registrados. Assim que alguém conseguir uma carta ou um item de MVP, ele aparece aqui.' : 'Drops raros indisponíveis no momento.',
       function (item, r) {
+        var ico = itemIcon(r, true); if (ico) item.appendChild(ico);
         var w = span('drop-item', ''); var b = document.createElement('b'); b.textContent = r.character;
         w.appendChild(b); w.appendChild(document.createTextNode(' conseguiu ' + r.item));
         var s = document.createElement('small'); s.textContent = (r.monster ? 'de ' + r.monster + ' · ' : '') + fmtDate(r.at);
@@ -300,7 +312,20 @@
     thief: '<path d="M80 96 L84 70" stroke="#dfe6f5" stroke-width="3"/>',
     special: '<path d="M80 60 l3 7 7 1 -5 5 2 7 -7 -4 -7 4 2 -7 -5 -5 7 -1z" fill="#ffd45c"/>'
   };
+  // Personagem real (imagem do jogo, gerada na VPS pelo zrenderer) quando a API manda p.img; senao, o desenho simples.
   function mvpAvatar(p) {
+    if (p.img && /^\/api\/\?endpoint=sprite&h=[a-f0-9]{20}$/.test(p.img)) {
+      var alt = String(p.class || '').replace(/[<>"&]/g, '');
+      return '<img class="sprite-real" src="' + p.img.replace('&', '&amp;') + '" width="160" height="220" alt="Personagem ' + alt + ', como aparece no jogo" decoding="async">';
+    }
+    return mvpDesenho(p);
+  }
+  // Se a imagem real nao carregar, troca pelo desenho simples
+  function ligaReserva(box, p) {
+    var img = box.querySelector('img.sprite-real');
+    if (img) img.addEventListener('error', function () { box.innerHTML = mvpDesenho(p); }, { once: true });
+  }
+  function mvpDesenho(p) {
     var l = p.look, hair = MVP_HAIR[l.hair_color % MVP_HAIR.length] || MVP_HAIR[0], cor = MVP_FAM[p.family] || MVP_FAM.novice, f = l.sex === 'F';
     var s = '<svg viewBox="0 0 100 130" width="120" height="156" role="img" aria-label="Personagem ' + p.class + '" xmlns="http://www.w3.org/2000/svg">';
     s += '<ellipse cx="50" cy="122" rx="30" ry="6" fill="rgba(0,0,0,.35)"/>';
@@ -317,12 +342,14 @@
   }
   function mvpFig(p, destaque) {
     var d = document.createElement('div'); d.className = 'mvp-fig' + (destaque ? ' mvp-fig-' + p.pos : '');
-    var medalha = ['', '🥇', '🥈', '🥉'][p.pos] || '';
-    var av = document.createElement('div'); av.className = 'mvp-av'; av.innerHTML = mvpAvatar(p); d.appendChild(av);
-    var n = document.createElement('b'); n.textContent = medalha + ' ' + p.name; d.appendChild(n);
+    var medalha = ['', 'moeda-ouro', 'moeda-prata', 'moeda-bronze'][p.pos] || '';
+    var av = document.createElement('div'); av.className = 'mvp-av'; av.innerHTML = mvpAvatar(p); ligaReserva(av, p); d.appendChild(av);
+    var n = document.createElement('b');
+    if (medalha) { var md = document.createElement('img'); md.className = 'mvp-medalha'; md.src = '/assets/jogo/' + medalha + '.png'; md.width = 24; md.height = 24; md.alt = p.pos + 'º lugar:'; n.appendChild(md); }
+    n.appendChild(document.createTextNode(p.name)); d.appendChild(n);
     var c = document.createElement('span'); c.className = 'mvp-cls';
     c.textContent = p.class + (p.level ? ' · nv ' + p.level : '') + (p.guild ? ' · ' + p.guild : ''); d.appendChild(c);
-    var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.placar || (p.kills + ' MVPs'); d.appendChild(k);
+    var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.placar || (p.kills + (p.kills === 1 ? ' MVP' : ' MVPs')); d.appendChild(k);
     if (p.premio) { var pr = document.createElement('span'); pr.className = 'mvp-pr'; pr.textContent = 'Prêmio: ' + p.premio; d.appendChild(pr); }
     return d;
   }
@@ -378,6 +405,111 @@
     else { var h = document.createElement('div'); mvpPodio(h, d.hall.top.map(pvpPlacar), false); hl.textContent = ''; var t = document.createElement('p'); t.className = 'note'; t.textContent = 'Período ' + d.hall.periodo; hl.appendChild(t); hl.appendChild(h); }
   }
   if (document.getElementById('pvp-podio')) { var pvpLoad = function () { getJSON('/api/?endpoint=pvp').then(setPvp); }; pvpLoad(); setInterval(pvpLoad, 30000); }
+
+  // ---------- Rankings (pagina rankings.html) ----------
+  // Abas: nivel (com filtro de classe), classes, ricos, corrida. Dados em /api/?endpoint=rankings&tipo=...
+  var rkBox = document.getElementById('rk-conteudo');
+  if (rkBox) (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.rk [role="tab"]'));
+    var painel = document.getElementById('painel-rk'), filtro = document.getElementById('rk-filtro'), sel = document.getElementById('rk-familia'), desc = document.getElementById('rk-desc');
+    var DESC = {
+      nivel: 'Os 50 personagens de nível mais alto. Empate: quem tem mais EXP no nível.',
+      classes: 'Quantos personagens existem de cada classe (só quem já passou do nível 1).',
+      ricos: 'Os 20 personagens com mais zeny na mão (não conta itens nem o armazém).',
+      corrida: 'Quem chegou primeiro ao nível 99, na ordem de chegada.'
+    };
+    var tipo = 'nivel', vez = 0;
+    function note(txt) { rkBox.textContent = ''; var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; rkBox.appendChild(n); }
+    function quando(iso) { var d = new Date(iso); return isNaN(d) ? '-' : d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+    function desenha(d) {
+      if (!d || !d.available) { note('Dados indisponíveis no momento. Tente de novo em alguns minutos.'); return; }
+      if (d.tipo === 'corrida' && !d.ligado) { note('A Corrida ao 99 ainda não está ligada no servidor. Quando for ligada, quem chegar ao 99 a partir daí aparece aqui.'); return; }
+      if (!d.rows.length) { note(d.tipo === 'corrida' ? 'Ninguém chegou ao 99 ainda. O primeiro aparece aqui!' : 'Ninguém neste ranking ainda.'); return; }
+      rkBox.textContent = '';
+      if (d.tipo === 'classes') {
+        var max = d.rows[0].count, total = d.rows.reduce(function (a, r) { return a + r.count; }, 0);
+        var ul = document.createElement('ul'); ul.className = 'rk-bars';
+        d.rows.forEach(function (r) {
+          var li = document.createElement('li');
+          var n = document.createElement('span'); n.className = 'rk-bar-n'; n.textContent = r.class;
+          var b = document.createElement('span'); b.className = 'rk-bar'; var f = document.createElement('i'); f.style.width = Math.max(2, Math.round(r.count / max * 100)) + '%'; b.appendChild(f);
+          var q = document.createElement('span'); q.className = 'rk-bar-q'; q.textContent = nf(r.count) + ' (' + Math.round(r.count / total * 100) + '%)';
+          li.appendChild(n); li.appendChild(b); li.appendChild(q); ul.appendChild(li);
+        });
+        rkBox.appendChild(ul); return;
+      }
+      var heads, rows;
+      if (d.tipo === 'nivel') {
+        heads = ['#', 'Personagem', 'Classe', 'Nível', 'Guild'];
+        rows = d.rows.map(function (r, i) { return [String(i + 1), r.name, r.class, r.level + ' / ' + r.job_level, r.guild || '-']; });
+      } else if (d.tipo === 'ricos') {
+        heads = ['#', 'Personagem', 'Classe', 'Zeny', 'Guild'];
+        rows = d.rows.map(function (r, i) { return [String(i + 1), r.name, r.class, nf(r.zeny) + ' z', r.guild || '-']; });
+      } else {
+        heads = ['#', 'Personagem', 'Classe ao chegar', 'Quando', 'Guild'];
+        rows = d.rows.map(function (r, i) { return [String(i + 1) + 'º', r.name, r.class, quando(r.at), r.guild || '-']; });
+      }
+      rkBox.appendChild(gmTable(heads, rows));
+    }
+    function carrega() {
+      var v = ++vez, url = '/api/?endpoint=rankings&tipo=' + tipo + (tipo === 'nivel' && sel.value ? '&classe=' + encodeURIComponent(sel.value) : '');
+      getJSON(url).then(function (d) { if (v === vez) desenha(d); });   // ignora resposta de uma aba antiga
+    }
+    function escolhe(t, foco) {
+      tabs.forEach(function (b) { var on = b === t; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+      tipo = t.getAttribute('data-tipo'); painel.setAttribute('aria-labelledby', t.id);
+      filtro.hidden = tipo !== 'nivel'; desc.textContent = DESC[tipo] || '';
+      if (foco) t.focus();
+      note('Carregando...'); carrega();
+      if (history.replaceState) history.replaceState(null, '', '#' + tipo);
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { escolhe(t); });
+      t.addEventListener('keydown', function (e) {
+        var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+        if (j < 0 && e.key !== 'ArrowLeft') return;
+        e.preventDefault(); escolhe(tabs[(j + tabs.length) % tabs.length], true);
+      });
+    });
+    sel.addEventListener('change', function () { note('Carregando...'); carrega(); });
+    var ini = tabs.filter(function (t) { return '#' + t.getAttribute('data-tipo') === location.hash; })[0] || tabs[0];
+    escolhe(ini);
+    setInterval(carrega, 60000);
+  })();
+
+  // ---------- Mecanicas (pagina servidor.html) ----------
+  // Tudo vem de /api/?endpoint=info, lido da configuracao do rAthena. Valor que nao existe no arquivo nao aparece.
+  function setMecanicas(d) {
+    var box = document.getElementById('mecanicas'); if (!box) return;
+    box.textContent = '';
+    if (!d || !d.available) {
+      var n = document.createElement('p'); n.className = 'note'; n.textContent = 'Não foi possível ler a configuração do servidor agora. Tente de novo em alguns minutos.';
+      box.appendChild(n); return;
+    }
+    function dec(x) { return Number(x).toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
+    var itens = [
+      ['Status máximo', d.max_parameter, function (v) { return v; }, 'Para cada atributo (FOR, AGI, VIT, INT, DES, SOR).'],
+      ['ASPD máxima', d.max_aspd, function (v) { return v; }, 'Velocidade de ataque mais alta possível.'],
+      ['Conjuração instantânea', d.castrate_dex_scale, function (v) { return v + ' DES'; }, 'Com essa destreza, as magias saem sem tempo de conjuração.'],
+      ['Perda ao morrer', d.death_penalty_base, function (v) { return dec(v) + '%'; }, d.death_penalty_job != null ? 'Da EXP de base. Na de classe: ' + dec(d.death_penalty_job) + '%.' : 'Da EXP de base.'],
+      ['Bônus por atacante', d.exp_bonus_attacker, function (v) { return '+' + v + '%'; }, 'De EXP para cada jogador a mais batendo no mesmo monstro' + (d.exp_bonus_max_attacker ? ' (até ' + d.exp_bonus_max_attacker + ' atacantes).' : '.')],
+      ['Grupo: diferença de nível', d.party_share_level, function (v) { return v; }, 'Diferença máxima de nível para dividir a EXP igualmente.'],
+      ['Bônus de grupo', d.party_even_share_bonus, function (v) { return '+' + v + '%'; }, 'De EXP por membro, quando o grupo divide a EXP igualmente.'],
+      ['EXP de MVP', d.mvp_exp_rate, function (v) { return dec(v) + 'x'; }, 'Bônus de EXP de quem dá o golpe mais forte no MVP.'],
+      ['EXP de quests', d.quest_exp_rate, function (v) { return dec(v) + 'x'; }, 'Multiplicador da EXP das missões.'],
+      ['Lealdade do pet', d.pet_friendly_rate, function (v) { return dec(v) + 'x'; }, 'Velocidade com que o bichinho fica amigo.'],
+      ['Lealdade do homúnculo', d.homunculus_friendly_rate, function (v) { return dec(v) + 'x'; }, 'Velocidade com que o homúnculo ganha intimidade.']
+    ];
+    itens.forEach(function (it) {
+      if (it[1] == null || (it[0] === 'Bônus de grupo' && !it[1])) return;   // bonus de grupo zerado: nao mostra
+      var k = document.createElement('div'); k.className = 'kpi';
+      var dt = document.createElement('dt'); dt.textContent = it[0];
+      var dd = document.createElement('dd'); dd.textContent = it[2](it[1]);
+      var ds = document.createElement('dd'); ds.className = 'kpi-d'; ds.textContent = it[3];
+      k.appendChild(dt); k.appendChild(dd); k.appendChild(ds); box.appendChild(k);
+    });
+  }
+  if (document.getElementById('mecanicas')) getJSON('/api/?endpoint=info').then(setMecanicas);
 
   // ---------- Rodape: zeny em circulacao e hora do servidor (ao vivo) ----------
   // Os destaques (zeny e campeoes) vem de /api/?endpoint=destaques, uma vez por pagina e de novo a cada minuto.
@@ -535,7 +667,8 @@
     var setChamp = function (tipo, p, info, stat) {
       var card = champs.querySelector('[data-champ="' + tipo + '"]'); if (!card || !p) return;
       card.classList.add('has-champ');
-      card.querySelector('.champ-av').innerHTML = mvpAvatar(p);
+      var av = card.querySelector('.champ-av'), novo = mvpAvatar(p);
+      if (av.getAttribute('data-av') !== novo) { av.innerHTML = novo; av.setAttribute('data-av', novo); ligaReserva(av, p); } // nao redesenha a cada minuto
       card.querySelector('.champ-name').textContent = p.name;
       card.querySelector('.champ-info').textContent = info;
       card.querySelector('.champ-stat').textContent = stat;
@@ -551,7 +684,7 @@
 
   // ---------- Home: mural com abas (Noticias, Eventos de hoje, Changelog) ----------
   // Noticias e Changelog: /data/noticias.json (unico arquivo a editar). Eventos de hoje: a lista AGENDA acima.
-  var mural = document.querySelector('.mural');
+  var mural = document.querySelector('#novidades .mural');
   if (mural) {
     var tabs = Array.prototype.slice.call(mural.querySelectorAll('[role="tab"]'));
     var ativar = function (t, foco) {
@@ -726,7 +859,7 @@
         if (st && st.online && st.db_ok) itens.push(['ok', nf(st.players_online) + (st.players_online === 1 ? ' jogador' : ' jogadores') + ' em Midgard agora']);
         var p = proximoEvento(Date.now());
         if (p) itens.push(['ev', p.at <= Date.now() ? p.ev.n + ' está acontecendo agora' : 'Próximo evento: ' + p.ev.n + ' às ' + p.hhmm.replace(':', 'h')]);
-        if (dr && dr.available) dr.drops.forEach(function (d) { itens.push(['drop', d.character + ' conseguiu ' + d.item + (d.monster ? ' de ' + d.monster : '')]); });
+        if (dr && dr.available) dr.drops.forEach(function (d) { itens.push(['drop', d.character + ' conseguiu ' + d.item + (d.monster ? ' de ' + d.monster : ''), d]); });
         var c = de && de.campeoes;
         if (c && c.mvp) itens.push(['champ', c.mvp.name + ' lidera o Ranking de MVP com ' + nf(c.mvp.kills) + (c.mvp.kills === 1 ? ' MVP' : ' MVPs')]);
         if (c && c.bg) itens.push(['champ', c.bg.name + ' lidera a Battleground com ' + nf(c.bg.points) + ' pontos']);
@@ -737,6 +870,8 @@
         for (var volta = 0; volta < 2; volta++) {
           itens.forEach(function (it) {
             var e = li('tk tk-' + it[0]); e.textContent = it[1];
+            var ico = it[2] && it[2].kind !== 'Carta' && itemIcon(it[2]);   // item de MVP: o ícone dele no lugar da carta
+            if (ico) { e.classList.add('tk-com-ico'); e.insertBefore(ico, e.firstChild); }
             if (volta) e.setAttribute('aria-hidden', 'true');
             ticker.appendChild(e);
           });

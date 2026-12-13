@@ -98,24 +98,236 @@ class RagnaLive {
         return true;
     }
 
+    /**
+     * Configuracao de batalha do rAthena: arquivos conf/battle/*.conf e, por cima, conf/import/battle_conf.txt
+     * (o que o dono mudou). null se os arquivos principais nao existirem.
+     */
+    private $battle = false;
+    private function battleConf() {
+        if ($this->battle !== false) { return $this->battle; }
+        $base = rtrim($this->cfg['rathena_dir'], '\\/') . DIRECTORY_SEPARATOR . 'conf' . DIRECTORY_SEPARATOR;
+        $bat = $base . 'battle' . DIRECTORY_SEPARATOR;
+        $v = [];
+        $ok = $this->readConf($bat . 'exp.conf', $v) & $this->readConf($bat . 'drops.conf', $v);
+        foreach (['player.conf', 'skill.conf', 'party.conf', 'pet.conf', 'homunc.conf', 'misc.conf'] as $f) { $this->readConf($bat . $f, $v); }
+        $this->readConf($base . 'import' . DIRECTORY_SEPARATOR . 'battle_conf.txt', $v); // sobrescreve
+        // party_share_level fica no inter_athena.conf (e no import\inter_conf.txt), nao nos arquivos de batalha
+        $this->readConf($base . 'inter_athena.conf', $v);
+        $this->readConf($base . 'import' . DIRECTORY_SEPARATOR . 'inter_conf.txt', $v);
+        return $this->battle = $ok ? $v : null;
+    }
+
     /** Rates como multiplicador (100 = 1x). null se nao der para ler os arquivos. */
     private function rates() {
-        $base = rtrim($this->cfg['rathena_dir'], '\\/') . DIRECTORY_SEPARATOR . 'conf' . DIRECTORY_SEPARATOR;
-        $v = [];
-        $ok = $this->readConf($base . 'battle' . DIRECTORY_SEPARATOR . 'exp.conf', $v)
-            & $this->readConf($base . 'battle' . DIRECTORY_SEPARATOR . 'drops.conf', $v);
-        $this->readConf($base . 'import' . DIRECTORY_SEPARATOR . 'battle_conf.txt', $v); // sobrescreve
-        if (!$ok || !isset($v['base_exp_rate'], $v['job_exp_rate'])) { return null; }
+        $v = $this->battleConf();
+        if (!$v || !isset($v['base_exp_rate'], $v['job_exp_rate'])) { return null; }
         $drops = [];
         foreach (['item_rate_common', 'item_rate_heal', 'item_rate_use', 'item_rate_equip', 'item_rate_card'] as $k) {
             if (isset($v[$k])) { $drops[] = $v[$k]; }
         }
         $dropSame = $drops && count(array_unique($drops)) === 1;
+        // Drop dos MVPs: item_rate_<tipo>_mvp (item_rate_mvp e outra coisa: o premio que vai direto para quem matou)
+        $mvp = [];
+        foreach (['common', 'heal', 'use', 'equip', 'card'] as $k) {
+            if (isset($v['item_rate_' . $k . '_mvp'])) { $mvp[] = $v['item_rate_' . $k . '_mvp']; }
+        }
+        $mvpSame = $mvp && count(array_unique($mvp)) === 1;
         return [
             'base' => $v['base_exp_rate'] / 100,
             'job'  => $v['job_exp_rate'] / 100,
             'drop' => $dropSame ? $drops[0] / 100 : null,   // null = varia por tipo de item
+            'mvp'  => $mvpSame ? $mvp[0] / 100 : null,      // drop dos monstros MVP (item_rate_*_mvp); null = varia
         ];
+    }
+
+    /**
+     * Mecanicas do servidor para a pagina Servidor: tudo lido da configuracao real (nada escrito a mao).
+     * Cada valor vem null quando a chave nao existe nos arquivos.
+     */
+    public function info() {
+        return $this->cached('info', function () {
+            $v = $this->battleConf();
+            if (!$v) { return ['available' => false]; }
+            $g = function ($k) use ($v) { return isset($v[$k]) ? $v[$k] : null; };
+            $pct = function ($k, $div) use ($g) { $x = $g($k); return $x === null ? null : $x / $div; };
+            return [
+                'available' => true,
+                'rates' => $this->rates(),
+                'max_parameter' => $g('max_parameter'),
+                'max_aspd' => $g('max_aspd'),
+                'castrate_dex_scale' => $g('castrate_dex_scale'),           // DEX para conjuracao instantanea
+                'death_penalty_base' => $pct('death_penalty_base', 100),    // em %, 100 = 1%
+                'death_penalty_job' => $pct('death_penalty_job', 100),
+                'exp_bonus_attacker' => $g('exp_bonus_attacker'),           // % por atacante extra
+                'exp_bonus_max_attacker' => $g('exp_bonus_max_attacker'),
+                'party_share_level' => $g('party_share_level'),             // diferenca maxima de nivel para dividir EXP
+                'party_even_share_bonus' => $g('party_even_share_bonus'),   // % por membro na divisao igual
+                'mvp_exp_rate' => $pct('mvp_exp_rate', 100),               // multiplicador
+                'quest_exp_rate' => $pct('quest_exp_rate', 100),
+                'pet_friendly_rate' => $pct('pet_friendly_rate', 100),
+                'homunculus_friendly_rate' => $pct('homunculus_friendly_rate', 100),
+            ];
+        });
+    }
+
+    /* ---------- personagem real (zrenderer) ---------- */
+
+    private $spritesNovos = 0;
+
+    private function spriteDir() {
+        $dir = $this->dataDir();
+        if (!$dir) { return null; }
+        $s = $dir . DIRECTORY_SEPARATOR . 'sprites';
+        if (!is_dir($s)) { @mkdir($s, 0775, true); }
+        return is_dir($s) && is_writable($s) ? $s : null;
+    }
+
+    /** Nome do arquivo (hash) para um visual: muda so quando o visual muda. */
+    public static function spriteHash(array $args) {
+        return substr(sha1(json_encode($args)), 0, 20);
+    }
+
+    /**
+     * URL da imagem do personagem como no jogo (em posicao de combate, olhando para frente), ou null.
+     * Pose 32 = "pronto para atacar" virado para o sul: no Ragnarok a arma so aparece nessa pose e nos ataques;
+     * parado (pose 0) o personagem guarda a arma.
+     * Desenha com o zrenderer so quando o visual ainda nao tem imagem; falha fica marcada por 1 hora.
+     */
+    private function spriteUrl($job, array $look) {
+        $z = isset($this->cfg['zrenderer']) ? $this->cfg['zrenderer'] : null;
+        $dir = $this->spriteDir();
+        if (!$z || !$dir) { return null; }
+        $hg = array_values(array_filter([(int) ($look['head_top'] ?? 0), (int) ($look['head_mid'] ?? 0), (int) ($look['head_bottom'] ?? 0)]));
+        $args = [
+            'job' => (int) $job, 'gender' => (($look['sex'] ?? 'M') === 'F') ? 'female' : 'male',
+            'head' => max(1, (int) ($look['hair'] ?? 1)), 'headgear' => implode(',', $hg),
+            'garment' => (int) ($look['robe'] ?? 0), 'weapon' => (int) ($look['weapon'] ?? 0), 'shield' => (int) ($look['shield'] ?? 0),
+            'bodyPalette' => ((int) ($look['clothes_color'] ?? 0)) ?: -1, 'headPalette' => ((int) ($look['hair_color'] ?? 0)) ?: -1,
+            'action' => 32, // entra no hash: mudar a pose gera imagens novas
+        ];
+        $hash = self::spriteHash($args);
+        $png = $dir . DIRECTORY_SEPARATOR . $hash . '.png';
+        $url = '/api/?endpoint=sprite&h=' . $hash;
+        if (is_file($png)) { return $url; }
+        $fail = $png . '.falhou';
+        if (is_file($fail) && time() - (int) @filemtime($fail) < 3600) { return null; }
+        if (!is_file($z['exe']) || !is_dir($z['resources'])) { return null; }
+        if ($this->spritesNovos >= (int) ($z['por_vez'] ?? 4)) { return null; }
+        $this->spritesNovos++;
+
+        $tmp = $dir . DIRECTORY_SEPARATOR . 'tmp-' . $hash . '-' . getmypid();
+        @mkdir($tmp, 0775, true);
+        $cmd = [$z['exe'], '--resourcepath=' . $z['resources'], '--outdir=' . $tmp,
+            '--job=' . $args['job'], '--gender=' . $args['gender'], '--head=' . $args['head'],
+            '--garment=' . $args['garment'], '--weapon=' . $args['weapon'], '--shield=' . $args['shield'],
+            '--bodyPalette=' . $args['bodyPalette'], '--headPalette=' . $args['headPalette'],
+            '--action=' . $args['action'], '--frame=0', '--headdir=straight', '--canvas=80x110+40+100', '--outputFormat=png', '--loglevel=error'];
+        if ($args['headgear'] !== '') { $cmd[] = '--headgear=' . $args['headgear']; }
+        // Alguns clientes nao trazem data\sprite\shadow.* (fica no data.grf/sprites.grf): sem ela o zrenderer
+        // falha em todo personagem. A opcao so vale na linha de comando (no zrenderer.conf e ignorada).
+        $sombra = $z['resources'] . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'sprite' . DIRECTORY_SEPARATOR . 'shadow.act';
+        if (!is_file($sombra)) { $cmd[] = '--enableShadow=false'; }
+        $ok = $this->roda($cmd, dirname($z['exe']), 15);
+        // o zrenderer grava em <outdir>\<job>\<job>-<frame>.png (subpasta por classe)
+        $saida = $ok ? array_merge(glob($tmp . DIRECTORY_SEPARATOR . '*.png') ?: [], glob($tmp . DIRECTORY_SEPARATOR . '*' . DIRECTORY_SEPARATOR . '*.png') ?: []) : [];
+        if ($saida && @rename($saida[0], $png)) {
+            $this->limpa($tmp);
+            return $url;
+        }
+        $this->limpa($tmp);
+        @touch($fail);
+        error_log('RagnaLive::sprite: zrenderer nao gerou a imagem (job ' . $args['job'] . ')');
+        return null;
+    }
+
+    /** Roda um programa sem shell, com limite de tempo. true se terminou com codigo 0. */
+    private function roda(array $cmd, $cwd, $limite) {
+        $linha = implode(' ', array_map(function ($a) { return '"' . str_replace('"', '', $a) . '"'; }, $cmd));
+        $nul = DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null';
+        $p = @proc_open($linha, [0 => ['file', $nul, 'r'], 1 => ['file', $nul, 'w'], 2 => ['file', $nul, 'w']], $pipes, $cwd, null, ['bypass_shell' => true]);
+        if (!is_resource($p)) { return false; }
+        $fim = microtime(true) + $limite;
+        do {
+            $st = proc_get_status($p);
+            if (!$st['running']) { proc_close($p); return $st['exitcode'] === 0; }
+            usleep(100000);
+        } while (microtime(true) < $fim);
+        proc_terminate($p); proc_close($p);
+        return false;
+    }
+
+    private function limpa($tmp) {
+        foreach ((array) glob($tmp . DIRECTORY_SEPARATOR . '*') as $f) {
+            if (is_dir($f)) { $this->limpa($f); } else { @unlink($f); }
+        }
+        @rmdir($tmp);
+    }
+
+    /** Entrega a imagem guardada (endpoint sprite). false se nao existir. */
+    public function spriteFile($hash) {
+        if (!preg_match('/^[a-f0-9]{20}$/', (string) $hash)) { return false; }
+        $dir = $this->spriteDir();
+        $png = $dir ? $dir . DIRECTORY_SEPARATOR . $hash . '.png' : null;
+        return $png && is_file($png) ? $png : false;
+    }
+
+    /* ---------- icone do item (o mesmo do jogo) ---------- */
+
+    /**
+     * Caminho do PNG 24x24 do item, guardado em data_dir/icones/<id>.png.
+     * Na primeira vez baixa o icone oficial (static.divine-pride.net, imagens do cliente oficial) e guarda:
+     * o visitante nunca acessa o site de terceiros e cada item e baixado uma vez so.
+     * So baixa itens que existem no item_db; se falhar, espera 1 dia para tentar de novo.
+     */
+    public function iconFile($id) {
+        $id = (int) $id;
+        if ($id < 1 || $id > 99999999) { return false; }
+        $dir = $this->dataDir();
+        if (!$dir) { return false; }
+        $d = $dir . DIRECTORY_SEPARATOR . 'icones';
+        if (!is_dir($d)) { @mkdir($d, 0775, true); }
+        $png = $d . DIRECTORY_SEPARATOR . $id . '.png';
+        if (is_file($png)) { return $png; }
+        $falha = $d . DIRECTORY_SEPARATOR . $id . '.falhou';
+        if (is_file($falha) && (time() - (int) @filemtime($falha)) < 86400) { return false; }
+        try {
+            $st = $this->pdo()->prepare('SELECT 1 FROM `item_db` WHERE `id` = ? LIMIT 1');
+            $st->execute([$id]);
+            if (!$st->fetchColumn()) { return false; }
+        } catch (Throwable $e) {
+            return false;
+        }
+        $bin = $this->baixar('https://static.divine-pride.net/images/items/item/' . $id . '.png');
+        // icone de verdade: PNG de ate 32x32 (o "sem imagem" do site de origem tem 57x57)
+        $dim = ($bin !== null && strlen($bin) >= 24) ? unpack('Nw/Nh', substr($bin, 16, 8)) : null;
+        if ($bin === null || strlen($bin) > 65536 || substr($bin, 0, 8) !== "\x89PNG\r\n\x1a\n"
+            || !$dim || $dim['w'] < 8 || $dim['w'] > 32 || $dim['h'] < 8 || $dim['h'] > 32) {
+            @touch($falha);
+            return false;
+        }
+        $tmp = $png . '.' . getmypid() . '.tmp';
+        if (@file_put_contents($tmp, $bin) === false) { return false; }
+        if (!@rename($tmp, $png)) { @unlink($tmp); return is_file($png) ? $png : false; }
+        @unlink($falha);
+        return $png;
+    }
+
+    private function baixar($url) {
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+                CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 6, CURLOPT_USERAGENT => 'RagnaVerse-site']);
+            $bin = curl_exec($ch);
+            $ok = $bin !== false && (int) curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200;
+            curl_close($ch);
+            return $ok ? $bin : null;
+        }
+        if (ini_get('allow_url_fopen')) {
+            $ctx = stream_context_create(['http' => ['timeout' => 6, 'user_agent' => 'RagnaVerse-site', 'ignore_errors' => false]]);
+            $bin = @file_get_contents($url, false, $ctx);
+            return $bin === false ? null : $bin;
+        }
+        return null;
     }
 
     /* ---------- endpoints ---------- */
@@ -404,7 +616,7 @@ class RagnaLive {
                 $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
                 $rows = $pdo->query(
                     "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
-                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, g.`name` AS guild, SUM(m.`kills`) AS k
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, c.`weapon`, c.`shield`, g.`name` AS guild, SUM(m.`kills`) AS k
                        FROM `mvpladder` m
                        JOIN `char` c ON c.`char_id` = m.`char_id`
                        JOIN `login` l ON l.`account_id` = c.`account_id`
@@ -415,25 +627,32 @@ class RagnaLive {
                       LIMIT 10"
                 )->fetchAll();
                 foreach ($rows as $i => $x) {
+                    $look = ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
+                        'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe'],
+                        'weapon' => (int) $x['weapon'], 'shield' => (int) $x['shield']];
                     $out['ranking'][] = [
                         'pos' => $i + 1, 'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
                         'level' => (int) $x['base_level'], 'guild' => $x['guild'], 'kills' => (int) $x['k'],
-                        'look' => ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
-                            'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe']],
+                        'look' => $look, 'img' => $i < 3 ? $this->spriteUrl($x['class'], $look) : null,
                     ];
                 }
                 $p = $pdo->query("SELECT `periodo` FROM `mvp_ranking_historico` ORDER BY `data` DESC LIMIT 1")->fetch();
                 if ($p) {
                     $out['hall']['periodo'] = $p['periodo'];
-                    $st = $pdo->prepare("SELECT `posicao`, `nome`, `classe`, `sexo`, `cabelo`, `cor_cabelo`, `cor_roupa`, `topo`, `meio`, `baixo`, `robe`, `kills`, `premio`
-                                           FROM `mvp_ranking_historico` WHERE `periodo` = ? ORDER BY `posicao`");
+                    // a foto do mes nao guarda arma/escudo: vem do personagem hoje (se ele ainda existir)
+                    $st = $pdo->prepare("SELECT h.`posicao`, h.`nome`, h.`classe`, h.`sexo`, h.`cabelo`, h.`cor_cabelo`, h.`cor_roupa`, h.`topo`, h.`meio`, h.`baixo`, h.`robe`,
+                                                h.`kills`, h.`premio`, COALESCE(c.`weapon`, 0) AS weapon, COALESCE(c.`shield`, 0) AS shield
+                                           FROM `mvp_ranking_historico` h LEFT JOIN `char` c ON c.`char_id` = h.`char_id`
+                                          WHERE h.`periodo` = ? ORDER BY h.`posicao`");
                     $st->execute([$p['periodo']]);
                     foreach ($st->fetchAll() as $x) {
+                        $look = ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
+                            'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe'],
+                            'weapon' => (int) $x['weapon'], 'shield' => (int) $x['shield']];
                         $out['hall']['top'][] = [
                             'pos' => (int) $x['posicao'], 'name' => $x['nome'], 'class' => rv_job_name($x['classe']), 'family' => rv_job_family($x['classe']),
                             'kills' => (int) $x['kills'], 'premio' => $x['premio'],
-                            'look' => ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
-                                'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe']],
+                            'look' => $look, 'img' => $this->spriteUrl($x['classe'], $look),
                         ];
                     }
                 }
@@ -528,7 +747,7 @@ class RagnaLive {
             try {
                 $x = $pdo->query(
                     "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
-                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, g.`name` AS guild,
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, c.`weapon`, c.`shield`, g.`name` AS guild,
                             cb.`points`, cb.`win`, cb.`lost`, cb.`tie`
                        FROM `char_bg` cb
                        JOIN `char` c ON c.`char_id` = cb.`char_id`
@@ -539,16 +758,82 @@ class RagnaLive {
                       LIMIT 1"
                 )->fetch();
                 if ($x) {
+                    $look = ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
+                        'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe'],
+                        'weapon' => (int) $x['weapon'], 'shield' => (int) $x['shield']];
                     $out['campeoes']['bg'] = [
                         'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
                         'level' => (int) $x['base_level'], 'guild' => $x['guild'],
                         'points' => (int) $x['points'], 'win' => (int) $x['win'], 'lost' => (int) $x['lost'], 'tie' => (int) $x['tie'],
-                        'look' => ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
-                            'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe']],
+                        'look' => $look, 'img' => $this->spriteUrl($x['class'], $look),
                     ];
                 }
             } catch (Throwable $e) {
                 error_log('RagnaLive::destaques bg: ' . $e->getMessage());
+            }
+            return $out;
+        });
+    }
+
+    /**
+     * Rankings da pagina rankings.html. tipo: nivel (com filtro de familia de classe), classes, ricos, corrida.
+     * Sempre sem a equipe (live.hidden_groups), sem contas banidas e sem personagens apagados.
+     * Nunca devolve conta, IP ou grupo: so nome do personagem, classe, guild e o numero do ranking.
+     */
+    public function rankings($tipo, $familia = '') {
+        $tipos = ['nivel', 'classes', 'ricos', 'corrida'];
+        if (!in_array($tipo, $tipos, true)) { $tipo = 'nivel'; }
+        $fams = rv_job_families();
+        if (!isset($fams[$familia])) { $familia = ''; }
+        return $this->cached('rk-' . $tipo . ($familia ? '-' . $familia : ''), function () use ($tipo, $familia, $fams) {
+            $out = ['available' => false, 'tipo' => $tipo, 'rows' => []];
+            $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+            $base = "FROM `char` c JOIN `login` l ON l.`account_id` = c.`account_id`
+                LEFT JOIN `guild` g ON g.`guild_id` = c.`guild_id`
+                WHERE l.`state` = 0 AND l.`group_id` NOT IN ($hidden) AND (c.`delete_date` IS NULL OR c.`delete_date` = 0)";
+            try {
+                $pdo = $this->pdo();
+                if ($tipo === 'nivel') {
+                    $f = $familia ? ' AND c.`class` IN (' . implode(',', array_map('intval', $fams[$familia])) . ')' : '';
+                    $rows = $pdo->query("SELECT c.`name`, c.`class`, c.`base_level`, c.`job_level`, g.`name` AS guild $base AND c.`base_level` > 1 $f
+                        ORDER BY c.`base_level` DESC, c.`base_exp` DESC, c.`job_level` DESC, c.`job_exp` DESC LIMIT 50")->fetchAll();
+                    foreach ($rows as $r) {
+                        $out['rows'][] = ['name' => $r['name'], 'class' => rv_job_name($r['class']), 'level' => (int) $r['base_level'],
+                            'job_level' => (int) $r['job_level'], 'guild' => $r['guild']];
+                    }
+                } elseif ($tipo === 'classes') {
+                    // so personagens que sairam do nivel 1 (evita contar quem criou e nunca jogou)
+                    $rows = $pdo->query("SELECT c.`class`, COUNT(*) AS n $base AND c.`base_level` > 1 GROUP BY c.`class`")->fetchAll();
+                    $soma = [];
+                    foreach ($rows as $r) { $n = rv_job_name($r['class']); $soma[$n] = ($soma[$n] ?? 0) + (int) $r['n']; }
+                    arsort($soma);
+                    foreach ($soma as $n => $q) { $out['rows'][] = ['class' => $n, 'count' => $q]; }
+                } elseif ($tipo === 'ricos') {
+                    $rows = $pdo->query("SELECT c.`name`, c.`class`, c.`base_level`, c.`zeny`, g.`name` AS guild $base AND c.`zeny` > 0
+                        ORDER BY c.`zeny` DESC LIMIT 20")->fetchAll();
+                    foreach ($rows as $r) {
+                        $out['rows'][] = ['name' => $r['name'], 'class' => rv_job_name($r['class']), 'level' => (int) $r['base_level'],
+                            'zeny' => (int) $r['zeny'], 'guild' => $r['guild']];
+                    }
+                } else {
+                    // Corrida ao 99: tabela gravada pelo NPC server/npc/corrida99.txt. Sem a tabela: available = false e ligado = false.
+                    $out['ligado'] = false;
+                    $t = $pdo->query("SHOW TABLES LIKE 'corrida99'")->fetch();
+                    if (!$t) { $out['available'] = true; return $out; }
+                    $out['ligado'] = true;
+                    $rows = $pdo->query("SELECT c.`name`, k.`classe`, k.`tipo`, k.`data`, g.`name` AS guild
+                        FROM `corrida99` k JOIN `char` c ON c.`char_id` = k.`char_id` JOIN `login` l ON l.`account_id` = c.`account_id`
+                        LEFT JOIN `guild` g ON g.`guild_id` = c.`guild_id`
+                        WHERE l.`group_id` NOT IN ($hidden)
+                        ORDER BY k.`data` ASC LIMIT 100")->fetchAll();
+                    foreach ($rows as $r) {
+                        $out['rows'][] = ['name' => $r['name'], 'class' => rv_job_name($r['classe']), 'tipo' => $r['tipo'],
+                            'at' => date('c', strtotime($r['data'])), 'guild' => $r['guild']];
+                    }
+                }
+                $out['available'] = true;
+            } catch (Throwable $e) {
+                error_log('RagnaLive::rankings ' . $tipo . ': ' . $e->getMessage());
             }
             return $out;
         });
@@ -562,7 +847,7 @@ class RagnaLive {
                 $pdo = $this->pdo();
                 $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
                 $rows = $pdo->query(
-                    "SELECT m.`mvp_date` AS dt, c.`name` AS char_name, i.`name_english` AS item_name, mo.`name_english` AS mob_name, 'MVP' AS kind
+                    "SELECT m.`mvp_date` AS dt, c.`name` AS char_name, i.`id` AS item_id, i.`name_english` AS item_name, mo.`name_english` AS mob_name, 'MVP' AS kind
                        FROM `mvplog` m
                        JOIN `char` c ON c.`char_id` = m.`kill_char_id`
                        JOIN `login` l ON l.`account_id` = c.`account_id`
@@ -572,7 +857,7 @@ class RagnaLive {
                       ORDER BY m.`mvp_date` DESC LIMIT $limit"
                 )->fetchAll();
                 $cards = $pdo->query(
-                    "SELECT p.`time` AS dt, c.`name` AS char_name, i.`name_english` AS item_name,
+                    "SELECT p.`time` AS dt, c.`name` AS char_name, i.`id` AS item_id, i.`name_english` AS item_name,
                             (SELECT mo.`name_english` FROM `picklog` d JOIN `mob_db` mo ON mo.`id` = d.`char_id`
                               WHERE d.`type` = 'M' AND d.`nameid` = p.`nameid` AND d.`map` = p.`map`
                                 AND d.`time` <= p.`time` AND d.`time` >= p.`time` - INTERVAL 120 SECOND
@@ -591,6 +876,7 @@ class RagnaLive {
                     $out['drops'][] = [
                         'character' => $r['char_name'],
                         'item' => $r['item_name'],
+                        'item_id' => (int) $r['item_id'],
                         'monster' => $r['mob_name'],
                         'kind' => $r['kind'],
                         'at' => date('c', strtotime($r['dt'])),

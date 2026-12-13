@@ -17,5 +17,6 @@ healer_prontera.txt    # Curandeira de Prontera (antigo Healer, sprite de cachor
 aviso_mvp_dados.txt    # Aviso de MVP (dados): tempos de respawn gerados por ragnarok-vps\gerar-mvps-json.ps1; carregar ANTES do aviso_mvp.txt
 aviso_mvp.txt    # Aviso de MVP: @avisomvp avisa SO quem matou o MVP quando ele puder renascer (5 min antes e na hora). Cronometro no site e para quem nao matou
 abrir_caixas.txt    # Auxiliar de Caixas Premium (Sala VIP, quiz_02 346,386): abre todas as caixas de uma vez, em lotes (sem travar o servidor)
-pvp_ranking.txt    # Arena PvP + Ranking PvP: 2 arenas (guild_vs3, pvp_n_1-5), estatuas Top 3 em Prontera 184,162-170, NPC Arena PvP (Prontera 159,192 e Sala VIP), premio mensal por RODEX (rodar install-pvp-ranking.ps1 antes; @arena, @pvpsair, @rankingpvp; GM: @fecharrankingpvp)
-corrida99_premios.txt    # Corrida 99: os 3 primeiros a chegar ao nivel 99 transcendido ganham Ticket VIP + Poring Coin por RODEX; NPC em Prontera 160,231 (GM: @resetcorrida99)
+#corrida99.txt    # desligado: Corrida ao 99 (grava quando cada personagem chega ao 99; site mostra em /rankings.html). Cria a tabela sozinho
+#pvp_ranking.txt    # desligado: rodar install-pvp-ranking.ps1 e testar antes de ligar. Arena PvP + Ranking PvP: 2 arenas (guild_vs3, pvp_n_1-5), estatuas Top 3 em Prontera 184,162-170, NPC Arena PvP (Prontera 159,192 e Sala VIP), premio mensal por RODEX (rodar install-pvp-ranking.ps1 antes; @arena, @pvpsair, @rankingpvp; GM: @fecharrankingpvp)
+#corrida99_premios.txt    # desligado: em teste. Corrida 99: os 3 primeiros a chegar ao nivel 99 transcendido ganham Ticket VIP + Poring Coin por RODEX; NPC em Prontera 160,231 (GM: @resetcorrida99)

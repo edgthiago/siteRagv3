@@ -3,6 +3,42 @@
  * API REST para status do servidor e dados dinâmicos
  */
 
+// Imagem do personagem (zrenderer): PNG guardado em data_dir/sprites, nome = hash do visual (nunca muda)
+if (($_GET['endpoint'] ?? '') === 'sprite') {
+    require_once '../config/config.php';
+    require_once '../includes/database.php';
+    require_once '../includes/live.php';
+    $config = include '../config/config.php';
+    $arq = (new RagnaLive($config))->spriteFile($_GET['h'] ?? '');
+    if (!$arq) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'nao encontrado'; exit; }
+    header('Content-Type: image/png');
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('X-Content-Type-Options: nosniff');
+    readfile($arq);
+    exit;
+}
+
+// Icone de um item (o mesmo do jogo), guardado em data_dir/icones. Sem icone: 404 (a pagina esconde a imagem).
+if (($_GET['endpoint'] ?? '') === 'icone') {
+    require_once '../config/config.php';
+    require_once '../includes/database.php';
+    require_once '../includes/live.php';
+    $config = include '../config/config.php';
+    $arq = (new RagnaLive($config))->iconFile($_GET['id'] ?? 0);
+    header('X-Content-Type-Options: nosniff');
+    if (!$arq) {
+        http_response_code(404);
+        header('Cache-Control: public, max-age=3600');
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'sem icone';
+        exit;
+    }
+    header('Content-Type: image/png');
+    header('Cache-Control: public, max-age=2592000');
+    readfile($arq);
+    exit;
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -23,7 +59,7 @@ try {
     $endpoint = $_GET['endpoint'] ?? '';
     $live = new RagnaLive($config);
     // status e top usam a RagnaLive (trata a falha do banco sozinha); os demais usam o banco direto
-    $db = in_array($endpoint, ['status', 'top', 'drops', 'guerra', 'invasao', 'tesouro', 'pontoquente', 'castelo', 'mvp', 'pvp', 'destaques'], true) ? null : new RagnaDatabase($config);
+    $db = in_array($endpoint, ['status', 'top', 'drops', 'guerra', 'invasao', 'tesouro', 'pontoquente', 'castelo', 'mvp', 'pvp', 'destaques', 'info', 'rankings'], true) ? null : new RagnaDatabase($config);
     
     switch ($endpoint) {
         case 'status':
@@ -62,6 +98,14 @@ try {
             $data = $live->destaques();
             break;
 
+        case 'info':
+            $data = $live->info();
+            break;
+
+        case 'rankings':
+            $data = $live->rankings($_GET['tipo'] ?? 'nivel', $_GET['classe'] ?? '');
+            break;
+
         case 'castelo':
             $data = $live->castelo();
             break;
@@ -97,7 +141,7 @@ try {
     
     // Cache headers
     if (!isset($data['error'])) {
-        $ttl = in_array($endpoint, ['status', 'top', 'drops', 'guerra', 'invasao', 'tesouro', 'pontoquente', 'castelo', 'mvp', 'pvp', 'destaques'], true) ? (int) $config['live']['cache_ttl'] : 60;
+        $ttl = in_array($endpoint, ['status', 'top', 'drops', 'guerra', 'invasao', 'tesouro', 'pontoquente', 'castelo', 'mvp', 'pvp', 'destaques', 'info', 'rankings'], true) ? (int) $config['live']['cache_ttl'] : 60;
         header('Cache-Control: public, max-age=' . $ttl);
         header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
     }
