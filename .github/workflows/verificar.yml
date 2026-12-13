@@ -1,0 +1,17 @@
+name: Verificar site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar links, menu, JS e arquivos sensiveis
+        run: python3 tools/verificar-site.py

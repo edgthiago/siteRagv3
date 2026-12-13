@@ -28,13 +28,13 @@
 
 prontera,152,187,6	script	Missoes de Caca	4_F_EDEN_MASTER,{
 function Chk;
-	mes "[Missoes de Caca]";
-	mes "Ola, " + strcharinfo(0) + "!";
+	mes "[Missões de Caça]";
+	mes "Olá, " + strcharinfo(0) + "!";
 	if (!#Mission_Delay) {
 		next;
-		mes "[Missoes de Caca]";
-		mes "Nao encontrei registros seus...";
-		mes "Voce deve ser novo por aqui!";
+		mes "[Missões de Caça]";
+		mes "Não encontrei registros seus...";
+		mes "Você deve ser novo por aqui!";
 		emotion ET_HUK;
 		next;
 		callsub Mission_Info;
@@ -42,26 +42,26 @@ function Chk;
 		#Mission_Delay = 1;
 		close;
 	}
-	mes F_Rand("Trabalhando duro, como sempre...", "Espero que nao esteja de folga...");
+	mes F_Rand("Trabalhando duro, como sempre...", "Espero que não esteja de folga...");
 	mes "Posso ajudar em algo?";
 	mes " ";
-	mes "^777777~ Missoes concluidas: ^0055FF" + Mission_Total + "^777777 ~^000000";
+	mes "^777777~ Missões concluídas: ^0055FF" + Mission_Total + "^777777 ~^000000";
 	next;
 	switch(select(
-		((!Mission0) ? " ~ Nova missao::" : ": ~ Andamento da missao: ~ Abandonar missao") +
-		": ~ Como funciona: ~ Loja de pontos: ~ Melhores cacadores: ~ ^777777Cancelar^000000"
+		((!Mission0) ? " ~ Nova missão::" : ": ~ Andamento da missão: ~ Abandonar missão") +
+		": ~ Como funciona: ~ Loja de pontos: ~ Melhores caçadores: ~ ^777777Cancelar^000000"
 	)) {
 	case 1:
-		mes "[Missoes de Caca]";
+		mes "[Missões de Caça]";
 		if (#Mission_Count) {
-			mes "Voce ja comecou uma missao";
+			mes "Você já começou uma missão";
 			mes "com outro personagem.";
 			if (!@hm_char_del_check) {  // personagem apagado?
 				query_sql("SELECT 1 FROM `char_reg_num` WHERE `key` = 'Mission0' AND `char_id` IN(SELECT `char_id` FROM `char` WHERE `account_id` = " + getcharid(3) + ")", .@i);
 				if (!.@i) {
 					next;
-					mes "[Missoes de Caca]";
-					mes "Mas nao encontrei esse";
+					mes "[Missões de Caça]";
+					mes "Mas não encontrei esse";
 					mes "personagem... Um momento.";
 					emotion ET_SCRATCH;
 					#Mission_Count = 0;
@@ -71,10 +71,10 @@ function Chk;
 			close;
 		}
 		if (#Mission_Delay > gettimetick(2) && .Delay) {
-			mes "Voce precisa esperar ate " + Time2Str(#Mission_Delay) + " para pegar outra missao.";
+			mes "Você precisa esperar até " + Time2Str(#Mission_Delay) + " para pegar outra missão.";
 			close;
 		}
-		mes "Voce deve cacar:";
+		mes "Você deve caçar:";
 		// Faixa de nivel do personagem; se faltar monstro, abre a faixa.
 		.@min = BaseLevel - .LvRange;
 		.@max = BaseLevel + .LvRange;
@@ -84,7 +84,7 @@ function Chk;
 			.@n = query_sql("SELECT ID FROM `" + .mob_db$ + "` WHERE " + .Where$ + " AND `level` <= " + (BaseLevel + .LvRange * 2) + " ORDER BY rand() LIMIT " + .Quests, .@mob);
 		}
 		if (.@n < .Quests) {
-			mes "Nao encontrei monstros para voce agora.";
+			mes "Não encontrei monstros para você agora.";
 			mes "Avise a equipe, por favor.";
 			close;
 		}
@@ -95,19 +95,19 @@ function Chk;
 		#Mission_Count = rand(.Count[0], .Count[1]);
 		callsub Mission_Status;
 		next;
-		mes "[Missoes de Caca]";
+		mes "[Missões de Caça]";
 		mes "Volte aqui quando terminar.";
-		mes "Boa caca!";
+		mes "Boa caça!";
 		close;
 	case 2:
-		mes "[Missoes de Caca]";
-		mes "Andamento da missao:";
+		mes "[Missões de Caça]";
+		mes "Andamento da missão:";
 		callsub Mission_Status;
 		close;
 	case 3:
-		mes "[Missoes de Caca]";
+		mes "[Missões de Caça]";
 		mes "Quer mesmo abandonar";
-		mes "a sua missao?";
+		mes "a sua missão?";
 		if (.Reset < 0 && .Delay)
 			mes "A espera de " + .Delay + " h vai contar mesmo assim.";
 		else if (.Reset > 0)
@@ -117,16 +117,16 @@ function Chk;
 		case 1:
 			if (.Reset > 0) {
 				if (Zeny < .Reset) {
-					mes "[Missoes de Caca]";
-					mes "Voce nao tem Zeny suficiente.";
+					mes "[Missões de Caça]";
+					mes "Você não tem Zeny suficiente.";
 					emotion ET_SORRY;
 					close;
 				}
 				Zeny -= .Reset;
 				emotion ET_MONEY;
 			}
-			mes "[Missoes de Caca]";
-			mes "Pronto, missao abandonada.";
+			mes "[Missões de Caça]";
+			mes "Pronto, missão abandonada.";
 			specialeffect2 EF_STORMKICK4;
 			for (.@i = 0; .@i < .Quests; .@i++) {
 				setd "Mission"+.@i, 0;
@@ -137,7 +137,7 @@ function Chk;
 				#Mission_Delay = gettimetick(2) + (.Delay * 3600);
 			close;
 		case 2:
-			mes "[Missoes de Caca]";
+			mes "[Missões de Caça]";
 			mes "Eu sabia que era brincadeira!";
 			mes "Continue assim.";
 			emotion ET_SMILE;
@@ -147,21 +147,21 @@ function Chk;
 		callsub Mission_Info;
 		close;
 	case 5:
-		mes "[Missoes de Caca]";
-		mes "Voce tem ^0055FF" + #Mission_Points + "^000000 pontos de missao.";
+		mes "[Missões de Caça]";
+		mes "Você tem ^0055FF" + #Mission_Points + "^000000 pontos de missão.";
 		mes "Use bem!";
 		callshop "mission_shop",1;
 		npcshopattach "mission_shop";
 		end;
 	case 6:
-		mes "[Missoes de Caca]";
-		mes "Os melhores cacadores:";
+		mes "[Missões de Caça]";
+		mes "Os melhores caçadores:";
 		query_sql("SELECT char_id AS id, (SELECT `name` FROM `char` WHERE char_id = id),`value` FROM `char_reg_num` WHERE `key` = 'Mission_Total' ORDER BY CAST(`value` AS SIGNED) DESC LIMIT 5", .@id, .@name$, .@val);
 		for (.@i = 0; .@i < 5; .@i++)
-			mes "  [" + (.@i+1) + "o]  " + ((.@name$[.@i] == "") ? "^777777ninguem" : "^0055FF" + .@name$[.@i]+"^000000 : ^FF0000" + .@val[.@i] + " missoes") + "^000000";
+			mes "  [" + (.@i+1) + "º]  " + ((.@name$[.@i] == "") ? "^777777ninguém" : "^0055FF" + .@name$[.@i]+"^000000 : ^FF0000" + .@val[.@i] + " missões") + "^000000";
 		close;
 	case 7:
-		mes "[Missoes de Caca]";
+		mes "[Missões de Caça]";
 		mes "Nada? Tudo bem...";
 		emotion ET_SCRATCH;
 		close;
@@ -186,9 +186,9 @@ Mission_Status:
 	.@Zeny = #Mission_Count * .Quests * .@j[.Quests] * .Modifier[2];
 
 	next;
-	mes "[Missoes de Caca]";
-	mes "Recompensas da missao:";
-	mes " > Pontos de missao: ^0055FF" + .@Mission_Points + "^000000";
+	mes "[Missões de Caça]";
+	mes "Recompensas da missão:";
+	mes " > Pontos de missão: ^0055FF" + .@Mission_Points + "^000000";
 	mes " > EXP de base: ^0055FF" + F_InsertComma(.@Base_Exp) + "^000000";
 	mes " > EXP de classe: ^0055FF" + F_InsertComma(.@Job_Exp) + "^000000";
 	mes " > Zeny: ^0055FF" + F_InsertComma(.@Zeny) + "^000000";
@@ -197,8 +197,8 @@ Mission_Status:
 		return;
 	}
 	next;
-	mes "[Missoes de Caca]";
-	mes "Ah, voce terminou!";
+	mes "[Missões de Caça]";
+	mes "Ah, você terminou!";
 	mes "Bom trabalho.";
 	mes "Aqui esta sua recompensa.";
 	emotion ET_BEST;
@@ -223,24 +223,24 @@ Mission_Status:
 	close;
 
 Mission_Info:
-	mes "[Missoes de Caca]";
-	mes "Eu sorteio uma missao de caca";
-	mes "com monstros do seu nivel.";
-	mes "Quanto mais dificil, maior";
+	mes "[Missões de Caça]";
+	mes "Eu sorteio uma missão de caça";
+	mes "com monstros do seu nível.";
+	mes "Quanto mais difícil, maior";
 	mes "a recompensa.";
 	next;
-	mes "[Missoes de Caca]";
-	mes "Os pontos de missao valem para";
+	mes "[Missões de Caça]";
+	mes "Os pontos de missão valem para";
 	mes "todos os personagens da conta.";
 	if (.Delay)
-		mes "A espera tambem.";
-	mes "So da para ter uma missao";
+		mes "A espera também.";
+	mes "Só dá para ter uma missão";
 	mes "por conta de cada vez.";
 	next;
-	mes "[Missoes de Caca]";
+	mes "[Missões de Caça]";
 	mes "Abates da sua party contam";
-	mes "se voces estiverem na mesma tela.";
-	mes (.Delay ? "Uma nova missao a cada " + .Delay + " horas." : "Pegue missoes quando quiser.");
+	mes "se vocês estiverem na mesma tela.";
+	mes (.Delay ? "Uma nova missão a cada " + .Delay + " horas." : "Pegue missões quando quiser.");
 	return;
 
 function Chk {
@@ -257,16 +257,16 @@ OnBuyItem:
 		.@j = inarray(.Shop, @bought_nameid[.@i]);
 		.@cost += (.Shop[.@j+1] * @bought_quantity[.@i]);
 	}
-	mes "[Missoes de Caca]";
+	mes "[Missões de Caça]";
 	if (.@cost > #Mission_Points)
-		mes "Pontos de missao insuficientes.";
+		mes "Pontos de missão insuficientes.";
 	else {
 		for (.@i = 0; .@i < .@size; .@i++) {
 			getitem @bought_nameid[.@i], @bought_quantity[.@i];
 			dispbottom "Comprado: " + @bought_quantity[.@i] + "x " + getitemname(@bought_nameid[.@i]) + ".";
 		}
 		#Mission_Points -= .@cost;
-		mes "Negocio fechado.";
+		mes "Negócio fechado.";
 		emotion ET_MONEY;
 	}
 	deletearray @bought_nameid[0], .@size;
@@ -279,7 +279,7 @@ OnNPCKillEvent:
 		for (.@i = 0; .@i < .Quests; .@i++) {
 			if (getmonsterinfo(killedrid, MOB_NAME) == getmonsterinfo(getd("Mission" + .@i), MOB_NAME)) {
 				if (getd("Mission" + .@i + "_") < #Mission_Count) {
-					dispbottom "[Missao de Caca] " + (set(getd("Mission" + .@i + "_"),getd("Mission" + .@i + "_") + 1)) +
+					dispbottom "[Missão de Caça] " + (set(getd("Mission" + .@i + "_"),getd("Mission" + .@i + "_") + 1)) +
 					           " de " + #Mission_Count + " " + getmonsterinfo(killedrid, MOB_NAME) + ".";
 					end;
 				}
@@ -305,7 +305,7 @@ OnNPCKillEvent:
 							if (getmonsterinfo(.@mob, MOB_NAME) == getmonsterinfo(.@my_mob_id, MOB_NAME)) {
 								if (.@my_count < .@Mission_Count) {
 									setd "Mission"+.@j+"_", (.@my_count+1), $@partymembercid[.@i];
-									dispbottom "[Missao de Caca] " + (.@my_count+1) + " de " + .@Mission_Count + " " + getmonsterinfo(.@mob, MOB_NAME) + ".", 0x777777, $@partymembercid[.@i];
+									dispbottom "[Missão de Caça] " + (.@my_count+1) + " de " + .@Mission_Count + " " + getmonsterinfo(.@mob, MOB_NAME) + ".", 0x777777, $@partymembercid[.@i];
 									break;
 								}
 							}

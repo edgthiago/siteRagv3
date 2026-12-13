@@ -1,3 +1,4 @@
+@import url("/css/fonts.css"); /* Cinzel dos titulos (e as outras fontes do site, servidas pelo proprio site) */
 /* RagnaVerse — visual do FluxCP (cadastro, login, status, rankings) */
 :root {
   --bg: #0a0f24; --bg-2: #0e1531; --panel: #131b3d; --panel-2: #1a2350;
@@ -318,3 +319,108 @@ body #loginbox .loginbox-admin-menu a:hover { border-color: var(--amber); color:
 #content .toggler, #content .toggler a { font-style: normal !important; }
 #content .toggler a { font-weight: 700; }
 #content .item-image, #content img[src*="/items/images/"] { background: transparent; border-radius: 8px; }
+
+/* =====================================================================
+   Visual epico (12/2026): igual ao site. Titulos em Cinzel, ceu estrelado,
+   cartao de vidro com filete dourado, botoes dourados.
+   Para voltar: apagar daqui ate o fim (e a linha @import do topo).
+   ===================================================================== */
+:root {
+  --gold-1: #ffe29a; --gold-2: #ffb224; --gold-3: #ff8a3d;
+  --gold-line: linear-gradient(90deg, transparent, rgba(255, 198, 82, .75) 20%, rgba(255, 226, 154, .95) 50%, rgba(255, 198, 82, .75) 80%, transparent);
+}
+body {
+  background:
+    radial-gradient(900px 520px at 8% 0%, rgba(98, 76, 220, .16), transparent 70%),
+    radial-gradient(800px 600px at 100% 30%, rgba(255, 138, 61, .07), transparent 70%),
+    radial-gradient(900px 420px at 72% -8%, rgba(255, 178, 36, .10), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cg fill='%23dfe6ff'%3E%3Ccircle cx='23' cy='41' r='.9' opacity='.55'/%3E%3Ccircle cx='141' cy='17' r='.6' opacity='.4'/%3E%3Ccircle cx='270' cy='66' r='1.1' opacity='.5'/%3E%3Ccircle cx='88' cy='128' r='.7' opacity='.35'/%3E%3Ccircle cx='205' cy='150' r='.8' opacity='.45'/%3E%3Ccircle cx='300' cy='210' r='.6' opacity='.35'/%3E%3Ccircle cx='47' cy='236' r='1' opacity='.4'/%3E%3Ccircle cx='160' cy='274' r='.7' opacity='.5'/%3E%3Ccircle cx='250' cy='300' r='.9' opacity='.3'/%3E%3C/g%3E%3Ccircle cx='118' cy='196' r='1.3' fill='%23ffc652' opacity='.45'/%3E%3C/svg%3E") 0 0 / 320px 320px,
+    var(--bg) !important;
+  background-attachment: fixed !important;
+}
+::selection { background: rgba(255, 178, 36, .35); color: #fff; }
+
+/* Titulos com inscricao dourada */
+#content h2, h2 { font-family: 'Cinzel', 'Times New Roman', serif !important; letter-spacing: .01em !important; font-weight: 800 !important;
+  background: linear-gradient(180deg, #fff 30%, var(--gold-1) 75%, var(--gold-2)); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
+#content h3, h3 { font-family: 'Cinzel', 'Times New Roman', serif !important; letter-spacing: .01em !important; color: var(--gold-1) !important;
+  border-bottom: 0 !important; padding-bottom: 10px; background: none; position: relative; }
+#content h3::after { content: ''; display: block; height: 1px; margin-top: 8px; background: linear-gradient(90deg, rgba(255, 198, 82, .6), transparent 70%); }
+
+/* Barra de cima com filete dourado */
+td[bgcolor="#8ebceb"] { border-bottom: 0 !important; box-shadow: inset 0 -1px 0 rgba(255, 198, 82, .35), 0 10px 30px rgba(0, 0, 0, .35); }
+.site-nav a:hover { color: var(--gold-1) !important; }
+
+/* Cartao central de vidro com filete dourado no topo */
+#content, body #loginbox { background: linear-gradient(180deg, rgba(30, 40, 92, .78), rgba(17, 24, 58, .86)) !important;
+  border-color: rgba(255, 178, 36, .22) !important;
+  box-shadow: inset 0 2px 0 -1px rgba(255, 210, 120, .55), 0 0 0 1px rgba(255, 178, 36, .06), 0 24px 70px rgba(0, 0, 0, .45) !important; }
+
+/* Botoes dourados */
+input[type=submit], input[type=button], button, .submit_button, .button-action, .site-nav a.cta {
+  background: linear-gradient(180deg, var(--gold-1) 0%, var(--gold-2) 45%, #f39a1c 100%) !important; color: var(--amber-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(150, 80, 0, .35), 0 8px 22px rgba(255, 160, 36, .28) !important; text-shadow: 0 1px 0 rgba(255, 240, 200, .5) !important; }
+input[type=submit]:hover, input[type=button]:hover, button:hover, .submit_button:hover, .button-action:hover, .site-nav a.cta:hover {
+  background: linear-gradient(180deg, #fff0c2 0%, var(--amber-hi) 45%, var(--gold-2) 100%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 10px 30px rgba(255, 160, 36, .42) !important; }
+
+/* Abas (menu e submenu) com a ativa dourada */
+#submenu a.current-sub-menu { background: linear-gradient(180deg, var(--gold-1), var(--gold-2)) !important; box-shadow: 0 0 16px rgba(255, 178, 36, .3); }
+#submenu a.sub-menu-item:hover, body #sidebar td.menuitem a:hover { border-color: rgba(255, 198, 82, .65) !important; color: var(--gold-1) !important; background: rgba(255, 178, 36, .08) !important; }
+
+/* Tabelas: cabecalho em Cinzel dourado, linha com brilho */
+.horizontal-table, .vertical-table, .generic-form-table, #server_status { border-color: rgba(255, 178, 36, .2) !important; box-shadow: 0 12px 34px rgba(0, 0, 0, .3); }
+.horizontal-table th, .vertical-table th, .generic-form-table th, #server_status tr:first-child td {
+  font-family: 'Cinzel', 'Times New Roman', serif !important; letter-spacing: .02em; color: var(--gold-1) !important;
+  background: linear-gradient(180deg, #232e66, var(--panel-2)) !important; }
+.horizontal-table tr:hover td { background: rgba(255, 178, 36, .08) !important; }
+.horizontal-table tr:nth-child(2) td:first-child, .horizontal-table tr:nth-child(3) td:first-child, .horizontal-table tr:nth-child(4) td:first-child { font-weight: 800; }
+.pages .current, .page-numbers .current, .pagination .current { background: linear-gradient(180deg, var(--gold-1), var(--gold-2)) !important; }
+input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus { border-color: var(--gold-2) !important; box-shadow: 0 0 0 3px rgba(255, 178, 36, .18), 0 0 18px rgba(255, 178, 36, .15) !important; }
+
+/* =====================================================================
+   Painel organizado (12/2026): menu sem repetição, aba atual marcada,
+   sem o seletor de idioma (o painel é só em português) e celular de verdade
+   (o js/flux-pt.js põe a tag viewport que faltava no FluxCP).
+   ===================================================================== */
+body #sidebar td.menuitem.rv-oculto { display: none !important; }
+body #sidebar td.menuitem.rv-ativo a { background: rgba(255, 178, 36, .12) !important; border-color: rgba(255, 198, 82, .7) !important; color: var(--gold-1) !important; }
+body > table > tbody > tr:has(select[name="preferred_language"]) { display: none !important; }
+body > table > tbody > tr > td[width="100%"] { margin-bottom: 36px; }
+#content .search-form2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px !important; margin: 0 0 14px !important; }
+#content .search-form2 * { margin: 0 !important; }
+#content .search-form2 input[type=submit], #content .search-form2 input[type=button] { padding: 8px 18px !important; }
+
+@media (max-width: 760px) {
+  /* Menus em uma linha que rola de lado (sem barra), com esmaecido na borda */
+  body #sidebar > tbody, #submenu { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 28px; }
+  body #sidebar > tbody::-webkit-scrollbar, #submenu::-webkit-scrollbar { display: none; }
+  #submenu { margin: 0 -4px 20px !important; padding: 2px 28px 4px 4px; }
+  #submenu a.sub-menu-item { white-space: nowrap; flex: 0 0 auto; padding: 7px 14px; }
+  body #sidebar td.menuitem { flex: 0 0 auto; }
+  body #sidebar td.menuitem a { padding: 7px 14px !important; }
+  body > table > tbody > tr > td:has(> #sidebar) { margin-top: 12px; }
+  body > table > tbody > tr > td:has(> #sidebar), body > table > tbody > tr > td[width="100%"],
+  body:has(.horizontal-table) td[width="100%"], body:has(.horizontal-table) td:has(> #sidebar) { width: calc(100% - 20px) !important; max-width: none; }
+
+  /* Topo: logo e links do site numa linha só */
+  body > table > tbody > tr > td[bgcolor="#8ebceb"] { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+  #logo { height: 32px !important; margin: 12px 0 !important; }
+  .site-nav { display: flex; flex: 1 1 0; min-width: 0; margin: 0 !important; gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav a { padding: 6px 8px; font-size: .9rem !important; white-space: nowrap; }
+
+  /* Cartão e títulos */
+  #content { border-radius: 18px !important; }
+  #content > tbody > tr > td[bgcolor="#f5f5f5"]:nth-child(2) { padding: 18px 14px 22px !important; }
+  #content h2 { font-size: 1.55rem !important; line-height: 1.2; margin: 0 0 10px; }
+  #content h3 { font-size: 1.05rem !important; }
+
+  /* Tabelas: compactas, rolam de lado dentro do cartão */
+  .horizontal-table { -webkit-overflow-scrolling: touch; }
+  .horizontal-table th, .horizontal-table td { padding: 8px 10px !important; font-size: .85rem !important; }
+  .horizontal-table th { font-size: .78rem !important; }
+}
+
+/* Drops raros: ícone do item como no jogo */
+#content .item-ico { width: 24px; height: 24px; vertical-align: middle; image-rendering: pixelated; margin-right: 6px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }

@@ -1,0 +1,39 @@
+//===== RagnaVerse: Corrida ao 99 ====================================================
+//= Grava a data em que cada personagem chega ao nivel de base 99 pela PRIMEIRA vez.
+//= O site mostra a lista em /rankings.html (aba "Corrida ao 99").
+//=
+//= Como funciona:
+//=  - A tabela `corrida99` e criada sozinha no OnInit (CREATE TABLE IF NOT EXISTS).
+//=  - Ao subir de nivel e chegar ao 99, grava (personagem, classe, data). Se o personagem
+//=    renascer e chegar ao 99 de novo, vale so a primeira vez (INSERT IGNORE).
+//=  - GM (nivel >= .gm_nao_conta) nao conta.
+//=  - So conta quem chegar ao 99 DEPOIS de ligar o script (o banco nao guarda datas antigas).
+//=
+//= Ligar: tirar o # da linha em server\npc\ativos.txt, rodar install-npcs.ps1 e @reloadscript.
+
+-	script	corrida99	-1,{
+
+OnInit:
+	// ---- configuracao ----
+	.gm_nao_conta = 3;   // GM com nivel >= isto nao entra na corrida
+	.anuncia = 1;        // anuncia no servidor quem chegou ao 99: 0 desliga
+	// ---- fim da configuracao ----
+	query_sql("CREATE TABLE IF NOT EXISTS `corrida99` ("
+		+ "`char_id` INT UNSIGNED NOT NULL, "
+		+ "`tipo` VARCHAR(10) NOT NULL DEFAULT 'base', "
+		+ "`classe` SMALLINT UNSIGNED NOT NULL, "
+		+ "`data` DATETIME NOT NULL, "
+		+ "PRIMARY KEY (`char_id`, `tipo`), KEY `data` (`data`)) ENGINE=InnoDB");
+	end;
+
+OnPCBaseLvUpEvent:
+	if (BaseLevel < 99) end;
+	if (getgmlevel() >= .gm_nao_conta) end;
+	query_sql("SELECT COUNT(*) FROM `corrida99` WHERE `char_id` = " + getcharid(0) + " AND `tipo` = 'base'", .@ja);
+	if (.@ja > 0) end;   // ja chegou antes (renasceu): vale so a primeira vez
+	query_sql("INSERT IGNORE INTO `corrida99` (`char_id`, `tipo`, `classe`, `data`) VALUES (" + getcharid(0) + ", 'base', " + Class + ", NOW())");
+	if (!.anuncia) end;
+	query_sql("SELECT COUNT(*) FROM `corrida99` WHERE `tipo` = 'base'", .@total);
+	announce "[ Corrida ao 99 ] " + strcharinfo(0) + " chegou ao nivel 99! (" + .@total + "o do servidor)", bc_all;
+	end;
+}

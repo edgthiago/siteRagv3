@@ -1,0 +1,12 @@
+//===== RagnaVerse: dados do Aviso de MVP ============================================
+//= GERADO por ragnarok-vps\gerar-mvps-json.ps1 a partir de npc\pre-re (nao editar a mao).
+//= Para cada spawn de MVP: id do monstro, mapa, respawn minimo (min) e variacao (min).
+-	script	AvisoMVP_Dados	-1,{
+OnInit:
+	setarray .id[0], 1511, 1785, 1785, 1785, 1785, 1785, 1039, 1873, 2068, 1272, 1272, 1719, 1046, 1046, 1389, 1112, 1115, 1115, 1658, 1418, 1871, 1252, 1768, 1086, 1885, 1832, 1734, 1688, 1147, 1147, 1059, 1150, 1087, 1087, 1190, 1038, 1157, 1159, 1623, 1492, 1251, 1583, 1312, 1751, 1685, 1630, 1917;
+	setarray .mapa$[0], "moc_pryd06", "ra_fild02", "ra_fild03", "ra_fild04", "ve_fild01", "ve_fild02", "prt_maze03", "abbey03", "bra_dun02", "gl_chyard", "gld_dun04", "abyss_03", "gef_dun02", "gld_dun02", "gef_dun01", "treasure02", "gld_dun01", "pay_fild11", "lhz_dun02", "gon_dun03", "abbey02", "xmas_fild01", "ra_san05", "prt_sewb4", "mosk_dun03", "thor_v03", "kh_dun02", "ayo_dun02", "anthell02", "gld_dun03", "mjolnir_04", "pay_dun04", "gef_fild02", "gef_fild14", "gef_fild10", "moc_pryd04", "in_sphinx5", "moc_fild17", "ein_dun02", "ama_dun03", "xmas_dun02", "beach_dun", "tur_dun04", "odin_tem03", "jupe_core", "lou_dun03", "moc_fild22";
+	setarray .min[0], 60, 240, 180, 300, 180, 360, 120, 720, 120, 60, 480, 180, 120, 480, 60, 120, 480, 120, 120, 94, 120, 120, 300, 60, 120, 660, 120, 420, 120, 480, 120, 60, 1440, 60, 120, 60, 60, 120, 125, 91, 60, 300, 60, 480, 120, 117, 720;
+	setarray .var[0], 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 60, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 60;
+	.n = 47;
+	end;
+}

@@ -10,11 +10,11 @@
 	<tr>
 		<td align="right"><?php echo $mob['id'] ?></td>
 		<td><?php if ($mob['mvp']): ?><span class="mvp">MVP!</span> <?php endif ?><a href="<?php echo $this->url('monster', 'view', array('id' => $mob['id'])) ?>"><?php echo htmlspecialchars($mob['name']) ?></a></td>
-		<td align="right"><?php echo number_format($mob['level']) ?></td>
-		<td align="right"><?php echo number_format($mob['hp']) ?></td>
-		<td align="right"><?php echo number_format($mob['base_exp']) ?></td>
-		<td align="right"><?php echo number_format($mob['job_exp']) ?></td>
-		<td align="right"><?php echo number_format($mob['amount']) ?></td>
+		<td align="right"><?php echo number_format($mob['level'], 0, ',', '.') ?></td>
+		<td align="right"><?php echo number_format($mob['hp'], 0, ',', '.') ?></td>
+		<td align="right"><?php echo number_format($mob['base_exp'], 0, ',', '.') ?></td>
+		<td align="right"><?php echo number_format($mob['job_exp'], 0, ',', '.') ?></td>
+		<td align="right"><?php echo number_format($mob['amount'], 0, ',', '.') ?></td>
 	</tr>
 	<?php endforeach ?>
 </table>
