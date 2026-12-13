@@ -81,8 +81,12 @@ Abrir `https://achadosdoethan.com.br/jogar/` no computador e no celular, com a c
   "Disable Packet Encryption" ou chaves iguais às do servidor), senão quem joga pelo `.exe` passa a dar erro.
   Por isso o ideal é decidir isso **junto** com a pendência do cliente `.exe`. A troca dos `.exe` do servidor é a
   mesma do VIP (`install-vip.ps1 -TrocarExecutaveis`, com backup).
-- **GRF em formato antigo/criptografado.** O RemoteClient só lê 0x200/0x300 sem criptografia. Refazer com
-  GRF Builder (Option > Repack type > Repack) numa cópia.
+- **GRF em formato antigo/criptografado.** O RemoteClient só lê 0x200/0x300 sem criptografia (assinatura
+  "Master of Magic" ou "Event Horizon", a do `data.grf` oficial novo). Refazer numa cópia, sem mexer no original:
+  extrair tudo com o zextractor (`zextractor.exe --grf=<antigo.grf> --outdir=<pasta> --keepLettercase=true`) e
+  montar o novo com `php ragnarok-vps\montar-grf.php <pasta> <novo.grf>` (0x200, nomes em CP949). Foi assim com o
+  `house.grf` (0x103) em 13/12/2026: 1.236 arquivos, conferidos byte a byte. O GRF Builder (Option > Repack type >
+  Repack) faz o mesmo pela janela.
 - **`/jogar/` abre a home do site.** Algum `try_files`/`rewrite` solto no bloco do site está desviando antes do
   `handle`. Mover o `import` para o começo do bloco ou pôr o `try_files` do site dentro de um `handle`.
 - **Arquivos do jogo não carregam (404 em `/jogar/dados/...`).** O RemoteClient foi escrito para Apache/Nginx; aqui

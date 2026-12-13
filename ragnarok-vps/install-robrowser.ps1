@@ -99,11 +99,12 @@ function Ler-Ofuscacao {
 
 function Versao-Grf([string]$Arquivo) {
     # cabecalho GRF: "Master of Magic" (15) + chave (15) + offset (4) + seed (4) + nfiles (4) + versao (4) = byte 42
+    # Os data.grf oficiais novos (iRO 2026, 0x300) usam a assinatura "Event Horizon": o RemoteClient aceita as duas.
     $fs = [IO.File]::OpenRead($Arquivo)
     try {
         $b = New-Object byte[] 46; [void]$fs.Read($b, 0, 46)
         $assin = [Text.Encoding]::ASCII.GetString($b, 0, 15)
-        if ($assin -ne 'Master of Magic') { return $null }
+        if ($assin -ne 'Master of Magic' -and -not $assin.StartsWith('Event Horizon')) { return $null }
         return '0x{0:X}' -f [BitConverter]::ToUInt32($b, 42)
     } finally { $fs.Dispose() }
 }
@@ -192,7 +193,7 @@ function Rodar-Diagnostico {
     foreach ($g in $grfs) {
         $v = Versao-Grf $g.FullName
         if ($v -in '0x200', '0x300') { Ok ("{0} ({1}, {2:N0} MB)" -f $g.Name, $v, ($g.Length / 1MB)) }
-        elseif ($v) { Falha "$($g.Name): versao $v; o remote client so le 0x200/0x300 (refazer com GRF Builder > Repack)" }
+        elseif ($v) { Falha "$($g.Name): versao $v; o remote client so le 0x200/0x300 (refazer com montar-grf.php ou GRF Builder > Repack; ver o guia)" }
         else { Falha "$($g.Name): nao parece um GRF" }
     }
     if ($grfs.Count -gt 0) {
