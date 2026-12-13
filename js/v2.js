@@ -668,19 +668,20 @@
     var medir = function () {
       W = hero.clientWidth; H = hero.clientHeight;
       fx.width = W * DPR; fx.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
-      var n = W < 760 ? 24 : 56; parts = []; for (var i = 0; i < n; i++) parts.push(nova(true));
+      var n = W < 760 ? 14 : 30; parts = []; for (var i = 0; i < n; i++) parts.push(nova(true));
     };
     medir(); window.addEventListener('resize', medir);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }).observe(hero);
+    var ultimo = 0;
     var quadro = function (t) {
       requestAnimationFrame(quadro);
-      if (!visivel || document.hidden) return;
-      g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+      if (!visivel || document.hidden || t - ultimo < 33) return; // ~30 quadros por segundo bastam para particulas lentas
+      ultimo = t;
+      g.clearRect(0, 0, W, H);
       parts.forEach(function (p, i) {
-        p.y -= p.vy; p.x += p.vx + Math.sin(t / 1400 + p.fase) * .15;
+        p.y -= p.vy * 2; p.x += (p.vx + Math.sin(t / 1400 + p.fase) * .15) * 2;
         p.a = Math.min(p.max, p.a + .01);
         var fim = p.y < H * .15 ? p.y / (H * .15) : 1, al = p.a * Math.max(0, fim) * (.75 + .25 * Math.sin(t / 300 + p.fase));
-        g.fillStyle = 'rgba(' + p.c + ',' + (al * .25).toFixed(3) + ')'; g.beginPath(); g.arc(p.x, p.y, p.r * 3.2, 0, 6.28); g.fill();
         g.fillStyle = 'rgba(' + p.c + ',' + al.toFixed(3) + ')'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill();
         if (p.y < -10) parts[i] = nova(false);
       });
@@ -689,10 +690,9 @@
     if (MOUSE) {
       hero.addEventListener('pointermove', function (e) {
         var r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        hero.style.setProperty('--px', (x * -18).toFixed(1) + 'px'); hero.style.setProperty('--py', (y * -12).toFixed(1) + 'px');
         fx.style.transform = 'translate(' + (x * 14).toFixed(1) + 'px,' + (y * 10).toFixed(1) + 'px)';
       });
-      hero.addEventListener('pointerleave', function () { hero.style.setProperty('--px', '0px'); hero.style.setProperty('--py', '0px'); fx.style.transform = ''; });
+      hero.addEventListener('pointerleave', function () { fx.style.transform = ''; });
     }
   }
 
@@ -753,16 +753,23 @@
     var TILT = '.card-link, .class-card, .kpi, .journey li, .champ, .benefit, .gallery a';
     var atual = null;
     var solta = function () { if (atual) { atual.style.transform = ''; atual.classList.remove('lit'); atual = null; } };
-    document.addEventListener('pointermove', function (e) {
-      var el = e.target.closest && e.target.closest(TILT);
-      if (el !== atual) solta();
+    var ultimoEv = null, agendado = false, caixa = null;
+    var aplica = function () {
+      agendado = false;
+      var e = ultimoEv, el = e.target.closest && e.target.closest(TILT);
+      if (el !== atual) { solta(); caixa = null; }
       if (!el) return;
+      if (!caixa) { caixa = el.getBoundingClientRect(); el.classList.add('lit'); } // mede uma vez ao entrar no cartao
       atual = el;
-      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      el.classList.add('lit');
+      var x = Math.min(1, Math.max(0, (e.clientX - caixa.left) / caixa.width)), y = Math.min(1, Math.max(0, (e.clientY - caixa.top) / caixa.height));
       el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
       el.style.transform = 'perspective(900px) rotateX(' + ((.5 - y) * 7).toFixed(2) + 'deg) rotateY(' + ((x - .5) * 9).toFixed(2) + 'deg) translateY(-4px)';
+    };
+    document.addEventListener('pointermove', function (e) {
+      ultimoEv = e;
+      if (!agendado) { agendado = true; requestAnimationFrame(aplica); }
     }, { passive: true });
+    window.addEventListener('scroll', function () { caixa = null; solta(); }, { passive: true });
     document.addEventListener('pointerleave', solta);
     window.addEventListener('blur', solta);
   }
