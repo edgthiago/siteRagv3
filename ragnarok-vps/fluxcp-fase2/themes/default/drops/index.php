@@ -13,7 +13,10 @@
 	<tr>
 		<td><?php echo htmlspecialchars(date('d/m/Y H:i', strtotime($d->dt))) ?></td>
 		<td><?php echo htmlspecialchars($d->char_name) ?></td>
-		<td><?php echo htmlspecialchars($d->item_name) ?></td>
+		<td class="drop-item-cel"><?php
+			// icone como no jogo: toda carta usa o mesmo; os demais vem da API do site (guardados na VPS)
+			$ico = $d->kind === 'Carta' ? '/assets/jogo/carta.png' : '/api/?endpoint=icone&id=' . (int) $d->item_id;
+		?><img class="item-ico" src="<?php echo htmlspecialchars($ico) ?>" width="24" height="24" alt="" loading="lazy" onerror="this.remove()" /> <?php echo htmlspecialchars($d->item_name) ?></td>
 		<td><?php echo htmlspecialchars($d->mob_name ?: '-') ?></td>
 		<td><?php echo htmlspecialchars($d->kind) ?></td>
 	</tr>

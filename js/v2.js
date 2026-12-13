@@ -96,11 +96,22 @@
     var d = new Date(iso); if (isNaN(d)) return '';
     return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: C.timezone || 'America/Sao_Paulo' });
   }
+  // Ícone do item como no jogo: toda carta usa o mesmo ícone; os demais vêm da API (guardados na VPS).
+  // Se o ícone não existir, a imagem some (nunca mostra o ícone de outro item).
+  function itemIcon(r, manterEspaco) {
+    var src = r.kind === 'Carta' ? '/assets/jogo/carta.png' : (r.item_id ? '/api/?endpoint=icone&id=' + encodeURIComponent(r.item_id) : '');
+    if (!src) return null;
+    var img = document.createElement('img');
+    img.className = 'item-ico'; img.src = src; img.width = 24; img.height = 24; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.addEventListener('error', function () { if (manterEspaco) img.style.visibility = 'hidden'; else img.remove(); });
+    return img;
+  }
   function setDrops(d) {
     var ok = d && d.available;
     fillList('home-drops', ok ? d.drops : null,
       ok ? 'Ainda não há drops raros registrados. Assim que alguém conseguir uma carta ou um item de MVP, ele aparece aqui.' : 'Drops raros indisponíveis no momento.',
       function (item, r) {
+        var ico = itemIcon(r, true); if (ico) item.appendChild(ico);
         var w = span('drop-item', ''); var b = document.createElement('b'); b.textContent = r.character;
         w.appendChild(b); w.appendChild(document.createTextNode(' conseguiu ' + r.item));
         var s = document.createElement('small'); s.textContent = (r.monster ? 'de ' + r.monster + ' · ' : '') + fmtDate(r.at);
@@ -720,7 +731,7 @@
         if (st && st.online && st.db_ok) itens.push(['ok', nf(st.players_online) + (st.players_online === 1 ? ' jogador' : ' jogadores') + ' em Midgard agora']);
         var p = proximoEvento(Date.now());
         if (p) itens.push(['ev', p.at <= Date.now() ? p.ev.n + ' está acontecendo agora' : 'Próximo evento: ' + p.ev.n + ' às ' + p.hhmm.replace(':', 'h')]);
-        if (dr && dr.available) dr.drops.forEach(function (d) { itens.push(['drop', d.character + ' conseguiu ' + d.item + (d.monster ? ' de ' + d.monster : '')]); });
+        if (dr && dr.available) dr.drops.forEach(function (d) { itens.push(['drop', d.character + ' conseguiu ' + d.item + (d.monster ? ' de ' + d.monster : ''), d]); });
         var c = de && de.campeoes;
         if (c && c.mvp) itens.push(['champ', c.mvp.name + ' lidera o Ranking de MVP com ' + nf(c.mvp.kills) + (c.mvp.kills === 1 ? ' MVP' : ' MVPs')]);
         if (c && c.bg) itens.push(['champ', c.bg.name + ' lidera a Battleground com ' + nf(c.bg.points) + ' pontos']);
@@ -731,6 +742,8 @@
         for (var volta = 0; volta < 2; volta++) {
           itens.forEach(function (it) {
             var e = li('tk tk-' + it[0]); e.textContent = it[1];
+            var ico = it[2] && it[2].kind !== 'Carta' && itemIcon(it[2]);   // item de MVP: o ícone dele no lugar da carta
+            if (ico) { e.classList.add('tk-com-ico'); e.insertBefore(ico, e.firstChild); }
             if (volta) e.setAttribute('aria-hidden', 'true');
             ticker.appendChild(e);
           });

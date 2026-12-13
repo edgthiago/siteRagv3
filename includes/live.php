@@ -219,6 +219,65 @@ class RagnaLive {
         return $png && is_file($png) ? $png : false;
     }
 
+    /* ---------- icone do item (o mesmo do jogo) ---------- */
+
+    /**
+     * Caminho do PNG 24x24 do item, guardado em data_dir/icones/<id>.png.
+     * Na primeira vez baixa o icone oficial (static.divine-pride.net, imagens do cliente oficial) e guarda:
+     * o visitante nunca acessa o site de terceiros e cada item e baixado uma vez so.
+     * So baixa itens que existem no item_db; se falhar, espera 1 dia para tentar de novo.
+     */
+    public function iconFile($id) {
+        $id = (int) $id;
+        if ($id < 1 || $id > 99999999) { return false; }
+        $dir = $this->dataDir();
+        if (!$dir) { return false; }
+        $d = $dir . DIRECTORY_SEPARATOR . 'icones';
+        if (!is_dir($d)) { @mkdir($d, 0775, true); }
+        $png = $d . DIRECTORY_SEPARATOR . $id . '.png';
+        if (is_file($png)) { return $png; }
+        $falha = $d . DIRECTORY_SEPARATOR . $id . '.falhou';
+        if (is_file($falha) && (time() - (int) @filemtime($falha)) < 86400) { return false; }
+        try {
+            $st = $this->pdo()->prepare('SELECT 1 FROM `item_db` WHERE `id` = ? LIMIT 1');
+            $st->execute([$id]);
+            if (!$st->fetchColumn()) { return false; }
+        } catch (Throwable $e) {
+            return false;
+        }
+        $bin = $this->baixar('https://static.divine-pride.net/images/items/item/' . $id . '.png');
+        // icone de verdade: PNG de ate 32x32 (o "sem imagem" do site de origem tem 57x57)
+        $dim = ($bin !== null && strlen($bin) >= 24) ? unpack('Nw/Nh', substr($bin, 16, 8)) : null;
+        if ($bin === null || strlen($bin) > 65536 || substr($bin, 0, 8) !== "\x89PNG\r\n\x1a\n"
+            || !$dim || $dim['w'] < 8 || $dim['w'] > 32 || $dim['h'] < 8 || $dim['h'] > 32) {
+            @touch($falha);
+            return false;
+        }
+        $tmp = $png . '.' . getmypid() . '.tmp';
+        if (@file_put_contents($tmp, $bin) === false) { return false; }
+        if (!@rename($tmp, $png)) { @unlink($tmp); return is_file($png) ? $png : false; }
+        @unlink($falha);
+        return $png;
+    }
+
+    private function baixar($url) {
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+                CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 6, CURLOPT_USERAGENT => 'RagnaVerse-site']);
+            $bin = curl_exec($ch);
+            $ok = $bin !== false && (int) curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200;
+            curl_close($ch);
+            return $ok ? $bin : null;
+        }
+        if (ini_get('allow_url_fopen')) {
+            $ctx = stream_context_create(['http' => ['timeout' => 6, 'user_agent' => 'RagnaVerse-site', 'ignore_errors' => false]]);
+            $bin = @file_get_contents($url, false, $ctx);
+            return $bin === false ? null : $bin;
+        }
+        return null;
+    }
+
     /* ---------- endpoints ---------- */
 
     public function status() {
@@ -611,7 +670,7 @@ class RagnaLive {
                 $pdo = $this->pdo();
                 $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
                 $rows = $pdo->query(
-                    "SELECT m.`mvp_date` AS dt, c.`name` AS char_name, i.`name_english` AS item_name, mo.`name_english` AS mob_name, 'MVP' AS kind
+                    "SELECT m.`mvp_date` AS dt, c.`name` AS char_name, i.`id` AS item_id, i.`name_english` AS item_name, mo.`name_english` AS mob_name, 'MVP' AS kind
                        FROM `mvplog` m
                        JOIN `char` c ON c.`char_id` = m.`kill_char_id`
                        JOIN `login` l ON l.`account_id` = c.`account_id`
@@ -621,7 +680,7 @@ class RagnaLive {
                       ORDER BY m.`mvp_date` DESC LIMIT $limit"
                 )->fetchAll();
                 $cards = $pdo->query(
-                    "SELECT p.`time` AS dt, c.`name` AS char_name, i.`name_english` AS item_name,
+                    "SELECT p.`time` AS dt, c.`name` AS char_name, i.`id` AS item_id, i.`name_english` AS item_name,
                             (SELECT mo.`name_english` FROM `picklog` d JOIN `mob_db` mo ON mo.`id` = d.`char_id`
                               WHERE d.`type` = 'M' AND d.`nameid` = p.`nameid` AND d.`map` = p.`map`
                                 AND d.`time` <= p.`time` AND d.`time` >= p.`time` - INTERVAL 120 SECOND
@@ -640,6 +699,7 @@ class RagnaLive {
                     $out['drops'][] = [
                         'character' => $r['char_name'],
                         'item' => $r['item_name'],
+                        'item_id' => (int) $r['item_id'],
                         'monster' => $r['mob_name'],
                         'kind' => $r['kind'],
                         'at' => date('c', strtotime($r['dt'])),
