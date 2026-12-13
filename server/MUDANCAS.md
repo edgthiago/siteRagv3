@@ -21,6 +21,13 @@ Nunca coloque senhas aqui: o repositório é público.
 - Para valer: @reloadscript.
 - Como desligar: comentar a linha em server/npc/ativos.txt e @reloadscript.
 
+## 2026-12-13 — Corrida ao 99 (registro para o ranking do site) ligada
+- NPC invisivel que grava quando cada personagem chega ao nivel de base 99 (tabela `corrida99`, criada sozinha no OnInit). O site mostra em /rankings.html.
+- Nao e o NPC "Corrida 99" com premios (esse ainda esta em teste numa copia fora do repo); os dois rodam juntos sem conflito (nomes e dados diferentes).
+- Arquivos: server/npc/corrida99.txt, server/npc/ativos.txt.
+- Para valer: @reloadscript.
+- Como desligar: comentar a linha em server/npc/ativos.txt e @reloadscript.
+
 <!-- Modelo:
 ## AAAA-MM-DD — título curto (quem fez)
 - O quê / como funciona para o jogador (horário, prêmio, onde fica o NPC).
