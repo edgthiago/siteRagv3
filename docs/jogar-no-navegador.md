@@ -73,9 +73,13 @@ Abrir `https://achadosdoethan.com.br/jogar/` no computador e no celular, com a c
 - **Cliente 2022.** A documentação do roBrowser diz que todas as versões funcionam, mas que **faltam mais recursos
   quanto mais nova a data**; recomenda clientes antes de 2015. O nosso é `PACKETVER 20220406`. Esperar telas
   faltando. Trocar o `PACKETVER` do servidor afetaria o `.exe` também: **não fazer sem decidir com o dono**.
-- **Ofuscação de pacotes (bloqueio provável).** O roBrowser não suporta, e o rAthena vem com ela **ligada por
-  padrão** para clientes de 2011 em diante (`src/config/packets.hpp`). Se o diagnóstico acusar "ofuscação ligada", o
-  login falha com pacote inválido. Para desligar: em `C:\rathena-ebg\src\custom\defines_post.hpp` pôr
+- **Ofuscação de pacotes: hoje NÃO bloqueia (conferido em 13/12/2026).** Está ligada no código
+  (`src/config/packets.hpp`), mas o rAthena não tem chaves para o cliente 2022-04-06: o map-server sobe com
+  `Packet Obfuscation: Enabled. Keys: 0x00000000, 0x00000000, 0x00000000` (`C:\rathena\logs\map-server.out.log`) e
+  o XOR com zero deixa o pacote igual. Por isso o `.exe` de hoje funciona sem chaves e o roBrowser também deve
+  passar, **sem recompilar nem reiniciar**. O que segue só vale se alguém definir chaves
+  (`PACKET_OBFUSCATION_KEY1..3`) ou trocar o `PACKETVER` para uma data que tenha chaves: aí o roBrowser (que não
+  suporta) quebra. O diagnóstico lê as chaves no log. Para desligar de vez: em `C:\rathena-ebg\src\custom\defines_post.hpp` pôr
   `#undef PACKET_OBFUSCATION`, recompilar e trocar os `.exe`, o que **reinicia o jogo** (derruba quem está jogando):
   decisão do dono. **Atenção:** o `.exe` do cliente também precisa estar sem ofuscação (no WARP/NEMO, patch
   "Disable Packet Encryption" ou chaves iguais às do servidor), senão quem joga pelo `.exe` passa a dar erro.

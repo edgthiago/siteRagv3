@@ -91,7 +91,15 @@ function Ler-Ofuscacao {
             $ligada = Select-String -Path $p -Pattern '^\s*#define\s+PACKET_OBFUSCATION\s*$' | Select-Object -First 1
             $post = Join-Path $dir 'src\custom\defines_post.hpp'
             if ($ligada -and (Test-Path $post) -and (Select-String -Path $post -Pattern '^\s*#undef\s+PACKET_OBFUSCATION\b' -Quiet)) { $ligada = $null; $p = $post }
-            return [pscustomobject]@{ Ligada = [bool]$ligada; Onde = $p }
+            # Ligada no codigo nem sempre embaralha: sem chaves para o PACKETVER (cliente 2022), o map-server sobe com
+            # "Keys: 0x00000000, 0x00000000, 0x00000000" e o XOR com zero deixa o pacote igual (o .exe e o roBrowser passam).
+            $chavesZero = $false
+            $log = Join-Path $RathenaDir 'logs\map-server.out.log'
+            if ($ligada -and (Test-Path $log)) {
+                $l = Select-String -Path $log -Pattern 'Packet Obfuscation: Enabled\. Keys: (.+)$' | Select-Object -Last 1
+                if ($l -and ($l.Matches[0].Groups[1].Value -split ',\s*' | Where-Object { $_ -notmatch '^0x0+$' }).Count -eq 0) { $chavesZero = $true; $p = "$log, chaves zero" }
+            }
+            return [pscustomobject]@{ Ligada = ([bool]$ligada -and -not $chavesZero); ChavesZero = $chavesZero; Onde = $p }
         }
     }
     return $null
@@ -185,6 +193,7 @@ function Rodar-Diagnostico {
     } else { Falha "nao achei '#define PACKETVER' em $BuildDir nem em $RathenaDir" }
     $ob = Ler-Ofuscacao
     if ($ob -and $ob.Ligada) { Falha "ofuscacao de pacotes LIGADA ($($ob.Onde)). O roBrowser nao suporta: o login vai falhar com 'pacote invalido'. Desligar exige recompilar e reiniciar o jogo (decisao do dono, ver o guia)." }
+    elseif ($ob -and $ob.ChavesZero) { Ok "ofuscacao de pacotes ligada no codigo, mas com chaves zero: nao embaralha nada ($($ob.Onde))" }
     elseif ($ob) { Ok 'ofuscacao de pacotes desligada' } else { Aviso 'nao achei src\config\packets.hpp para conferir a ofuscacao de pacotes' }
 
     Write-Host "`n[cliente: $Cliente]"
