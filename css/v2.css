@@ -799,3 +799,22 @@ a.mural-title:hover { color: var(--gold-1); }
   .ticker-track { animation: none; }
   .ticker-track .tk[aria-hidden] { display: none; }
 }
+
+/* =====================================================================
+   Leveza (12/2026): o desfoque atras dos paineis (backdrop-filter) era o
+   efeito mais pesado. Os paineis ficam um pouco mais opacos no lugar dele;
+   a arte do hero nao se move mais com o mouse (redesenhava a imagem toda);
+   a camada extra de cada cartao so existe enquanto o mouse esta em cima.
+   ===================================================================== */
+:root { --glass: linear-gradient(180deg, rgba(30, 40, 92, .9), rgba(17, 24, 58, .94)); }
+.card, .kpi, .top-box, .journey li, .benefit, .news-item, .rm-item, .agenda-box, .spec, .steps li, .num-steps li, .hero-card, .goal, .class-card, .faq details, .table-wrap,
+.mural, .hero-badge, .hero-live .pill, .hero-next, .btn-ghost, .nav-dd-menu, .topbar, .dock { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.topbar { background: rgba(10, 15, 36, .96); }
+.nav-dd-menu { background: #0e1531; }
+.hero-badge, .hero-next { background: rgba(10, 15, 36, .82); }
+.btn-ghost { background: rgba(20, 28, 66, .78); }
+.dock { background: rgba(10, 15, 36, .98); }
+@media (min-width: 761px) and (hover: hover) { .hero { background-position: 0 0, 0 0, 62% center, 0 0; transition: none; } }
+.card-link, .class-card, .kpi, .journey li, .champ, .benefit, .gallery a { will-change: auto; }
+.card-link.lit, .class-card.lit, .kpi.lit, .journey li.lit, .champ.lit, .benefit.lit, .gallery a.lit { will-change: transform; }
+.champ-av::before { filter: none; }
