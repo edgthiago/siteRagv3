@@ -356,8 +356,8 @@ OnInit:
 	.npc$ = "[Guerra de MVPs]";
 	.map$ = "quiz_01";
 	.n = 8;                       // competidores: 4 ou 8 (potencia de 2)
-	.bet_cost = 300000;           // mesmos valores do MVP vs MVP (decisao do dono)
-	.bet_rewd = 1500000;
+	.bet_cost = 50000;            // mesmos valores do MVP vs MVP (decisao do dono 14/12/2026; antes 300.000z)
+	.bet_rewd = 250000;           // antes 1.500.000z
 	.t_bet = 40;                  // segundos de aposta por luta
 	.t_fight = 180;               // segundos maximos por luta
 	setarray .excl, 1399, 1502, 1766, 1767;

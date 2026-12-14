@@ -305,8 +305,8 @@ OnInit:
 	// ---------- configuracao ----------
 	.npc$ = "[Evento MVP vs MVP]";
 	.map$ = "quiz_01";
-	.bet_cost = 300000;           // 300.000z por aposta
-	.bet_rewd = 1500000;          // 1.500.000z para quem acertar
+	.bet_cost = 50000;            // 50.000z por aposta (decisao do dono 14/12/2026; antes 300.000z)
+	.bet_rewd = 250000;           // 250.000z para quem acertar (antes 1.500.000z)
 	.t_fight = 600;               // segundos máximos de luta
 	setarray .excl, 1399, 1502, 1766, 1767;      // MVPs de evento (copias) fora do sorteio
 	.ax1 = 39; .ax2 = 45; .ay = 369;             // onde os MVPs nascem (centro da arena)

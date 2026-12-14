@@ -4,6 +4,10 @@ Resumo do que foi mexido no rAthena (NPCs, eventos, sistemas, rates). Uma entrad
 Como registrar: `ragnarok-vps/GUIA-MUDANCAS.md`. Detalhes completos (arquivos antes/depois) ficam na VPS em `C:\backups\mudancas\<data_hora>\`.
 Nunca coloque senhas aqui: o repositório é público.
 
+## 2026-12-14 — Prêmios e preços em zeny ajustados às rates 50x/50x/20x
+- Decisão do dono: MVP vs MVP e Guerra de MVPs com aposta de 50.000z e prêmio de 250.000z (antes 300.000z e 1.500.000z). Arquivos: `server/npc/mvpvsmvp.txt`, `server/npc/guerra_mvp.txt` (este continua desligado) e o comentário em `server/npc/ativos.txt`. Para valer: `@reloadscript` ou restart do map-server.
+- Fora do Git (scripts de terceiros, na VPS): Sortudo paga 1.000.000z (antes 10.000.000z), Tarô 50.000 a 100.000z (antes 500.000 a 1.000.000z), Refinador +10 VIP 100.000.000z (antes 1.000.000.000z), Invocador de MVP VIP 5.000.000z (antes 10.000.000z). ROTD mantido. EXP de MVP e de quests 50x (antes 1000x).
+
 ## 2026-12-14 — Rates 50x/50x/20x e EXP do ROTD corrigida
 - Decisão do dono: EXP base/classe 50x, drop 20x (comuns e MVP), carta ~0,5% (mini-chefe ~0,3%, MVP ~0,1%, teto 5%). Antes: 1000x/1000x, drop 10000x. Em `conf\import\battle_conf.txt` (fora do Git); backup `battle_conf.txt.bak-rates50x-20261214-1455` e zip `C:\backups\rates50x-20261214.zip`. Map-server reiniciado às 14:56.
 - ROTD: o bônus multiplicava a EXP pela rate duas vezes (o rAthena já guarda a EXP dos monstros multiplicada). Com 1000x dava 1000 vezes a EXP normal; agora dá os +100% prometidos. Arquivo: `server/npc/rotd.txt`. Para valer: `@reloadscript` ou restart do map-server.
