@@ -98,7 +98,7 @@ L_Estatuas:
 		setunitdata .@s, UNPC_HEADMIDDLE, .@head_mid[.@i];
 		setunitdata .@s, UNPC_HEADBOTTOM, .@head_bottom[.@i];
 		setunitdata .@s, UNPC_ROBE, .@robe[.@i];
-		if (.palco[.@i + 1]) setunitdata .palco[.@i + 1], UNPC_CLASS, WARPNPC;
+		if (.palco[.@i + 1]) setunitdata .palco[.@i + 1], UNPC_CLASS, PORTAL;
 		setnpcdisplay "mvp_ladder_statue#" + (.@i + 1), .@name$[.@i];
 		.statue_name$[.@i + 1] = .@name$[.@i];
 		.statue_guild$[.@i + 1] = (.@guild_id[.@i] > 0) ? getguildname(.@guild_id[.@i]) : "";
@@ -166,7 +166,7 @@ L_TxtPremio:
 }
 
 //---- NPC do ranking ----------------------------------------------------------------
-prontera,134,166,5	script	Caçador MVP	733,{
+prontera,147,204,4	script	Caçador MVP	733,{
 	.@npc$ = "[Caçador MVP]";
 	.@max = getvariableofnpc(.showtotal, "mvpladder");
 	while (1) {
@@ -259,7 +259,7 @@ OnInit:
 	end;
 }
 
-//---- Palcos: portal (sprite de warp) sob cada estatua; so aparece se o lugar do ranking esta ocupado ----
+//---- Palcos: portal (sprite PORTAL = 10007) sob cada estatua; so aparece se o lugar do ranking esta ocupado ----
 -	script	mvp_ladder_palco	-1,{
 	end;
 
@@ -269,10 +269,10 @@ OnInit:
 	end;
 }
 
-prontera,137,166,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#1	HIDDEN_WARP_NPC
-prontera,137,162,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#2	HIDDEN_WARP_NPC
-prontera,137,170,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#3	HIDDEN_WARP_NPC
+prontera,152,192,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#1	HIDDEN_WARP_NPC
+prontera,147,194,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#2	HIDDEN_WARP_NPC
+prontera,144,200,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#3	HIDDEN_WARP_NPC
 
-prontera,137,166,6	duplicate(mvp_ladder_statue)	mvp_ladder_statue#1	1_F_MARIA
-prontera,137,162,6	duplicate(mvp_ladder_statue)	mvp_ladder_statue#2	1_F_MARIA
-prontera,137,170,6	duplicate(mvp_ladder_statue)	mvp_ladder_statue#3	1_F_MARIA
+prontera,152,192,4	duplicate(mvp_ladder_statue)	mvp_ladder_statue#1	1_F_MARIA
+prontera,147,194,4	duplicate(mvp_ladder_statue)	mvp_ladder_statue#2	1_F_MARIA
+prontera,144,200,4	duplicate(mvp_ladder_statue)	mvp_ladder_statue#3	1_F_MARIA
