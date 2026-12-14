@@ -343,6 +343,9 @@ window.ROConfigLocal = {
 };
 "@
 [IO.File]::WriteAllText((Join-Path $www 'Config.local.js'), $cfg, (New-Object Text.UTF8Encoding $false))
+# icone da aba (o roBrowser pede /jogar/icon.png): o mesmo do site
+$icone = Join-Path $PSScriptRoot '..\assets\icon-192.png'
+if (Test-Path $icone) { Copy-Item $icone (Join-Path $www 'icon.png') -Force }
 $idx = Join-Path $www 'index.html'
 $html = [IO.File]::ReadAllText($idx)
 if ($html -notmatch 'Config\.local\.js') {
@@ -405,6 +408,10 @@ $bloco = @"
 # BEGIN $Marca (gerado por install-robrowser.ps1; desfazer com -Restaurar)
 # conexao do jogo: sem senha (o navegador nem sempre manda a senha no WebSocket);
 # o wsproxy so aceita 127.0.0.1:6900/6121/5121, que ja sao portas publicas do jogo
+# atalhos (hotkeys) do roBrowser: o web-server do rAthena (8888) nao roda; 204 = 'nada salvo', sem erro no console
+handle /userconfig/* {
+	respond 204
+}
 handle_path /jogar/ws/* {
 	reverse_proxy 127.0.0.1:$PortaProxy
 }
