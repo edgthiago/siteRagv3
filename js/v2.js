@@ -182,16 +182,43 @@
 
   // ---------- Guerra de MVPs (pagina guerra-mvp.html) ----------
   var RODADA_NOME = { 1: 'Quartas de final', 2: 'Semifinal', 3: 'Final' };
+  // Monstros do jogo: nome e id dos MVPs (data/mvps.json, o mesmo do Cronometro) para pôr a imagem ao lado do nome.
+  // Imagem em /assets/jogo/mob/<id>.png; se nao existir, some sem deixar buraco.
+  var mobsP = null;
+  function mobs() {
+    return mobsP || (mobsP = getJSON('/data/mvps.json').then(function (l) {
+      var m = { porNome: {}, porId: {} };
+      (Array.isArray(l) ? l : []).forEach(function (x) { m.porNome[String(x.nome).toLowerCase()] = x.id; m.porId[x.id] = x.nome; });
+      return m;
+    }));
+  }
+  function mobImg(id, cls) {
+    var i = document.createElement('img'); i.className = cls || 'mob-ico'; i.src = '/assets/jogo/mob/' + id + '.png'; i.alt = ''; i.loading = 'lazy';
+    i.addEventListener('error', function () { i.remove(); }, { once: true });
+    return i;
+  }
+  // Celula: texto, ou lista de partes (texto ou { t: 'Baphomet', mob: 1039 }) para pôr a imagem do monstro antes do nome
+  function gmCell(td, c) {
+    if (!Array.isArray(c)) { td.textContent = c; return; }
+    var w = document.createElement('span'); w.className = 'ev-nome';
+    c.forEach(function (p) {
+      if (typeof p === 'string') { w.appendChild(document.createTextNode(p)); return; }
+      if (p.mob) w.appendChild(mobImg(p.mob));
+      w.appendChild(document.createTextNode(p.t));
+    });
+    td.appendChild(w);
+  }
+  function mobParte(m, nome) { var id = m && nome ? m.porNome[String(nome).toLowerCase()] : null; return id ? [{ t: nome, mob: id }] : nome; }
   function gmTable(heads, rows) {
     var w = document.createElement('div'); w.className = 'table-wrap';
     var t = document.createElement('table'); t.className = 'cmd-table'; t.style.minWidth = '0';
     var tr = document.createElement('tr'); heads.forEach(function (h) { var th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
     var thead = document.createElement('thead'); thead.appendChild(tr); t.appendChild(thead);
     var tb = document.createElement('tbody');
-    rows.forEach(function (r) { var row = document.createElement('tr'); r.forEach(function (c) { var td = document.createElement('td'); td.textContent = c; row.appendChild(td); }); tb.appendChild(row); });
+    rows.forEach(function (r) { var row = document.createElement('tr'); r.forEach(function (c) { var td = document.createElement('td'); gmCell(td, c); row.appendChild(td); }); tb.appendChild(row); });
     t.appendChild(tb); w.appendChild(t); return w;
   }
-  function setGuerra(d) {
+  function setGuerra(d, m) {
     var ed = document.getElementById('guerra-edicao'), rk = document.getElementById('guerra-ranking');
     if (!ed || !rk) return;
     ed.textContent = ''; rk.textContent = '';
@@ -205,7 +232,8 @@
       if (d.lutas.length) {
         var rows = d.lutas.map(function (l) {
           var v = l.vencedor === 1 ? l.a : (l.vencedor === 2 ? l.b : (l.vencedor === 3 ? 'Empate (apostas devolvidas)' : 'Em disputa'));
-          return [RODADA_NOME[l.rodada] || ('Rodada ' + l.rodada), l.a + ' x ' + l.b, l.apostas_a + ' x ' + l.apostas_b, v];
+          var luta = [].concat(mobParte(m, l.a), ' x ', mobParte(m, l.b));
+          return [RODADA_NOME[l.rodada] || ('Rodada ' + l.rodada), luta, l.apostas_a + ' x ' + l.apostas_b, v];
         });
         ed.appendChild(gmTable(['Rodada', 'Luta', 'Apostas', 'Vencedor'], rows));
       }
@@ -213,10 +241,10 @@
     if (!d.ranking.length) note(rk, 'Ainda não há apostadores no ranking.');
     else rk.appendChild(gmTable(['#', 'Jogador', 'Pontos', 'Acertos / apostas'], d.ranking.map(function (r, i) { return [String(i + 1), r.nome, String(r.pontos), r.acertos + ' / ' + r.apostas]; })));
   }
-  if (document.getElementById('guerra-edicao')) { var gmLoad = function () { getJSON('/api/?endpoint=guerra').then(setGuerra); }; gmLoad(); setInterval(gmLoad, 30000); }
+  if (document.getElementById('guerra-edicao')) { var gmLoad = function () { Promise.all([getJSON('/api/?endpoint=guerra'), mobs()]).then(function (r) { setGuerra(r[0], r[1]); }); }; gmLoad(); setInterval(gmLoad, 30000); }
 
   // ---------- Invasao de MVP (pagina invasao-mvp.html) ----------
-  function setInvasao(d) {
+  function setInvasao(d, m) {
     var hi = document.getElementById('invasao-historico'), rk = document.getElementById('invasao-ranking');
     if (!hi || !rk) return;
     hi.textContent = ''; rk.textContent = '';
@@ -226,14 +254,14 @@
     if (!d.invasoes.length) note(hi, 'Ainda não aconteceu nenhuma invasão.');
     else hi.appendChild(gmTable(['Quando', 'MVP', 'Guerreiros', 'Resultado', 'Golpe final'], d.invasoes.map(function (v) {
       var res = v.status === 'vitoria' ? 'Vitória em ' + Math.floor(v.tempo_s / 60) + 'min' + (v.tempo_s % 60) + 's' : (v.status === 'derrota' ? 'O MVP escapou' : 'Em andamento');
-      return [fmt.format(new Date(v.inicio)), v.boss, String(v.jogadores), res, v.golpe_final || '-'];
+      return [fmt.format(new Date(v.inicio)), mobParte(m, v.boss), String(v.jogadores), res, v.golpe_final || '-'];
     })));
     if (!d.ranking.length) note(rk, 'Ainda não há guerreiros no ranking.');
     else rk.appendChild(gmTable(['#', 'Jogador', 'Vitórias', 'Golpes finais', 'Sobrevivências', 'Participações'], d.ranking.map(function (r, i) {
       return [String(i + 1), r.nome, String(r.vitorias), String(r.golpes_finais), String(r.sobrevivencias), String(r.participacoes)];
     })));
   }
-  if (document.getElementById('invasao-historico')) { var ivLoad = function () { getJSON('/api/?endpoint=invasao').then(setInvasao); }; ivLoad(); setInterval(ivLoad, 30000); }
+  if (document.getElementById('invasao-historico')) { var ivLoad = function () { Promise.all([getJSON('/api/?endpoint=invasao'), mobs()]).then(function (r) { setInvasao(r[0], r[1]); }); }; ivLoad(); setInterval(ivLoad, 30000); }
 
   // ---------- Tesouro Perdido (pagina tesouro-perdido.html) ----------
   function setTesouro(d) {
@@ -275,7 +303,7 @@
   if (document.getElementById('pq-historico')) { var pqLoad = function () { getJSON('/api/?endpoint=pontoquente').then(setPontoQuente); }; pqLoad(); setInterval(pqLoad, 30000); }
 
   // ---------- Desafio Real (pagina desafio-real.html) ----------
-  function setDesafioReal(d) {
+  function setDesafioReal(d, m) {
     var ca = document.getElementById('dr-castelo'), hi = document.getElementById('dr-historico'), rk = document.getElementById('dr-ranking');
     if (!ca || !hi || !rk) return;
     ca.textContent = ''; hi.textContent = ''; rk.textContent = '';
@@ -290,14 +318,14 @@
     function dur(s) { return s === null ? '-' : Math.floor(s / 60) + 'min' + (s % 60) + 's'; }
     if (!d.desafios.length) note(hi, 'Ainda não aconteceu nenhum desafio.');
     else hi.appendChild(gmTable(['Quando', 'Castelo', 'Guild', 'MVP', 'Membros', 'Resultado'], d.desafios.map(function (v) {
-      return [fmt.format(new Date(v.inicio)), v.castelo, v.guild, v.boss, String(v.jogadores), v.status === 'vitoria' ? 'Vitória em ' + dur(v.tempo_s) : 'O MVP escapou'];
+      return [fmt.format(new Date(v.inicio)), v.castelo, v.guild, mobParte(m, v.boss), String(v.jogadores), v.status === 'vitoria' ? 'Vitória em ' + dur(v.tempo_s) : 'O MVP escapou'];
     })));
     if (!d.ranking.length) note(rk, 'Ainda não há guilds no ranking.');
     else rk.appendChild(gmTable(['#', 'Guild', 'Vitórias', 'Derrotas', 'Melhor tempo'], d.ranking.map(function (r, i) {
       return [String(i + 1), r.guild, String(r.vitorias), String(r.derrotas), dur(r.melhor_tempo_s)];
     })));
   }
-  if (document.getElementById('dr-historico')) { var drLoad = function () { getJSON('/api/?endpoint=castelo').then(setDesafioReal); }; drLoad(); setInterval(drLoad, 30000); }
+  if (document.getElementById('dr-historico')) { var drLoad = function () { Promise.all([getJSON('/api/?endpoint=castelo'), mobs()]).then(function (r) { setDesafioReal(r[0], r[1]); }); }; drLoad(); setInterval(drLoad, 30000); }
 
   // ---------- Ranking de MVP (pagina ranking-mvp.html) ----------
   // Desenho do personagem: ilustracao feita de cor de cabelo, sexo, classe e se usa chapeu. A estatua no jogo mostra o visual exato.
@@ -340,49 +368,69 @@
     if (l.head_top > 0) s += '<path d="M33 18 L38 4 L45 14 L50 2 L55 14 L62 4 L67 18Z" fill="#e8c24a" stroke="#a8841c" stroke-width="1"/>';
     return s + '</svg>';
   }
-  function mvpFig(p, destaque) {
+  function mvpFig(p, destaque, m) {
     var d = document.createElement('div'); d.className = 'mvp-fig' + (destaque ? ' mvp-fig-' + p.pos : '');
     var medalha = ['', 'moeda-ouro', 'moeda-prata', 'moeda-bronze'][p.pos] || '';
     var av = document.createElement('div'); av.className = 'mvp-av'; av.innerHTML = mvpAvatar(p); ligaReserva(av, p); d.appendChild(av);
+    // o MVP que ele mais matou no mes, ao lado do personagem
+    if (p.fav) { var fv = mobImg(p.fav, 'mvp-fav'); fv.title = (m && m.porId[p.fav]) || ''; av.appendChild(fv); }
     var n = document.createElement('b');
     if (medalha) { var md = document.createElement('img'); md.className = 'mvp-medalha'; md.src = '/assets/jogo/' + medalha + '.png'; md.width = 24; md.height = 24; md.alt = p.pos + 'º lugar:'; n.appendChild(md); }
     n.appendChild(document.createTextNode(p.name)); d.appendChild(n);
     var c = document.createElement('span'); c.className = 'mvp-cls';
     c.textContent = p.class + (p.level ? ' · nv ' + p.level : '') + (p.guild ? ' · ' + p.guild : ''); d.appendChild(c);
     var k = document.createElement('span'); k.className = 'mvp-k'; k.textContent = p.placar || (p.kills + (p.kills === 1 ? ' MVP' : ' MVPs')); d.appendChild(k);
+    if (p.fav && m && m.porId[p.fav]) { var fn = document.createElement('span'); fn.className = 'mvp-cls'; fn.textContent = 'Mais caçado: ' + m.porId[p.fav]; d.appendChild(fn); }
     if (p.premio) { var pr = document.createElement('span'); pr.className = 'mvp-pr'; pr.textContent = 'Prêmio: ' + p.premio; d.appendChild(pr); }
     return d;
   }
-  function mvpPodio(box, lista, destaque) {
+  function mvpPodio(box, lista, destaque, m) {
     box.textContent = '';
     var ordem = [1, 2, 3], row = document.createElement('div'); row.className = 'mvp-podio';
     ordem.forEach(function (pos) {
       var p = lista.filter(function (x) { return x.pos === pos; })[0];
       var col = document.createElement('div'); col.className = 'mvp-col mvp-col-' + pos;
-      if (p) col.appendChild(mvpFig(p, destaque));
+      if (p) col.appendChild(mvpFig(p, destaque, m));
       var ped = document.createElement('div'); ped.className = 'mvp-ped'; ped.textContent = pos + 'º'; col.appendChild(ped);
       row.appendChild(col);
     });
     box.appendChild(row);
   }
-  function setMvp(d) {
+  // Podio vazio: tres MVPs esperando o primeiro cacador do mes
+  function mvpVazio(box, txt) {
+    box.textContent = '';
+    var row = document.createElement('div'); row.className = 'mvp-podio mvp-vazio';
+    [[1, 1039, 'Baphomet'], [2, 1272, 'Dark Lord'], [3, 1511, 'Amon Ra']].forEach(function (x) {
+      var col = document.createElement('div'); col.className = 'mvp-col mvp-col-' + x[0];
+      var f = document.createElement('div'); f.className = 'mvp-fig';
+      var av = document.createElement('div'); av.className = 'mvp-av'; av.appendChild(mobImg(x[1], 'mvp-espera')); f.appendChild(av);
+      var b = document.createElement('b'); b.textContent = 'Vaga aberta'; f.appendChild(b);
+      col.appendChild(f);
+      var ped = document.createElement('div'); ped.className = 'mvp-ped'; ped.textContent = x[0] + 'º'; col.appendChild(ped);
+      row.appendChild(col);
+    });
+    box.appendChild(row);
+    var n = document.createElement('p'); n.className = 'note'; n.style.textAlign = 'center'; n.textContent = txt; box.appendChild(n);
+  }
+  function setMvp(d, mb) {
     var po = document.getElementById('mvp-podio'), rk = document.getElementById('mvp-ranking'), hl = document.getElementById('mvp-hall'), pe = document.getElementById('mvp-periodo');
     if (!po || !rk || !hl) return;
     function note(box, txt) { box.textContent = ''; var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
     if (!d || !d.available) { note(po, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, ''); note(hl, ''); return; }
     if (pe && d.periodo) { var m = d.periodo.split('-'); pe.textContent = m[1] + '/' + m[0]; }
-    if (!d.ranking.length) { note(po, 'Ninguém matou um MVP neste mês ainda. O primeiro a cair no ranking aparece aqui!'); note(rk, 'Ranking vazio.'); }
+    if (!d.ranking.length) { mvpVazio(po, 'Ninguém matou um MVP neste mês ainda. O primeiro a cair no ranking aparece aqui!'); note(rk, 'Ranking vazio.'); }
     else {
-      mvpPodio(po, d.ranking.slice(0, 3), true);
+      mvpPodio(po, d.ranking.slice(0, 3), true, mb);
       rk.textContent = '';
-      rk.appendChild(gmTable(['#', 'Personagem', 'Classe', 'Guild', 'MVPs mortos'], d.ranking.map(function (r) {
-        return [String(r.pos), r.name, r.class, r.guild || '-', String(r.kills)];
+      rk.appendChild(gmTable(['#', 'Personagem', 'Classe', 'Guild', 'MVPs mortos', 'Mais caçado'], d.ranking.map(function (r) {
+        var fav = r.fav && mb && mb.porId[r.fav] ? [{ t: mb.porId[r.fav], mob: r.fav }] : '-';
+        return [String(r.pos), r.name, r.class, r.guild || '-', String(r.kills), fav];
       })));
     }
     if (!d.hall.top.length) note(hl, 'A primeira premiação acontece na virada do mês.');
     else { var h = document.createElement('div'); mvpPodio(h, d.hall.top, false); hl.textContent = ''; var t = document.createElement('p'); t.className = 'note'; t.textContent = 'Período ' + d.hall.periodo; hl.appendChild(t); hl.appendChild(h); }
   }
-  if (document.getElementById('mvp-podio')) { var mvpLoad = function () { getJSON('/api/?endpoint=mvp').then(setMvp); }; mvpLoad(); setInterval(mvpLoad, 30000); }
+  if (document.getElementById('mvp-podio')) { var mvpLoad = function () { Promise.all([getJSON('/api/?endpoint=mvp'), mobs()]).then(function (r) { setMvp(r[0], r[1]); }); }; mvpLoad(); setInterval(mvpLoad, 30000); }
 
   // ---------- Ranking PvP (pagina ranking-pvp.html) ----------
   // Mesmo podio do Ranking de MVP; o placar mostra vitorias e mortes. Dados: /api/?endpoint=pvp.

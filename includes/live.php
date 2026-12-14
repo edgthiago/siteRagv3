@@ -616,7 +616,8 @@ class RagnaLive {
                 $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
                 $rows = $pdo->query(
                     "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
-                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, c.`weapon`, c.`shield`, g.`name` AS guild, SUM(m.`kills`) AS k
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, c.`weapon`, c.`shield`, g.`name` AS guild, SUM(m.`kills`) AS k,
+                            (SELECT m2.`mob_id` FROM `mvpladder` m2 WHERE m2.`char_id` = c.`char_id` ORDER BY m2.`kills` DESC, m2.`ultima` DESC LIMIT 1) AS fav
                        FROM `mvpladder` m
                        JOIN `char` c ON c.`char_id` = m.`char_id`
                        JOIN `login` l ON l.`account_id` = c.`account_id`
@@ -633,6 +634,7 @@ class RagnaLive {
                     $out['ranking'][] = [
                         'pos' => $i + 1, 'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
                         'level' => (int) $x['base_level'], 'guild' => $x['guild'], 'kills' => (int) $x['k'],
+                        'fav' => $x['fav'] !== null ? (int) $x['fav'] : null, // MVP que ele mais matou no mes (id do monstro)
                         'look' => $look, 'img' => $i < 3 ? $this->spriteUrl($x['class'], $look) : null,
                     ];
                 }
