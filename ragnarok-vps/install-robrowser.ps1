@@ -91,7 +91,18 @@ function Ler-Ofuscacao {
             $ligada = Select-String -Path $p -Pattern '^\s*#define\s+PACKET_OBFUSCATION\s*$' | Select-Object -First 1
             $post = Join-Path $dir 'src\custom\defines_post.hpp'
             if ($ligada -and (Test-Path $post) -and (Select-String -Path $post -Pattern '^\s*#undef\s+PACKET_OBFUSCATION\b' -Quiet)) { $ligada = $null; $p = $post }
-            return [pscustomobject]@{ Ligada = [bool]$ligada; Onde = $p }
+            # Ligada no codigo mas com as 3 chaves zeradas = sem efeito: o XOR de cada pacote e sempre com 0
+            # (clif.cpp: cryptKey = k0*k1+k2 = 0). O map-server mostra as chaves ao subir (achado em 14/12/2026).
+            $zeradas = $false
+            if ($ligada) {
+                $log = Get-ChildItem -Path $RathenaDir -Recurse -Filter 'map-server.out*.log' -File -ErrorAction SilentlyContinue |
+                    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+                if ($log) {
+                    $linha = Select-String -Path $log.FullName -Pattern 'Packet Obfuscation: .*Keys:' | Select-Object -Last 1
+                    if ($linha -and $linha.Line -match 'Keys:\D*0x0+,\s*0x0+,\s*0x0+\b') { $zeradas = $true; $p = $log.FullName }
+                }
+            }
+            return [pscustomobject]@{ Ligada = [bool]$ligada; ChavesZeradas = $zeradas; Onde = $p }
         }
     }
     return $null
@@ -103,7 +114,9 @@ function Versao-Grf([string]$Arquivo) {
     try {
         $b = New-Object byte[] 46; [void]$fs.Read($b, 0, 46)
         $assin = [Text.Encoding]::ASCII.GetString($b, 0, 15)
-        if ($assin -ne 'Master of Magic') { return $null }
+        # "Event Horizon" (data.grf do iRO): mesmo cabecalho; o Grf.php do remote client aceita (SIG_EH3).
+        # Testado em 14/12/2026: 0x300, 320 mil arquivos, .spr/.act/.bmp extraidos certos.
+        if ($assin -ne 'Master of Magic' -and -not $assin.StartsWith('Event Horizon')) { return $null }
         return '0x{0:X}' -f [BitConverter]::ToUInt32($b, 42)
     } finally { $fs.Dispose() }
 }
@@ -202,7 +215,8 @@ function Rodar-Diagnostico {
         if ($pv.Valor -ge 20150000) { Aviso "PACKETVER $($pv.Valor) ($($pv.Onde)). O roBrowser funciona melhor com clientes antes de 2015: espere telas ou sistemas faltando." } else { Ok "PACKETVER $($pv.Valor)" }
     } else { Falha "nao achei '#define PACKETVER' em $BuildDir nem em $RathenaDir" }
     $ob = Ler-Ofuscacao
-    if ($ob -and $ob.Ligada) { Falha "ofuscacao de pacotes LIGADA ($($ob.Onde)). O roBrowser nao suporta: o login vai falhar com 'pacote invalido'. Desligar exige recompilar e reiniciar o jogo (decisao do dono, ver o guia)." }
+    if ($ob -and $ob.Ligada -and $ob.ChavesZeradas) { Ok "ofuscacao de pacotes ligada no codigo, mas com as 3 chaves zeradas ($($ob.Onde)): sem efeito, nao precisa recompilar" }
+    elseif ($ob -and $ob.Ligada) { Falha "ofuscacao de pacotes LIGADA ($($ob.Onde)). O roBrowser nao suporta: o login vai falhar com 'pacote invalido'. Desligar exige recompilar e reiniciar o jogo (decisao do dono, ver o guia)." }
     elseif ($ob) { Ok 'ofuscacao de pacotes desligada' } else { Aviso 'nao achei src\config\packets.hpp para conferir a ofuscacao de pacotes' }
 
     Write-Host "`n[cliente: $Cliente]"

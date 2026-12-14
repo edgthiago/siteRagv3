@@ -88,6 +88,15 @@ Abrir `https://achadosdoethan.com.br/jogar/` no computador e no celular, com a c
   "Disable Packet Encryption" ou chaves iguais às do servidor), senão quem joga pelo `.exe` passa a dar erro.
   Por isso o ideal é decidir isso **junto** com a pendência do cliente `.exe`. A troca dos `.exe` do servidor é a
   mesma do VIP (`install-vip.ps1 -TrocarExecutaveis`, com backup).
+  **No RagnaVerse (14/12/2026) isso não é bloqueio:** a ofuscação está ligada no código, mas o map-server sobe com
+  `Packet Obfuscation: Enabled. Keys: 0x00000000, 0x00000000, 0x00000000`. Com as 3 chaves zeradas, a chave de cada
+  pacote é sempre 0 (`clif.cpp`: `k0*k1+k2`) e o XOR não muda nada, ou seja, na prática os pacotes já vão sem
+  ofuscação (é por isso que o `.exe` atual funciona). O diagnóstico lê essa linha do `map-server.out*.log` e não
+  acusa mais. **Não recompilar por causa disso.**
+- **`data.grf` do iRO com assinatura "Event Horizon".** Não é erro: o cabeçalho é igual ao comum e o `Grf.php` do
+  RemoteClient aceita (`SIG_EH3`). Testado em 14/12/2026: 0x300, 320 mil arquivos, `.spr`/`.act`/`.bmp` extraídos
+  certos. Só o `StartupValidator.php` (usado no `/api/validate` e no `doctor.php`) reclama; ele não bloqueia o
+  carregamento.
 - **GRF em formato antigo/criptografado.** O RemoteClient só lê 0x200/0x300 sem criptografia. Refazer com
   GRF Builder (Option > Repack type > Repack) numa cópia.
 - **`/jogar/` abre a home do site.** Algum `try_files`/`rewrite` solto no bloco do site está desviando antes do
