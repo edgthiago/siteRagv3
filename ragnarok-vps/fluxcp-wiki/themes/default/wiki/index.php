@@ -30,7 +30,7 @@
                     <li class="f-item"><h3>Crie a conta</h3><p>Pelo botão <a href="<?php echo $this->url('account','create') ?>">Criar conta</a>, com usuário, senha e e-mail.</p></li>
                     <li class="f-item"><h3>Instale o cliente</h3><p>Use a versão 2022-04-06. Veja a página de <a href="/download.html">Download</a>.</p></li>
                     <li class="f-item"><h3>Crie o personagem</h3><p>Entre com a sua conta, escolha o visual e o nome e comece como Aprendiz.</p></li>
-                    <li class="f-item"><h3>Vire a primeira classe</h3><p>Com nível de classe 10, faça a mudança para a primeira classe. Veja as <a href="/#classes">classes</a> antes de escolher.</p></li>
+                    <li class="f-item"><h3>Vire a primeira classe</h3><p>Com nível de classe 10, faça a mudança para a primeira classe. Veja as <a href="/wiki.html#classes">classes</a> antes de escolher.</p></li>
                     <li class="f-item"><h3>Descubra onde upar</h3><p>Em <a href="<?php echo $this->url('map') ?>#onde-upar">Onde upar</a>, digite o seu nível e veja os mapas com mais monstros da sua faixa.</p></li>
                     <li class="f-item"><h3>Veja os comandos</h3><p>A <a href="<?php echo $this->url('wiki','comandos') ?>">lista de comandos</a> mostra o que cada tipo de conta pode usar no chat do jogo.</p></li>
                     <li class="f-item"><h3>Proteja a conta</h3><p>A equipe nunca pede a sua senha, nem no jogo nem fora dele. Quem pede é golpe.</p></li>
