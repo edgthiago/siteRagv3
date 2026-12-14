@@ -90,7 +90,7 @@ class SimpleNotifications {
         if (Notification.permission === 'granted') {
             new Notification('RagnaVerse', {
                 body: 'Notificações ativadas com sucesso!',
-                icon: '/assets/icon-192.png'
+                icon: '/assets/icon-192.png?v=2'
             });
         }
     }
