@@ -110,6 +110,22 @@ CENAS.push(
 );
 
 // Wiki: slug wiki-* (webp.py grava em assets/wiki/). Sem numeros que mudam (rates, precos): a arte nao envelhece.
+// Download: slug dl-* (webp.py grava em assets/download/). Os passos (soArte) nao tem texto: ficam pequenos na pagina.
+// Honestidade: o cliente ainda nao foi publicado, entao a arte nao diz "baixe agora".
+CENAS.push(
+  { slug: 'dl-cliente', kick: 'Download', nome: 'Cliente do RagnaVerse', sub: 'Pré-Renovação · versão 2022-04-06',
+    cor: ['#5f8bff', '#ffb224'], extra: 'monitor',
+    spr: [ m(1096, 905, 250, 1.9, { f: 1 }), m(1113, 520, 40, 2.2, { f: 1 }), m(1031, 900, 40, 2) ] },
+  { slug: 'dl-baixe', soArte: 1, cor: ['#5f8bff', '#38d9a0'], extra: 'seta',
+    spr: [ m(1002, 330, 60, 3.2, { f: 1 }), m(1113, 640, 60, 3) ] },
+  { slug: 'dl-extraia', soArte: 1, cor: ['#ffb224', '#ff8a3d'], extra: 'raios',
+    spr: [ m(1191, 480, 70, 4.6, { glow: '#ffcf5a' }), m(1002, 300, 210, 2.2, { rot: -15 }), m(1031, 660, 230, 2.2, { rot: 15, f: 1 }), m(1113, 560, 300, 1.8) ] },
+  { slug: 'dl-abra', soArte: 1, cor: ['#38d9a0', '#5f8bff'], extra: 'janela',
+    spr: [ m(1002, 480, 150, 2.8, { glow: '#ffe29a' }) ] },
+  { slug: 'dl-entre', soArte: 1, cor: ['#ffb224', '#ff6fa8'], extra: 'login',
+    spr: [ m(1096, 700, 120, 3, { f: 1 }), m(1002, 250, 50, 3) ] },
+);
+
 const KW = 'Wiki do RagnaVerse';
 CENAS.push(
   { slug: 'wiki-comandos', kick: KW, nome: 'Comandos do jogador', sub: 'Tudo o que você pode digitar no chat',
@@ -155,6 +171,10 @@ const extras = {
   ficha: () => '<div class="ficha">' + ['Modo', 'Rates', 'Status', 'ASPD'].map((l, i) => `<p><span>${l}</span><i style="width:${[78, 92, 64, 70][i]}%"></i></p>`).join('') + '</div>',
   escada: () => [0, 1, 2, 3, 4].map(i => `<div class="degrau" style="left:${480 + i * 100}px;height:${30 + i * 45}px"></div>`).join('') + '<div class="seta-99">1 → 99</div>',
   podio: () => '<div class="podio p2"><b>2</b></div><div class="podio p1"><b>1</b></div><div class="podio p3"><b>3</b></div>',
+  monitor: () => '<div class="monitor"><div class="tela"><img src="/assets/jogo/mob/1002.png"><img src="/assets/jogo/mob/1113.png"><img src="/assets/jogo/mob/1031.png"></div></div><div class="pe-monitor"></div>',
+  seta: () => '<div class="seta-dl"></div><div class="barra"><i></i></div>',
+  janela: () => '<div class="janela"><p class="jt">RagnaVerse</p><div class="btn-play">Jogar</div></div>',
+  login: () => '<div class="login"><p class="jt">Entrar</p><i></i><i class="pw"></i><div class="btn-play">OK</div></div>',
   inferno: () => '<div class="fogo"></div>',
 };
 
@@ -198,7 +218,7 @@ body { width: ${W}px; height: ${H}px; overflow: hidden; background: #0a0f24; }
 .titulo { position: absolute; left: 44px; bottom: 44px; max-width: 470px; z-index: 5; }
 .kicker { font: 800 15px/1 'Bricolage Grotesque', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #ffb224; display: flex; align-items: center; gap: 12px; }
 .kicker::before { content: ''; width: 34px; height: 2px; background: linear-gradient(90deg, transparent, #ffb224); }
-h1 { font: 900 ${c.nome.length > 14 ? 54 : c.nome.length > 10 ? 58 : 66}px/1.02 'Cinzel', serif; margin: 14px 0 14px; letter-spacing: .01em;
+h1 { font: 900 ${(c.nome || '').length > 14 ? 54 : (c.nome || '').length > 10 ? 58 : 66}px/1.02 'Cinzel', serif; margin: 14px 0 14px; letter-spacing: .01em;
   background: linear-gradient(180deg, #fff6dc 0%, #ffe29a 45%, #ffb224 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 3px 0 rgba(60,25,0,.85)) drop-shadow(0 0 18px rgba(255,178,36,.35)); }
 .sub { font: 500 21px/1.3 'Figtree', sans-serif; color: #dfe6ff; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
@@ -266,11 +286,30 @@ h1 { font: 900 ${c.nome.length > 14 ? 54 : c.nome.length > 10 ? 58 : 66}px/1.02 
   border-top: 4px solid var(--c); display: grid; justify-items: center; padding-top: 10px; box-shadow: 0 0 30px rgba(0,0,0,.4); }
 .podio b { font: 900 34px/1 'Cinzel', serif; color: var(--c); text-shadow: 0 0 12px var(--c); }
 .p1 { left: 735px; height: 175px; --c: #ffd36b; } .p2 { left: 610px; height: 128px; --c: #d6deff; } .p3 { left: 860px; height: 100px; --c: #ff9a5b; }
+.monitor { position: absolute; left: 545px; top: 60px; width: 300px; height: 200px; border-radius: 14px; padding: 12px; z-index: 2;
+  background: linear-gradient(180deg, #2b3566, #161c3f); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 30px rgba(95,139,255,.3); }
+.tela { width: 100%; height: 100%; border-radius: 8px; display: flex; align-items: flex-end; justify-content: space-around; padding-bottom: 18px;
+  background: linear-gradient(180deg, #7ec8ff 0%, #bde4ff 55%, #6fbf5a 56%, #4f9a3e 100%); }
+.tela img { image-rendering: pixelated; transform: scale(1.6); transform-origin: 50% 100%; }
+.pe-monitor { position: absolute; left: 665px; top: 260px; width: 60px; height: 50px; background: linear-gradient(180deg, #232b58, #121735); z-index: 1;
+  box-shadow: 0 0 0 1px rgba(160,180,255,.1); } .pe-monitor::after { content: ''; position: absolute; left: -40px; bottom: -8px; width: 140px; height: 12px; border-radius: 6px; background: #1b2350; }
+.seta-dl { position: absolute; left: 480px; top: 40px; width: 120px; height: 190px; transform: translateX(-50%); z-index: 2;
+  background: linear-gradient(180deg, #ffe29a, #ffb224); clip-path: polygon(30% 0, 70% 0, 70% 55%, 100% 55%, 50% 100%, 0 55%, 30% 55%);
+  filter: drop-shadow(0 0 18px rgba(255,178,36,.7)); }
+.barra { position: absolute; left: 240px; right: 240px; bottom: 40px; height: 22px; border-radius: 11px; background: rgba(8,12,34,.8); border: 1px solid rgba(255,198,82,.4); z-index: 2; }
+.barra i { display: block; width: 68%; height: 100%; border-radius: 11px; background: linear-gradient(90deg, #38d9a0, #ffe29a); box-shadow: 0 0 14px rgba(56,217,160,.6); }
+.janela, .login { position: absolute; left: 480px; top: 50px; transform: translateX(-50%); width: 420px; height: 290px; border-radius: 14px;
+  background: linear-gradient(180deg, #1d2656, #10163a); border: 1px solid rgba(255,198,82,.4); box-shadow: 0 18px 40px rgba(0,0,0,.55); overflow: hidden; }
+.jt { height: 44px; padding: 0 16px; display: flex; align-items: center; font: 800 20px/1 'Cinzel', serif; color: #ffe29a; background: linear-gradient(90deg, #2b3a7a, #1a2350); }
+.btn-play { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 12px 34px; border-radius: 10px; z-index: 3;
+  font: 800 22px/1 'Bricolage Grotesque', sans-serif; color: #2a1600; background: linear-gradient(180deg, #ffe29a, #ffb224); box-shadow: 0 0 20px rgba(255,178,36,.6); }
+.login i { display: block; margin: 30px auto 0; width: 280px; height: 34px; border-radius: 8px; background: rgba(255,255,255,.1); border: 1px solid rgba(160,180,255,.3); }
+.login i.pw { margin-top: 16px; background: rgba(255,255,255,.1) radial-gradient(circle, #dfe6ff 3px, transparent 4px) 12px 50% / 18px 18px repeat-x; }
 </style></head><body><div class="b">
 <div class="estrelas"></div>${(extras[c.extra] || (() => ''))(c.cor)}<div class="chao"></div>
 ${c.spr.map(sprite).join('\n')}
-<div class="veu"></div>
-<div class="titulo"><div class="kicker">${c.kick || 'Evento diário'}</div><h1>${c.nome}</h1><p class="sub">${c.sub}</p></div>
+${c.soArte ? '' : `<div class="veu"></div>
+<div class="titulo"><div class="kicker">${c.kick || 'Evento diário'}</div><h1>${c.nome}</h1><p class="sub">${c.sub}</p></div>`}
 <div class="moldura"></div><div class="linha"></div>
 </div></body></html>`;
 }
