@@ -47,3 +47,7 @@
 .mk-itens span { color: var(--amber-hi); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wiki .mk-loja .mk-rod { font-size: 13px; }
 .wiki .mk-loja .btn { align-self: flex-start; margin-top: auto; }
+
+/* Banner no topo do ranking da Battleground (abas.inc do modulo battleground) */
+.bg-banner { margin: 6px 0 16px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 198, 82, .3); box-shadow: 0 14px 36px rgba(0, 0, 0, .4); max-width: 960px; }
+.bg-banner img { display: block; width: 100%; height: auto; }
