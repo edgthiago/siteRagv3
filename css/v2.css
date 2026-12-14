@@ -915,3 +915,19 @@ a.mural-title:hover { color: var(--gold-1); }
 #agenda-dia tr.is-next { background: linear-gradient(90deg, rgba(255, 178, 36, .20), rgba(255, 178, 36, .02) 70%); }
 #agenda-dia tr.is-next td:first-child { box-shadow: inset 3px 0 0 var(--amber); color: var(--amber); font-weight: 700; }
 #agenda-dia tr.is-next td:last-child::after { content: 'próximo'; margin-left: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 178, 36, .16); color: var(--amber); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; vertical-align: 2px; }
+
+/* ---------- Banners dos eventos (14/12): galeria em eventos.html e topo dos cartoes da home ---------- */
+.ev-galeria { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ev-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; scroll-margin-top: 90px; }
+.ev-card:hover { transform: translateY(-3px); border-color: rgba(255, 198, 82, .45); box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+.ev-card img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 400; object-fit: cover; }
+.ev-card-txt { padding: 16px 20px 20px; display: grid; gap: 6px; }
+.ev-card-txt h3 { font-family: var(--font-epic); color: var(--gold-1); font-size: 1.2rem; }
+.ev-card-txt .ev-hora { color: var(--amber); font-weight: 700; font-size: .95rem; }
+.ev-card-txt p { color: #c5cfef; margin: 0; }
+.agenda-list li { position: relative; }
+.agenda-list .ag-banner { display: block; width: calc(100% + 48px); max-width: none; height: auto; aspect-ratio: 960 / 400; object-fit: cover; margin: -22px -24px 12px; }
+.agenda-list li:first-child .ag-banner { border-top-left-radius: inherit; }
+@media (max-width: 640px) { .ev-galeria { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ev-card { transition: none; } .ev-card:hover { transform: none; } }
