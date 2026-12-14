@@ -11,7 +11,7 @@ invasao_mvp.txt    # EM TESTE (14/12/2026): Invasao de MVP (chefe cooperativo, 1
 tesouro_perdido.txt    # EM TESTE (14/12/2026): Tesouro Perdido (caca ao tesouro, 15:45 e 21:20), NPC na Sala de Eventos (139,170); GM: @tesourostart
 ponto_quente.txt    # EM TESTE (14/12/2026): Ponto Quente (zona que muda de lugar, 11:00 e 17:30), NPC na Sala de Eventos (142,170); GM: @pontoquentestart
 desafio_real.txt    # EM TESTE (14/12/2026): Desafio Real (MVP no castelo, so a guild dona, 20:30), NPC na Sala de Eventos (145,170); precisa de castelo com dono (@castelosemana); GM: @desafiostart
-pvp_ranking.txt    # Arena PvP + Ranking PvP: 2 arenas (guild_vs3, pvp_n_1-5), estatuas Top 3 em Prontera 184,162-170, NPC Arena PvP (Prontera 159,192 e Sala VIP), premio mensal por RODEX (rodar install-pvp-ranking.ps1 antes; @arena, @pvpsair, @rankingpvp; GM: @fecharrankingpvp)
+pvp_ranking.txt    # Arena PvP + Ranking PvP: 2 arenas (guild_vs3, pvp_n_1-5), estatuas Top 3 em Prontera 184,162-170, NPC Arena PvP (Prontera 159,185 e Sala VIP), premio mensal por RODEX (rodar install-pvp-ranking.ps1 antes; @arena, @pvpsair, @rankingpvp; GM: @fecharrankingpvp)
 #corrida99_premios.txt    # desligado: em teste. Corrida 99: os 3 primeiros a chegar ao nivel 99 transcendido ganham Ticket VIP + Poring Coin por RODEX; NPC em Prontera 160,231 (GM: @resetcorrida99)
 rotd.txt    # ROTD (Raca do Dia): bonus de EXP 100% + 0.5% de Poring Coin ao matar a raca do dia; NPC em Prontera 164,204 e nas cidades (Jawaii, Ayothaya, Malangdo, Lighthalzen, Hugel); troca de raca por 1KK (GM: menu proprio)
 mvp_ranking.txt    # Ranking de MVP: estatuas Top 3 em Prontera, Cacador MVP e premio mensal por RODEX (rodar install-mvp-ranking.ps1 antes; GM: @fecharranking)
