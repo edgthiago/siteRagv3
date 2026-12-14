@@ -492,6 +492,19 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
   .cmd-cards td:nth-child(4) { justify-self: start; margin-top: 2px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .8rem; }
 }
 
+/* ---------- Guia Onde upar: cartoes no celular ---------- */
+@media (max-width: 640px) {
+  .table-wrap:has(.upar-cards) { overflow: visible; border: 0; background: none; }
+  .upar-cards { min-width: 0; display: block; }
+  .upar-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .upar-cards tbody { display: grid; gap: 10px; }
+  .upar-cards tr { display: grid; gap: 8px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .upar-cards tr[hidden] { display: none; }
+  .upar-cards td { display: block; padding: 0; border: 0; white-space: normal; }
+  .upar-cards tr:hover td { background: none; }
+  .upar-cards td[data-r]::before { content: attr(data-r) ": "; color: var(--muted); font-size: .9rem; }
+}
+
 /* =====================================================================
    Visual epico (12/2026): mesmo azul-marinho e laranja, com cara de jogo.
    Titulos em Cinzel, paineis de vidro com filete dourado, ceu estrelado

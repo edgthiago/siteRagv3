@@ -227,7 +227,7 @@
     var nav = document.querySelector('.site-nav');
     if (nav) {
       var GRUPOS = [
-        ['Guia', [['Wiki', '/wiki.html'], ['Comandos', '/wiki-comandos.html'], ['VIP', '/wiki-vip.html'], ['Classes', '/wiki.html#classes']]],
+        ['Guia', [['Wiki', '/wiki.html'], ['Comandos', '/wiki-comandos.html'], ['Onde upar', '/wiki-upar.html'], ['VIP', '/wiki-vip.html'], ['Classes', '/wiki.html#classes']]],
         ['Servidor', [['Rates e sistemas', '/servidor.html'], ['Status do servidor', F + 'server&action=status'], ['Quem está online', F + 'character&action=online'],
           ['Notícias', '/noticias.html'], ['Roadmap', '/roadmap.html'], ['Rankings', '/rankings.html'], ['Ranking de MVP', '/ranking-mvp.html'],
           ['Ranking PvP', '/ranking-pvp.html'], ['Cronômetro de MVP', '/mvp-timer.html']]],
