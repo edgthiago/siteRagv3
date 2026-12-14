@@ -11,7 +11,12 @@
     [/module=service&action=tos/, '/termos.html'],
     [/module=pages&action=content&path=rules/, '/termos.html'],
     [/module=pages&action=content&path=downloads/, '/download.html'],
-    [/^\?module=news\/?$|^\?module=news&(?!action)/, '/noticias.html']
+    [/^\?module=news\/?$|^\?module=news&(?!action)/, '/noticias.html'],
+    // a wiki do painel repetia a do site: fica só a página da Battleground (que o site não tem)
+    [/^\?module=wiki\/?$|^\?module=wiki&action=index\b/, '/wiki.html'],
+    [/^\?module=wiki&action=comandos\b/, '/wiki-comandos.html'],
+    [/^\?module=wiki&action=vip\b/, '/wiki-vip.html'],
+    [/^\?module=wiki&action=eventos\b/, '/eventos.html']
   ];
   for (var i = 0; i < SITE_REDIRECTS.length; i++) {
     if (SITE_REDIRECTS[i][0].test(q)) { location.replace(SITE_REDIRECTS[i][1]); return; }
@@ -116,6 +121,22 @@
     'Knockback Immune': 'Não é empurrado', 'Status Immune': 'Imune a status', 'Skill Immune': 'Imune a habilidades', 'Fixed Item Drop': 'Drop fixo',
     'Ignore Melee': 'Ignora corpo a corpo', 'Ignore Magic': 'Ignora magia', 'Ignore Ranged': 'Ignora longa distância', 'Ignore Misc': 'Ignora dano especial'
   };
+  // Banco de itens: tipos e subtipos (na tabela e no filtro de busca)
+  var ITEM_PAGE = /module=item\b/.test(location.search);
+  var TIPOS = {
+    'Any': 'Qualquer', 'Ammo': 'Munição', 'Armor': 'Armadura', 'Card': 'Carta', 'Cash Shop Reward': 'Recompensa da Loja de Cash',
+    'Delay Consume': 'Consumível com espera', 'Etc': 'Diversos', 'Healing': 'Cura', 'Pet Armor': 'Equipamento de mascote', 'Pet Egg': 'Ovo de mascote',
+    'Shadow Equipment': 'Equipamento sombrio', 'Usable': 'Consumível', 'Weapon': 'Arma', 'Arrow': 'Flecha', 'Bullet': 'Bala', 'Throwing Dagger': 'Adaga de arremesso',
+    'Cannonball': 'Bala de canhão', 'Grenade': 'Granada', 'Kunai': 'Kunai', 'Shell': 'Cartucho', 'Shuriken': 'Shuriken', 'Throwable Item (Sling Item)': 'Item de arremesso',
+    'Enchant': 'Encantamento', 'One-Handed Axe': 'Machado de uma mão', 'One-Handed Spear': 'Lança de uma mão', 'One-Handed Sword': 'Espada de uma mão',
+    'Two-Handed Axe': 'Machado de duas mãos', 'Two-Handed Spear': 'Lança de duas mãos', 'Two-Handed Staff': 'Cajado de duas mãos', 'Two-Handed Sword': 'Espada de duas mãos',
+    'Book': 'Livro', 'Bow': 'Arco', 'Dagger': 'Adaga', 'Gatling Gun': 'Metralhadora', 'Grenade Launcher': 'Lança-granadas', 'Fuuma Shuriken': 'Shuriken Fuuma',
+    'Katar': 'Katar', 'Knuckle': 'Soqueira', 'Mace': 'Maça', 'Musical Instrument': 'Instrumento musical', 'Pistol': 'Pistola', 'Revolver': 'Revólver', 'Rifle': 'Rifle',
+    'Shotgun': 'Escopeta', 'Staff': 'Cajado', 'Whip': 'Chicote', 'Yes': 'Sim', 'No': 'Não',
+    'Upper Headgear': 'Topo', 'Middle Headgear': 'Meio', 'Lower Headgear': 'Baixo', 'Body': 'Corpo', 'Shield': 'Escudo', 'Garment': 'Capa',
+    'Footgear': 'Calçado', 'Accessory': 'Acessório', 'Left Accessory': 'Acessório esquerdo', 'Right Accessory': 'Acessório direito',
+    'Right Hand': 'Mão direita', 'Left Hand': 'Mão esquerda', 'Both Hands': 'Duas mãos'
+  };
   var TOPNOUNS = { 'Characters': 'jogadores', 'Guilds': 'guildas', 'Richest Characters': 'mais ricos', 'Most Killed Characters': 'que mais morreram', 'Alchemist Characters': 'alquimistas', 'Blacksmith Characters': 'ferreiros', 'Homunculi': 'homúnculos' };
   var NOUNS = { 'Characters': 'personagens', 'Guilds': 'guildas', 'Alchemists': 'alquimistas', 'Blacksmiths': 'ferreiros' };
   function tr(key, raw) {
@@ -125,6 +146,10 @@
       if (MON[key]) return raw.replace(key, MON[key]);
       if (ELEM[key]) return raw.replace(key, ELEM[key]);
       if ((m = key.match(/^(\w+) \(Lv (\d)\)$/)) && ELEM[m[1]]) return raw.replace(key, ELEM[m[1]] + ' (Nv ' + m[2] + ')');
+    }
+    if (ITEM_PAGE) {
+      if (TIPOS[key]) return raw.replace(key, TIPOS[key]);
+      if ((m = key.match(/^(.+?) - (.+)$/)) && TIPOS[m[1]] && TIPOS[m[2]]) return raw.replace(key, TIPOS[m[1]] + ' - ' + TIPOS[m[2]]);
     }
     if ((m = key.match(/^(.+?)\s*([\u25B2\u25BC])$/)) && MAP[m[1]]) return raw.replace(key, MAP[m[1]] + ' ' + m[2]);
     if (/^Server Status for /.test(key)) return raw.replace(key, 'Status do servidor');
@@ -179,31 +204,133 @@
   var c = document.getElementById('content'); if (c) walk(c);
   document.querySelectorAll('td[align=right]').forEach(walk);
 
-  // Menu de abas: os rankings (Jogadores, Guildas, Zeny, Mortes, MVPs) viram uma aba só, "Rankings",
-  // porque a própria página de ranking já tem as abas de cada um. A aba da página atual fica marcada.
+  // Painel organizado (14/12/2026):
+  // - o topo vira o mesmo menu do site (Guia, Servidor, Eventos, Banco de dados) + conta à direita;
+  // - a barra de abas mostra só o grupo da página atual (Banco de dados, Rankings, Servidor ou Conta);
+  // - a linha "Você está conectado como..." vai para o botão da conta no topo.
+  // O menu lateral original do FluxCP continua no HTML (escondido), e é de lá que saem os itens da conta.
   function organizarMenu(menu) {
-    if (!menu) return;
-    var aqui = new URLSearchParams(location.search), modAqui = aqui.get('module') || 'main', acaoAqui = aqui.get('action') || '';
-    var ativa = null;
-    menu.querySelectorAll('td.menuitem a[href*="module="]').forEach(function (a) {
-      var u = new URLSearchParams(a.getAttribute('href').split('?')[1] || ''), mod = u.get('module'), acao = u.get('action') || '';
-      var td = a.closest('td');
-      if (mod === 'ranking') {
-        if (acao && acao !== 'character') { td.classList.add('rv-oculto'); return; }
-        var alvo = a.querySelector('span') || a; alvo.textContent = 'Rankings';
-      }
-      if (mod === modAqui && (mod === 'ranking' || !acao || acao === acaoAqui)) {
-        td.classList.add('rv-ativo'); a.setAttribute('aria-current', 'page'); ativa = ativa || td;
-      }
+    var aqui = new URLSearchParams(location.search), mod = aqui.get('module') || 'main', acao = aqui.get('action') || 'index';
+    var F = '/fluxcp/?module=';
+    // itens da seção "Conta" do menu do FluxCP (mudam se a pessoa está logada)
+    var conta = [], secao = '';
+    if (menu) menu.querySelectorAll('tr').forEach(function (tr) {
+      var th = tr.querySelector('th.menuitem'), a = tr.querySelector('td.menuitem a');
+      if (th) secao = th.textContent.trim();
+      else if (a && /^(Conta|Account)$/.test(secao)) conta.push([a.textContent.trim(), a.getAttribute('href')]);
     });
-    // no celular o menu rola de lado: mostra a aba atual
-    if (ativa) {
-      var trilho = menu.querySelector('tbody') || menu, rolar = function () {
-        if (trilho.scrollWidth > trilho.clientWidth) trilho.scrollLeft += ativa.getBoundingClientRect().left - trilho.getBoundingClientRect().left - 12;
+    var logado = conta.some(function (c) { return /action=logout/.test(c[1]); });
+    var nomeEl = document.querySelector('#loginbox strong a') || document.querySelector('#loginbox strong');
+    var nome = nomeEl ? nomeEl.textContent.trim() : 'Minha conta';
+
+    // ---- topo igual ao site ----
+    var nav = document.querySelector('.site-nav');
+    if (nav) {
+      var GRUPOS = [
+        ['Guia', [['Wiki', '/wiki.html'], ['Comandos', '/wiki-comandos.html'], ['VIP', '/wiki-vip.html'], ['Classes', '/wiki.html#classes']]],
+        ['Servidor', [['Rates e sistemas', '/servidor.html'], ['Status do servidor', F + 'server&action=status'], ['Quem está online', F + 'character&action=online'],
+          ['Notícias', '/noticias.html'], ['Roadmap', '/roadmap.html'], ['Rankings', '/rankings.html'], ['Ranking de MVP', '/ranking-mvp.html'],
+          ['Ranking PvP', '/ranking-pvp.html'], ['Cronômetro de MVP', '/mvp-timer.html']]],
+        ['Eventos', [['Agenda diária', '/eventos.html'], ['Battleground', F + 'wiki&action=battleground']]],
+        ['Banco de dados', [['Itens', F + 'item'], ['Monstros', F + 'monster'], ['Mapas', F + 'map'], ['Mercado', F + 'mercado'], ['Drops raros', F + 'drops']]]
+      ];
+      var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+      var link = function (t, h) { var x = el('a', '', t); x.href = h; return x; };
+      var dd = function (titulo, itens, cls) {
+        var box = el('div', 'rv-dd' + (cls ? ' ' + cls : '')), bt = el('button', 'rv-dd-t', titulo), m = el('div', 'rv-dd-menu');
+        bt.type = 'button'; bt.setAttribute('aria-expanded', 'false');
+        itens.forEach(function (i) { m.appendChild(link(i[0], i[1])); });
+        bt.addEventListener('click', function (ev) {
+          ev.stopPropagation(); var abrir = !box.classList.contains('aberto');
+          document.querySelectorAll('.rv-dd.aberto').forEach(function (o) { o.classList.remove('aberto'); o.firstChild.setAttribute('aria-expanded', 'false'); });
+          box.classList.toggle('aberto', abrir); bt.setAttribute('aria-expanded', String(abrir));
+        });
+        box.appendChild(bt); box.appendChild(m); return box;
       };
-      // espera as fontes: a largura das abas muda quando elas carregam
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(rolar); else rolar();
+      nav.textContent = ''; nav.classList.add('rv-nav'); nav.id = 'rv-nav';
+      nav.appendChild(link('Início', '/'));
+      GRUPOS.forEach(function (g) { nav.appendChild(dd(g[0], g[1])); });
+      nav.appendChild(link('Download', '/download.html'));
+      var fim = el('div', 'rv-fim');
+      if (logado) fim.appendChild(dd(nome, conta, 'rv-conta'));
+      else {
+        var ent = link('Entrar', F + 'account&action=login'); ent.className = 'rv-btn';
+        var cri = link('Criar conta', F + 'account&action=create'); cri.className = 'rv-btn rv-btn-ouro';
+        fim.appendChild(ent); fim.appendChild(cri);
+      }
+      var mb = el('button', 'rv-menu-btn', 'Menu'); mb.type = 'button'; mb.setAttribute('aria-controls', 'rv-nav'); mb.setAttribute('aria-expanded', 'false');
+      mb.addEventListener('click', function () { var ab = document.body.classList.toggle('rv-menu-aberto'); mb.setAttribute('aria-expanded', String(ab)); });
+      fim.appendChild(mb);
+      nav.parentNode.appendChild(fim);
+      nav.parentNode.classList.add('rv-topo');
+      document.addEventListener('click', function () { document.querySelectorAll('.rv-dd.aberto').forEach(function (o) { o.classList.remove('aberto'); }); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.rv-dd.aberto').forEach(function (o) { o.classList.remove('aberto'); }); });
+      // a página atual fica marcada no menu do topo
+      nav.querySelectorAll('a').forEach(function (a) {
+        var u = new URLSearchParams((a.getAttribute('href').split('?')[1]) || '');
+        if (a.getAttribute('href').indexOf('/fluxcp/') === 0 && u.get('module') === mod && (!u.get('action') || u.get('action') === acao)) {
+          a.setAttribute('aria-current', 'page'); var g = a.closest('.rv-dd'); if (g) g.classList.add('rv-aqui');
+        }
+      });
     }
+
+    // ---- abas só do assunto da página ----
+    // [texto, endereço, chave] — chave "modulo" ou "modulo:acao" diz quando a aba é a da página atual
+    var ABAS = [
+      [['Itens', F + 'item', 'item'], ['Monstros', F + 'monster', 'monster'], ['Mapas', F + 'map', 'map'], ['Mercado', F + 'mercado', 'mercado'], ['Drops raros', F + 'drops', 'drops']],
+      [['Rankings do site', '/rankings.html'], ['Nível, guilda e zeny', F + 'ranking&action=character', 'ranking'], ['Battleground', F + 'battleground', 'battleground'],
+        ['MVP do mês', '/ranking-mvp.html'], ['PvP', '/ranking-pvp.html']],
+      [['Status do servidor', F + 'server&action=status', 'server'], ['Quem está online', F + 'character&action=online', 'character:online']]
+    ];
+    var bate = function (chave) { if (!chave) return false; var p = chave.split(':'); return p[0] === mod && (!p[1] || p[1] === acao); };
+    var grupo = null;
+    ABAS.forEach(function (g) { if (!grupo && g.some(function (t) { return bate(t[2]); })) grupo = g; });
+    if (!grupo && logado && /^(main|account|history|servicedesk|character|logdata|ipban)$/.test(mod) && !/^(login|create)$/.test(acao)) {
+      grupo = conta.map(function (c) {
+        var u = new URLSearchParams(c[1].split('?')[1] || ''); return [c[0], c[1], u.get('module') + (u.get('action') ? ':' + u.get('action') : '')];
+      });
+    }
+    if (menu) {
+      var td = menu.parentNode;
+      if (grupo && grupo.length > 1) {
+        var abas = document.createElement('nav'); abas.className = 'rv-abas'; abas.setAttribute('aria-label', 'Nesta seção');
+        var ativa = null;
+        grupo.forEach(function (t) {
+          var a = document.createElement('a'); a.textContent = t[0]; a.href = t[1];
+          if (bate(t[2])) { a.className = 'rv-ativa'; a.setAttribute('aria-current', 'page'); ativa = ativa || a; }
+          abas.appendChild(a);
+        });
+        td.insertBefore(abas, menu);
+        // no celular as abas rolam de lado: mostra a atual
+        if (ativa) {
+          var rolar = function () { if (abas.scrollWidth > abas.clientWidth) abas.scrollLeft += ativa.getBoundingClientRect().left - abas.getBoundingClientRect().left - 12; };
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(rolar); else rolar();
+        }
+      } else td.classList.add('rv-sem-abas');
+    }
+    // submenu com uma aba só ("Listar itens") não ajuda: some
+    var sub = document.getElementById('submenu');
+    if (sub) sub.querySelectorAll('a[href*="status-xml"]').forEach(function (a) { a.remove(); }); // XML não serve para o jogador
+    if (sub && sub.querySelectorAll('a').length < 2) sub.classList.add('rv-oculto');
+    // a caixa "Você está conectado como..." só fica se tiver o menu de administrador
+    var lb = document.getElementById('loginbox');
+    if (lb && !lb.querySelector('.loginbox-admin-menu, #admin_menu')) lb.classList.add('rv-oculto');
+    // início do painel: atalhos para o que se faz aqui (antes era só uma frase)
+    var h2 = document.querySelector('#content h2');
+    if (mod === 'main' && h2) {
+      var AT = logado
+        ? [['Minha conta', 'Personagens, senha e e-mail.', F + 'account&action=view'], ['Status do servidor', 'Login, personagens e mapas no ar?', F + 'server&action=status'],
+           ['Banco de itens', 'Busque qualquer item pelo nome.', F + 'item'], ['Rankings', 'Quem está na frente em Midgard.', '/rankings.html']]
+        : [['Criar conta', 'Grátis, leva um minuto.', F + 'account&action=create'], ['Entrar', 'Já tem conta? Faça login.', F + 'account&action=login'],
+           ['Baixar o cliente', 'Tudo o que precisa para jogar.', '/download.html'], ['Status do servidor', 'Login, personagens e mapas no ar?', F + 'server&action=status']];
+      var box = document.createElement('div'); box.className = 'rv-atalhos';
+      AT.forEach(function (t) {
+        var a = document.createElement('a'), b = document.createElement('b'), sp = document.createElement('span');
+        a.href = t[2]; b.textContent = t[0]; sp.textContent = t[1]; a.appendChild(b); a.appendChild(sp); box.appendChild(a);
+      });
+      h2.parentNode.appendChild(box);
+    }
+    document.body.classList.add('rv-painel');
   }
 
   // Números no jeito brasileiro nas tabelas: 99,999,999 -> 99.999.999 (o FluxCP formata em inglês)
