@@ -333,6 +333,8 @@ window.ROConfigLocal = {
 		socketProxy: 'wss://$Dominio/jogar/ws/',
 		remoteClient: 'https://$Dominio/jogar/dados/'
 	}],
+	// a janela de Presenca do cliente iRO quebrava a entrada no mapa (datas do CheckAttendance.lub); o servidor e pre-renovacao
+	enableCheckAttendance: false,
 	forceUseAddress: true,
 	skipServerList: true,
 	skipIntro: true

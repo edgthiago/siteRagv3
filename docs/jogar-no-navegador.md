@@ -97,6 +97,11 @@ Abrir `https://achadosdoethan.com.br/jogar/` no computador e no celular, com a c
   RemoteClient aceita (`SIG_EH3`). Testado em 14/12/2026: 0x300, 320 mil arquivos, `.spr`/`.act`/`.bmp` extraídos
   certos. Só o `StartupValidator.php` (usado no `/api/validate` e no `doctor.php`) reclama; ele não bloqueia o
   carregamento.
+- **Mapa não carrega (fica na tela de loading).** Achado em 14/12/2026: no console (F12) aparecia
+  `Cannot read properties of null (reading '2')` em `GUIComponent.updateUI` ← `Packets.onUIOpen`. O servidor manda
+  abrir a janela de Presença (ZC_UI_OPEN tipo 7) e o roBrowser não entende as datas do `System/CheckAttendance.lub`
+  do iRO; o erro para o processamento dos pacotes. Correção: `enableCheckAttendance: false` no `Config.local.js`
+  (o instalador já gera assim). Depois, Ctrl+F5 no navegador.
 - **GRF em formato antigo/criptografado.** O RemoteClient só lê 0x200/0x300 sem criptografia. Refazer com
   GRF Builder (Option > Repack type > Repack) numa cópia.
 - **`/jogar/` abre a home do site.** Algum `try_files`/`rewrite` solto no bloco do site está desviando antes do
