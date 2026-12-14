@@ -894,3 +894,23 @@ a.mural-title:hover { color: var(--gold-1); }
   background: url("../assets/jogo/mob/1031.png") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
 @media (prefers-reduced-motion: reduce) { .mob-ico { transition: none; } .card-link:hover h3 > .mob-ico { transform: none; } }
 #agenda-dia { min-width: 0; } /* so 2 colunas: cabe no celular sem rolar para o lado */
+
+/* Monstros no topo das paginas de evento e do Ranking de MVP (decoracao) */
+.page-head .wrap { position: relative; }
+.ph-mobs { position: absolute; right: 24px; bottom: 30px; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
+.ph-mob { height: 130px; width: auto; max-width: 200px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .6)); animation: ph-flutua 4s ease-in-out infinite; }
+.ph-mob.ph-small { height: 72px; animation-delay: -1.3s; }
+.ph-mob.ph-flip { transform: scaleX(-1); animation-name: ph-flutua-flip; animation-delay: -2.1s; }
+.ph-mob.ph-item { height: 56px; image-rendering: pixelated; }
+@keyframes ph-flutua { 50% { translate: 0 -6px; } }
+@keyframes ph-flutua-flip { 50% { translate: 0 -6px; } }
+@media (max-width: 980px) { .ph-mobs { position: static; margin-top: 18px; } .ph-mob { height: 84px; } .ph-mob.ph-small { height: 52px; } .ph-mob.ph-item { height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .ph-mob { animation: none; } }
+.cmd-table .ico-jogo, p > .ico-jogo { display: inline-block; vertical-align: -6px; margin-right: 6px; }
+/* Podio do Ranking de MVP: o MVP mais cacado ao lado do personagem; podio vazio com MVPs esperando */
+.mvp-av { position: relative; }
+.mvp-fav { position: absolute; right: -34px; bottom: 0; height: 72px; width: auto; max-width: 80px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .55)); }
+.mvp-espera { display: block; height: 120px; width: auto; max-width: 170px; object-fit: contain; opacity: .55; filter: grayscale(.4) drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
+.mvp-col-1 .mvp-espera { height: 150px; }
+.mvp-vazio .mvp-fig b { color: var(--muted); font-size: 1rem; }
+@media (max-width: 720px) { .mvp-fav { right: -18px; height: 48px; } .mvp-espera { height: 80px; } .mvp-col-1 .mvp-espera { height: 100px; } }
