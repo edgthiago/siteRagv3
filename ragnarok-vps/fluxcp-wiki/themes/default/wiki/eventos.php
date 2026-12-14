@@ -55,7 +55,7 @@ Loja de Eventos. Os horários são de Brasília.</p>
 			Deviling, Poring Noel ou Poporing. Quem apostar no vencedor ganha <strong>20 Poring Coins e 1 Galho
 			Sangrento</strong>. Sem apostas em 5 minutos, a corrida é cancelada.</p></details>
 		<details><summary>Sortudo</summary><p>Depois que a entrada fecha, aparecem 8 Baús da Sorte. Abra um e receba, ao acaso:
-			<strong>2 Galhos Sangrentos, 1 Goma de Mascar, 10 Poring Coins, 10.000.000 de zeny</strong>... ou a morte. Depois
+			<strong>2 Galhos Sangrentos, 1 Goma de Mascar, 10 Poring Coins, 1.000.000 de zeny</strong>... ou a morte. Depois
 			você volta para Prontera.</p></details>
 		<details><summary>Corrida Maluca</summary><p>Uma corrida pela pista com armadilhas, sem habilidades e sem comandos.
 			Não dá para entrar com Poção do Vento, Emblema Oficial, Caixa do Trovão, montaria ou carrinho, e quem largar antes da
@@ -68,13 +68,13 @@ Loja de Eventos. Os horários são de Brasília.</p>
 			Prontera; quem sobreviver às 5 rodadas ganha <strong>10 Poring Coins e 3 caixas de Frutos de Yggdrasil</strong>.</p></details>
 		<details><summary>Evento Tarô</summary><p>Inscreva-se no NPC durante o minuto de inscrições (precisa de pelo menos 2
 			jogadores). A cada rodada, cada participante tira uma carta: quem tirar a carta que elimina sai do evento com
-			500.000 a 1.000.000 de zeny. O último que sobrar ganha <strong>20 Poring Coins, 2 Galhos Sangrentos e 1 Espelho
+			50.000 a 100.000 de zeny. O último que sobrar ganha <strong>20 Poring Coins, 2 Galhos Sangrentos e 1 Espelho
 			Convexo</strong>.</p></details>
 		<details><summary>Arena de Caça</summary><p>Na arena, os monstros se chamam "Alvo de N pontos" (de 1 a 2.000 pontos) e não
 			soltam itens. A caçada dura cerca de 11 minutos depois que o portal fecha. Os pontos ficam guardados no seu
 			personagem e são trocados com a Recepcionista da Arena: Goma de Mascar (5.000 pontos), Galho Sangrento (2.000),
 			Espelho Convexo (1.500), Token of Siegfried (1.000), caixa de Frutos de Yggdrasil (800) e Poring Coin (100).</p></details>
-		<details><summary>MVP vs MVP</summary><p>Digite <code>@mvpjoin</code> durante o minuto de entrada para assistir na arena. Dois MVPs sorteados entre todos os do servidor lutam entre si, e o nome deles é anunciado antes. Com <code>@mvpbet</code> você aposta <strong>300.000z</strong> em um deles (1 minuto para apostar): se ele vencer, recebe <strong>1.500.000z</strong>. Em caso de empate a aposta é devolvida. Não acontece durante a Guerra do Emperium.</p></details>
+		<details><summary>MVP vs MVP</summary><p>Digite <code>@mvpjoin</code> durante o minuto de entrada para assistir na arena. Dois MVPs sorteados entre todos os do servidor lutam entre si, e o nome deles é anunciado antes. Com <code>@mvpbet</code> você aposta <strong>50.000z</strong> em um deles (1 minuto para apostar): se ele vencer, recebe <strong>250.000z</strong>. Em caso de empate a aposta é devolvida. Não acontece durante a Guerra do Emperium.</p></details>
 		<details><summary>Devil Square</summary><p>Seis rodadas de monstros cada vez mais fortes, com chefes e MVPs nas últimas.
 			Vencendo todas, aparecem 20 Baús do Tesouro. Cada baú dá <strong>5 Poring Coins e 2 unidades de uma caixa</strong>
 			(Token of Siegfried, Frutos de Yggdrasil, Acid Bomb, Poison Bottle ou Speed Potion), com chance extra de Galho

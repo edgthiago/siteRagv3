@@ -9,7 +9,7 @@
                 <ul>
                     <li>+50% de EXP de base e de classe e +50% de chance de drop;</li>
                     <li>armazém com 300 espaços a mais (600 no total) e mais vagas de personagem na conta;</li>
-                    <li>Sala VIP: curandeira com Bênção e Agilidade, armazém grátis, resetadora e removedor de cartas grátis, refino +10 de todo o equipamento (1.000.000.000 de zeny), estilista, troca de sexo, anunciador para o servidor, lojas e salas para invocar MVP;</li>
+                    <li>Sala VIP: curandeira com Bênção e Agilidade, armazém grátis, resetadora e removedor de cartas grátis, refino +10 de todo o equipamento (100.000.000 de zeny), estilista, troca de sexo, anunciador para o servidor, lojas e salas para invocar MVP;</li>
                     <li>comando <code>@salavip</code>, que leva você à Sala VIP (fora de PvP, WoE, Batalha Campal e instâncias).</li>
                 </ul>
             </section>
