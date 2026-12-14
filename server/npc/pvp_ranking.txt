@@ -35,6 +35,7 @@ OnInit:
 	setarray $@pvp_prem_ticket[0], 23213, 23209, 0;
 	setarray $@pvp_prem_coin[0], 150, 100, 50;   // Poring Coin (Loja de Eventos)
 	.showstatue = 3;               // numero de estatuas (igual aos duplicate no fim do arquivo)
+	.efeito_estatua = 487;         // efeito que pisca nas estatuas a cada 10s (487 = EF_BLACKDEVIL; testar outros com @effect <n>)
 	.fix_custom_sprite = 1;        // zera visual da estatua antes de aplicar (sprites custom sobrepostos)
 	// ---- fim da configuracao ----
 
@@ -207,7 +208,7 @@ L_Estatuas:
 		.statue_kills[.@i + 1] = .@kills[.@i];
 		.statue_mortes[.@i + 1] = .@mortes[.@i];
 		showscript "Top " + (.@i + 1) + " PvP", .@s;
-		specialeffect EF_MVP, AREA, "pvp_ladder_statue#" + (.@i + 1);
+		specialeffect .efeito_estatua, AREA, "pvp_ladder_statue#" + (.@i + 1);
 	}
 	for (.@i = .@n; .@i < .showstatue; ++.@i) {
 		if (.statue[.@i + 1]) setunitdata .statue[.@i + 1], UNPC_CLASS, HIDDEN_WARP_NPC;
