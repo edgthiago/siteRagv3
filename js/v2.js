@@ -596,10 +596,10 @@
   var AGENDA = [
     { n: 'Poring Premiado', mob: 1002, h: ['12:00', '22:00'], d: 'Entre 100 Porings falsos, ache o verdadeiro e leve o prêmio.' },
     { n: 'Dice', mob: 1110, h: ['12:30', '22:30'], d: 'Escolha um número de 1 a 4 a cada rodada. O último que sobrar vence.' },
-    { n: 'Corrida dos Porings', mob: 1113, h: ['13:00', '23:00'], d: 'Aposte no Poring que vai cruzar a linha de chegada primeiro.' },
+    { n: 'Corrida dos Porings', mob: 1096, h: ['13:00', '23:00'], d: 'Aposte no Poring que vai cruzar a linha de chegada primeiro.' },
     { n: 'Sortudo', mob: 1191, h: ['13:30', '23:30'], d: 'Abra um Baú da Sorte: item, zeny ou azar.' },
     { n: 'Corrida Maluca', mob: 1049, h: ['14:00', '18:00'], d: 'Corrida cheia de armadilhas: os 3 primeiros ganham prêmios.' },
-    { n: 'Poring Bomba', mob: 1142, h: ['14:30', '18:30'], d: 'Fuja dos Porings Bomba por 5 rodadas. Entre com @bomb.' },
+    { n: 'Poring Bomba', mob: 1904, h: ['14:30', '18:30'], d: 'Fuja dos Porings Bomba por 5 rodadas. Entre com @bomb.' },
     { n: 'Evento Tarô', mob: 1120, h: ['15:00', '19:30'], d: 'Tire uma carta do tarô e teste a sua sorte.' },
     { n: 'Arena de Caça', mob: 1023, h: ['15:30'], d: 'Cace os monstros da arena e troque os pontos por itens.' },
     { n: 'MVP vs MVP', mob: 1039, h: ['16:00', '20:00'], d: 'Dois MVPs lutam entre si. Aposte 300.000z em um deles e leve 1.500.000z se acertar. Entre com @mvpjoin.' },
