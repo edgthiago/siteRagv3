@@ -269,9 +269,9 @@ OnInit:
 	end;
 }
 
-prontera,152,192,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#1	HIDDEN_WARP_NPC
-prontera,147,194,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#2	HIDDEN_WARP_NPC
-prontera,144,200,0	duplicate(mvp_ladder_palco)	mvp_ladder_palco#3	HIDDEN_WARP_NPC
+prontera,152,192,0	duplicate(mvp_ladder_palco)	#1mvp	HIDDEN_WARP_NPC
+prontera,147,194,0	duplicate(mvp_ladder_palco)	#2mvp	HIDDEN_WARP_NPC
+prontera,144,200,0	duplicate(mvp_ladder_palco)	#3mvp	HIDDEN_WARP_NPC
 
 prontera,152,192,4	duplicate(mvp_ladder_statue)	mvp_ladder_statue#1	1_F_MARIA
 prontera,147,194,4	duplicate(mvp_ladder_statue)	mvp_ladder_statue#2	1_F_MARIA
