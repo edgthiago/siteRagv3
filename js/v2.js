@@ -635,7 +635,7 @@
         if (chave !== mostrados) {
           var h3 = li.querySelector('h3'); h3.textContent = p.ev.n;
           var bn = li.querySelector('.ag-banner');
-          if (bn && p.ev.b) { bn.src = '/assets/eventos/' + p.ev.b + '-640.webp'; bn.alt = 'Arte do evento ' + p.ev.n; }
+          if (bn && p.ev.b) { bn.src = '/assets/eventos/' + p.ev.b + '-arte-640.webp'; bn.alt = 'Arte do evento ' + p.ev.n; }
           else if (p.ev.mob) { var mi = document.createElement('img'); mi.className = 'mob-ico'; mi.src = '/assets/jogo/mob/' + p.ev.mob + '.png'; mi.alt = ''; h3.insertBefore(mi, h3.firstChild); }
           li.querySelector('.desc').textContent = p.ev.d;
           var hm = new Date(p.at + BRT);
