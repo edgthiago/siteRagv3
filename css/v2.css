@@ -230,6 +230,9 @@ p { margin: 0; }
 .faq summary::after { content: '+'; font-size: 1.4rem; line-height: 1; color: var(--amber); }
 .faq details[open] summary::after { content: '\2212'; }
 .faq details p { padding: 0 22px 20px; color: var(--muted); }
+.faq-grupo { font-size: 1.05rem; font-weight: 700; color: var(--amber); margin: 28px 0 12px; }
+.faq-grupo:first-of-type { margin-top: 14px; }
+.faq details p b { color: var(--text); }
 
 .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .benefit { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
@@ -327,7 +330,7 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
 .kpi dd { margin: 6px 0 8px; font: 800 clamp(2rem, 3.4vw, 2.7rem)/1.05 var(--font-display); color: var(--amber); letter-spacing: -.02em; }
 .kpi .kpi-d { margin: 0; font: 400 .88rem/1.45 var(--font-body); color: var(--muted); letter-spacing: 0; }
 .kpi-foot { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; margin-top: 18px; color: var(--muted); font-size: .98rem; }
-.kpi-foot b { color: var(--text); font-weight: 700; margin-left: 4px; }
+.kpi-foot b { color: var(--text); font-weight: 700; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .kpi-foot a { margin-left: auto; color: var(--amber); font-weight: 700; text-decoration: none; }
 .kpi-foot a:hover { text-decoration: underline; }
 .eyebrow { color: var(--amber); font: 700 .85rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }

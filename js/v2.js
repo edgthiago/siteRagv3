@@ -515,23 +515,29 @@
   // Os destaques (zeny e campeoes) vem de /api/?endpoint=destaques, uma vez por pagina e de novo a cada minuto.
   var destaques = null;
   function carregarDestaques() { destaques = getJSON('/api/?endpoint=destaques'); return destaques; }
+  // A home mostra os dois na ficha do servidor (.kpi-foot); nas outras paginas eles ficam numa barra no rodape.
   var copy = document.querySelector('.footer .copy');
-  if (copy) {
-    var tz = C.timezone || 'America/Sao_Paulo';
+  if (copy && !document.querySelector('.js-clock')) {
     var bar = document.createElement('div'); bar.className = 'srv-bar';
     bar.innerHTML = '<span class="srv-item srv-zeny" hidden><span>Zeny em circulação</span> <b class="js-zeny">-</b></span>' +
       '<span class="srv-item"><i class="dot" aria-hidden="true"></i><span>Horário do servidor</span> <b class="js-clock">-</b></span>';
     copy.parentNode.insertBefore(bar, copy);
+  }
+  if (document.querySelector('.js-clock')) {
+    var tz = C.timezone || 'America/Sao_Paulo';
     var tf, df;
     try {
       tf = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' });
       df = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, day: '2-digit', month: '2-digit' });
     } catch (e) { tf = null; }
-    var clock = bar.querySelector('.js-clock');
-    var tick = function () { if (tf) { var d = new Date(); clock.textContent = tf.format(d) + ' · ' + df.format(d) + (tz === 'America/Sao_Paulo' ? ' (Brasília)' : ''); } };
+    var tick = function () { if (tf) { var d = new Date(); setText('.js-clock', tf.format(d) + ' · ' + df.format(d) + (tz === 'America/Sao_Paulo' ? ' (Brasília)' : '')); } };
     tick(); setInterval(tick, 1000);
-    var zBox = bar.querySelector('.srv-zeny'), zVal = bar.querySelector('.js-zeny');
-    var setZeny = function (d) { if (d && typeof d.zeny === 'number') { zVal.textContent = nf(d.zeny) + ' z'; zBox.hidden = false; } };
+    var setZeny = function (d) {
+      if (d && typeof d.zeny === 'number') {
+        setText('.js-zeny', nf(d.zeny) + ' z');
+        $all('.srv-zeny').forEach(function (el) { el.hidden = false; });
+      }
+    };
     carregarDestaques().then(setZeny);
     setInterval(function () { carregarDestaques().then(setZeny); }, 60000);
   }
