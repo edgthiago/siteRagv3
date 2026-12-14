@@ -9,30 +9,30 @@
 //= rAthena com getunits() e OnPCDieEvent (versões 2020+).
 //= O mapa precisa existir em db/map_index.txt e no GRF/cliente.
 //===== Como funciona ========================================
-//= - Sábado 18:00 de Brasília (igual ao card do site) abre as inscrições.
-//=   ATENÇÃO: a VPS roda em UTC, então o horário do script é 21:00 (OnSat2100).
-//= - Jogadores falam com o NPC em Prontera e se inscrevem.
+//= - Sábado 18:00 de Brasília abre as inscrições (OnSat1800: a VPS Windows usa o horário de Brasília).
+//= - Jogadores falam com o NPC na Sala de Eventos (sec_in02 130,170; entrada pelo NPC de Prontera ou @eventos ir) e se inscrevem.
+//= - Mapa: pvp_n_6-5 (o pvp_n_1-5 é a Arena 2 do pvp_ranking.txt). O OnInit tira o "nightmare drop" oficial do mapa.
 //= - Ao fechar, os inscritos online são levados ao mapa de PvP.
 //= - Quem morre é revivido e devolvido ao ponto de retorno.
 //= - O último em pé ganha o prêmio. Tempo máximo evita empate infinito.
-//= - GM pode abrir na hora com:  @donpcevent Evento PvP#pvp::OnStart
+//= - GM pode abrir na hora pelo próprio NPC ("[GM] Abrir inscrições agora") ou com:  @donpcevent Evento PvP#pvp::OnStart
 //=   e cancelar com:             @donpcevent Evento PvP#pvp::OnCancel
 //============================================================
 
 // ---- Flags do mapa (ajuste o nome do mapa se usar outro) ----
-pvp_n_1-5	mapflag	pvp
-pvp_n_1-5	mapflag	pvp_noparty
-pvp_n_1-5	mapflag	pvp_noguild
-pvp_n_1-5	mapflag	nosave	SavePoint
-pvp_n_1-5	mapflag	noteleport
-pvp_n_1-5	mapflag	nowarp
-pvp_n_1-5	mapflag	nowarpto
-pvp_n_1-5	mapflag	nomemo
-pvp_n_1-5	mapflag	noreturn
-pvp_n_1-5	mapflag	nopenalty
+pvp_n_6-5	mapflag	pvp
+pvp_n_6-5	mapflag	pvp_noparty
+pvp_n_6-5	mapflag	pvp_noguild
+pvp_n_6-5	mapflag	nosave	SavePoint
+pvp_n_6-5	mapflag	noteleport
+pvp_n_6-5	mapflag	nowarp
+pvp_n_6-5	mapflag	nowarpto
+pvp_n_6-5	mapflag	nomemo
+pvp_n_6-5	mapflag	noreturn
+pvp_n_6-5	mapflag	nopenalty
 
 // ---- NPC ----
-prontera,150,185,5	script	Evento PvP#pvp	4_M_KNIGHT_GOLD,{
+sec_in02,130,170,4	script	Evento PvP#pvp	4_M_KNIGHT_GOLD,{
 	mes "[Evento PvP]";
 	switch ($@pvp_state) {
 	case 1:
@@ -57,17 +57,27 @@ prontera,150,185,5	script	Evento PvP#pvp	4_M_KNIGHT_GOLD,{
 		close;
 	case 2:
 		mes "O evento está em andamento. Aguarde o próximo!";
-		close;
+		if (getgroupid() < 99) close;
+		next;
+		if (select("[GM] Cancelar o evento:Sair") == 2) close;
+		close2;
+		donpcevent strnpcinfo(0) + "::OnCancel";
+		end;
 	default:
 		mes "Não há evento no momento.";
 		mes "Próximo: ^0000FFsábado às 18h (Brasília)^000000.";
 		mes "Prêmio: ^FF0000" + .reward_amt + "x " + getitemname(.reward_id) + "^000000";
-		close;
+		if (getgroupid() < 99) close;
+		next;
+		if (select("[GM] Abrir inscrições agora (teste):Sair") == 2) close;
+		close2;
+		donpcevent strnpcinfo(0) + "::OnStart";
+		end;
 	}
 
 OnInit:
 	// ===== CONFIGURAÇÃO =====
-	.map$        = "pvp_n_1-5"; // mapa do evento
+	.map$        = "pvp_n_6-5"; // mapa do evento (pvp_n_1-5 é a Arena 2 do pvp_ranking.txt)
 	.reg_time    = 180;         // segundos de inscrição
 	.max_time    = 600;         // duração máxima do combate (segundos)
 	.min_players = 2;           // mínimo de inscritos online para começar
@@ -75,17 +85,18 @@ OnInit:
 	.reward_id   = 969;         // item do prêmio (969 = Gold)
 	.reward_amt  = 5;           // quantidade
 	// =========================
+	removemapflag .map$, mf_pvp_nightmaredrop;   // pvp_n_* oficial derrubaria equipamento ao morrer
 	$@pvp_state = 0;
 	end;
 
-// Agenda: sábado 18:00 de Brasília = 21:00 UTC (a VPS usa UTC). Outros horários: some 3h ao horário de Brasília, ex.: quarta 21:00 BRT = OnThu0000:
-OnSat2100:
+// Agenda: sábado 18:00 de Brasília (a VPS Windows usa o horário de Brasília).
+OnSat1800:
 OnStart:
 	if ($@pvp_state) end;
 	deletearray $@pvp_players;
 	$@pvp_state = 1;
 	$@pvp_time = .reg_time;
-	announce "[Evento PvP] Inscrições abertas! Fale com o NPC em Prontera (150,185). Prêmio: " + .reward_amt + "x " + getitemname(.reward_id) + ".", bc_all, 0x22D3EE;
+	announce "[Evento PvP] Inscrições abertas! Fale com o NPC na Sala de Eventos (@eventos ir). Prêmio: " + .reward_amt + "x " + getitemname(.reward_id) + ".", bc_all, 0x22D3EE;
 	initnpctimer;
 	end;
 

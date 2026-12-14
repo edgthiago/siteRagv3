@@ -169,7 +169,7 @@ OnIniciar:
 		announce .npc$ + " " + .bn$ + " escapou do castelo " + .cnome$ + ". A guild " + .gnome$ + " não conseguiu derrotá-lo a tempo.", bc_all;
 		query_sql("UPDATE castelo_real_desafios SET fim=NOW(), status='derrota', tempo_s=" + .@seg + " WHERE id=" + .ed);
 	}
-	query_sql("INSERT INTO castelo_real_guilds (guild_id, guild_nome, vitorias, derrotas, melhor_tempo_s, ultima) VALUES (" + .gid + ", '" + escape_sql(.gnome$) + "', " + .@vitoria + ", " + (1 - .@vitoria) + ", " + (.@vitoria ? .@seg : "NULL") + ", NOW()) ON DUPLICATE KEY UPDATE guild_nome=VALUES(guild_nome), vitorias=vitorias+" + .@vitoria + ", derrotas=derrotas+" + (1 - .@vitoria) + ", melhor_tempo_s=" + (.@vitoria ? "IF(melhor_tempo_s IS NULL OR " + .@seg + " < melhor_tempo_s, " + .@seg + ", melhor_tempo_s)" : "melhor_tempo_s") + ", última=NOW()");
+	query_sql("INSERT INTO castelo_real_guilds (guild_id, guild_nome, vitorias, derrotas, melhor_tempo_s, ultima) VALUES (" + .gid + ", '" + escape_sql(.gnome$) + "', " + .@vitoria + ", " + (1 - .@vitoria) + ", " + (.@vitoria ? .@seg : "NULL") + ", NOW()) ON DUPLICATE KEY UPDATE guild_nome=VALUES(guild_nome), vitorias=vitorias+" + .@vitoria + ", derrotas=derrotas+" + (1 - .@vitoria) + ", melhor_tempo_s=" + (.@vitoria ? "IF(melhor_tempo_s IS NULL OR " + .@seg + " < melhor_tempo_s, " + .@seg + ", melhor_tempo_s)" : "melhor_tempo_s") + ", ultima=NOW()");
 	sleep 15000;
 	callsub S_Encerrar;
 	end;
@@ -350,5 +350,25 @@ OnInit:
 	}
 	freeloop(0);
 	debugmes "[Desafio Real] castelo " + .map$ + "; " + .mvpn + " MVPs elegíveis.";
+	end;
+}
+
+// ---- NPC na Sala de Eventos (sec_in02): entrar, situação, ranking e, para GM, iniciar na hora (teste) ----
+sec_in02,145,170,4	script	Desafio Real#sala	4_M_SALVATION,{
+	.@e$ = "Desafio_Real";
+	mes "[Desafio Real]";
+	mes "Um MVP invade o castelo da semana. Só a guild dona do castelo entra e divide o prêmio.";
+	mes "Horário: todo dia às 20:30 (Brasília).";
+	mes "Agora: " + (getvariableofnpc(.start, .@e$) ? "^00AA00em andamento^000000" : "^777777fechado^000000");
+	next;
+	switch (select("Entrar no castelo:Situação e castelo da semana:Ranking de guilds:" + (getgroupid() >= 99 ? "^FF0000[GM] Iniciar agora (teste)^000000" : "") + ":Sair")) {
+	case 1: .@l$ = "OnEventJoin"; break;
+	case 2: .@l$ = "OnEventInfo"; break;
+	case 3: .@l$ = "OnEventRank"; break;
+	case 4: .@l$ = "OnIniciar"; break;
+	default: close;
+	}
+	close2;
+	doevent .@e$ + "::" + .@l$;
 	end;
 }
