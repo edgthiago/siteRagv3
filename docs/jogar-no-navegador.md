@@ -48,6 +48,13 @@ RemoteClient-PHP + GRFs + `php doctor.php`, serviço do wsproxy, `/jogar/` no Ca
 `C:\ragnaverse\caddy-jogar.caddy`). Antes de recarregar, roda `caddy validate`; depois confere que o site responde
 200 e que `/jogar/` pede senha. Se o Caddyfile der erro ou o site parar, **volta o original sozinho**.
 
+A conferência também olha o **conteúdo** do 401: sem senha, `/jogar/` e `/jogar/Online.js` têm que voltar 401
+**vazios**. Se voltarem 401 com o arquivo inteiro (achado em 14/12/2026: `Online.js` com 13 MB), a senha não protege
+nada. A causa provável é o `handle_errors` do Caddyfile servir arquivos para qualquer erro, 401 incluído. Correção
+(na VPS, com backup): no `handle_errors`, servir a página de erro só para 404
+(`@404 expression {err.status_code} == 404`) e responder os outros códigos com `respond {err.status_code}`. Depois,
+`caddy validate`, reload e rodar `.\install-robrowser.ps1` sem argumento (o diagnóstico repete essa conferência).
+
 ## Desfazer
 
 ```powershell
