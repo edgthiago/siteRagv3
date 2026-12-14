@@ -4,6 +4,10 @@ Resumo do que foi mexido no rAthena (NPCs, eventos, sistemas, rates). Uma entrad
 Como registrar: `ragnarok-vps/GUIA-MUDANCAS.md`. Detalhes completos (arquivos antes/depois) ficam na VPS em `C:\backups\mudancas\<data_hora>\`.
 Nunca coloque senhas aqui: o repositório é público.
 
+## 2026-12-14 — Rates 50x/50x/20x e EXP do ROTD corrigida
+- Decisão do dono: EXP base/classe 50x, drop 20x (comuns e MVP), carta ~0,5% (mini-chefe ~0,3%, MVP ~0,1%, teto 5%). Antes: 1000x/1000x, drop 10000x. Em `conf\import\battle_conf.txt` (fora do Git); backup `battle_conf.txt.bak-rates50x-20261214-1455` e zip `C:\backups\rates50x-20261214.zip`. Map-server reiniciado às 14:56.
+- ROTD: o bônus multiplicava a EXP pela rate duas vezes (o rAthena já guarda a EXP dos monstros multiplicada). Com 1000x dava 1000 vezes a EXP normal; agora dá os +100% prometidos. Arquivo: `server/npc/rotd.txt`. Para valer: `@reloadscript` ou restart do map-server.
+
 ## 2026-12-06 — MVP morto continua morto depois de reiniciar o servidor
 - Antes, todo restart do map-server fazia todos os MVPs nascerem na hora. Agora o servidor grava a morte de cada MVP (mapa, posição, hora e quem matou) e, ao subir, só deixa nascer quem já cumpriu o tempo de respawn; os outros esperam o tempo que faltava e a lápide é refeita no mesmo lugar.
 - Lápide do MVP aparece em 1 segundo (antes, 9): `mvp_tomb_delay: 1000` em `conf\import\battle_conf.txt` (fora do Git).
