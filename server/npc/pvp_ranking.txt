@@ -252,7 +252,7 @@ L_Premiar:
 		deletearray .@it;
 		deletearray .@am;
 		if ($@pvp_prem_ticket[.@i] > 0) { .@it[.@qt] = $@pvp_prem_ticket[.@i]; .@am[.@qt] = 1; ++.@qt; }
-		if ($@pvp_prem_coin[.@i] > 0) { .@it[.@qt] = Poring_Coin; .@am[.@qt] = $@pvp_prem_coin[.@i]; ++.@qt; }
+		if ($@pvp_prem_coin[.@i] > 0) { .@it[.@qt] = 7539; .@am[.@qt] = $@pvp_prem_coin[.@i]; ++.@qt; }
 		.@corpo$ = "Parabéns! Você ficou em " + (.@i + 1) + "º lugar no Ranking PvP (" + .@per$ + ") com " + .@kills[.@i] + " vitórias. Prêmio: " + .@txt$ + ".";
 		if (.@qt > 0) mail .@cid[.@i], "Ranking PvP", "Prêmio Top " + (.@i + 1) + " PvP", .@corpo$, 0, .@it, .@am;
 		else mail .@cid[.@i], "Ranking PvP", "Top " + (.@i + 1) + " PvP", .@corpo$;

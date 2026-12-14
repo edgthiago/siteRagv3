@@ -145,7 +145,7 @@ L_Premiar:
 		deletearray .@it;
 		deletearray .@am;
 		if (.prem_ticket[.@i] > 0) { .@it[.@qt] = .prem_ticket[.@i]; .@am[.@qt] = 1; ++.@qt; }
-		if (.prem_coin[.@i] > 0) { .@it[.@qt] = Poring_Coin; .@am[.@qt] = .prem_coin[.@i]; ++.@qt; }
+		if (.prem_coin[.@i] > 0) { .@it[.@qt] = 7539; .@am[.@qt] = .prem_coin[.@i]; ++.@qt; }
 		.@corpo$ = "Parabéns! Você ficou em " + (.@i + 1) + "º lugar no Ranking MVP (" + .@per$ + ") com " + .@kills[.@i] + " MVPs. Prêmio: " + .@txt$ + ".";
 		if (.@qt > 0) mail .@cid[.@i], "Ranking MVP", "Prêmio Top " + (.@i + 1) + " MVP", .@corpo$, 0, .@it, .@am;
 		else mail .@cid[.@i], "Ranking MVP", "Top " + (.@i + 1) + " MVP", .@corpo$;

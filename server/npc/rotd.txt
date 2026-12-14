@@ -109,7 +109,9 @@ OnMinute00:
 		set .@n,0;
 		for ( set .@i,0; .@i < .rotd_size; set .@i,.@i + 1 )
 			if ( $rotd_bid[.@i] == .@max ) { set .@win[.@n],.@i; set .@n,.@n + 1; }
-		set $today_rotd,.@win[rand( .@n )];
+		// rand(1) da erro e ENCERRA o script neste rAthena: com 1 so vencedor a raca nao mudava e os lances nunca zeravam
+		if ( .@n > 1 ) set $today_rotd,.@win[rand( .@n )];
+		else set $today_rotd,.@win[0];
 		announce "[ROTD] A raça da hora é: "+$rotd$[$today_rotd]+", vencedora do leilão com "+callfunc("F_InsertComma",.@max)+" zeny! Mate-os para ganhar "+.exp_bonus+"% de EXP extra!",bc_all;
 	} else {
 		set .@old,$today_rotd;

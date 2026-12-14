@@ -30,7 +30,8 @@ OnIniciar:
 		end;
 	}
 	.@gm = playerattached();
-	.@gmname$ = strcharinfo(0);                  // quem chamou (@mvpstart) recebe o motivo se nao der para iniciar
+	.@gmname$ = "";                  // strcharinfo sem jogador ENCERRA o script (o horario automatico nao comecava)
+	if (.@gm) .@gmname$ = strcharinfo(0);
 	if (.@gm) detachrid;
 	if (.mvpn < 2) {
 		debugmes "[MVP vs MVP] Menos de 2 MVPs na lista; evento não iniciado.";

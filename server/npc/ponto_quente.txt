@@ -26,7 +26,8 @@ OnIniciar:
 		end;
 	}
 	.@gm = playerattached();
-	.@gmname$ = strcharinfo(0);
+	.@gmname$ = "";                  // strcharinfo sem jogador ENCERRA o script (o horario automatico nao comecava)
+	if (.@gm) .@gmname$ = strcharinfo(0);
 	if (.@gm) detachrid;
 	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
 	if (!.@forcar && (agitcheck() || agitcheck2())) {
@@ -144,7 +145,7 @@ S_Pagar:
 	.@aid = getarg(0);
 	.@v = getarg(1);
 	if (isloggedin(.@aid) && attachrid(.@aid)) {
-		getitem Poring_Coin, .@v;
+		getitem 7539, .@v;    // 7539 = Poring Coin (o nome Poring_Coin nao vale aqui: virava item 0 e o premio nao saia)
 		message strcharinfo(0), getarg(2);
 		detachrid;
 		return;
@@ -157,7 +158,7 @@ OnPCLoginEvent:
 	if ($pontoquente_pend[.@aid] > 0) {
 		.@v = $pontoquente_pend[.@aid];
 		$pontoquente_pend[.@aid] = 0;
-		getitem Poring_Coin, .@v;
+		getitem 7539, .@v;    // 7539 = Poring Coin (o nome Poring_Coin nao vale aqui: virava item 0 e o premio nao saia)
 		dispbottom "[Ponto Quente] Você recebeu " + .@v + " Poring Coin do evento.";
 	}
 	end;

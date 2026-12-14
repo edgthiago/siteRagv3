@@ -61,7 +61,7 @@ OnPCBaseLvUpEvent:
 	$corrida99_data$[.@p] = gettimestr("%d/%m/%Y %H:%M", 21);
 	.@qt = 0;
 	if (.prem_ticket[.@p] > 0) { .@it[.@qt] = .prem_ticket[.@p]; .@am[.@qt] = 1; ++.@qt; }
-	if (.prem_coin[.@p] > 0) { .@it[.@qt] = Poring_Coin; .@am[.@qt] = .prem_coin[.@p]; ++.@qt; }
+	if (.prem_coin[.@p] > 0) { .@it[.@qt] = 7539; .@am[.@qt] = .prem_coin[.@p]; ++.@qt; }
 	.@txt$ = callfunc("F_Corrida99Premio", .@p);
 	.@corpo$ = "Parabéns! Você foi o " + (.@p + 1) + "º a chegar ao nível 99 transcendido. Prêmio: " + .@txt$ + ".";
 	if (.@qt > 0) mail getcharid(0), "Corrida 99", "Prêmio " + (.@p + 1) + "º lugar", .@corpo$, 0, .@it, .@am;
