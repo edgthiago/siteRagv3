@@ -877,3 +877,20 @@ a.mural-title:hover { color: var(--gold-1); }
 }
 .kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 640px) { .kpis-3 { grid-template-columns: 1fr; } .kpis-3 .kpi:first-child { grid-column: auto; } }
+
+/* Monstros e itens do jogo nos cartoes, na agenda e no Cronometro de MVP (assets/jogo/mob/<id>.png, sprites do cliente).
+   Sprites grandes (MVPs) sao reduzidos para caber em 40px; os icones de item (24px) ficam sem borrar. */
+.mob-ico { width: 40px; height: 40px; object-fit: contain; object-position: center bottom; flex: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55)); }
+.ico-jogo { width: 24px; height: 24px; flex: none; image-rendering: pixelated; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.card h3 > .mob-ico, .card h3 > .ico-jogo { vertical-align: middle; margin-right: 10px; }
+.cols-3 .card-link h3 > .mob-ico, .cols-3 .card-link h3 > .ico-jogo { margin-right: 2px; }
+.card-link:hover h3 > .mob-ico { transform: translateY(-3px); }
+.mob-ico { transition: transform .2s; }
+.ev-nome, .mt-mvp { display: inline-flex; align-items: center; gap: 12px; }
+.ev-nome .mob-ico { width: 32px; height: 32px; }
+.agenda-list h3 { display: flex; align-items: center; gap: 10px; }
+.mt-mvp .mob-ico { width: 48px; height: 48px; }
+.top-list li.top-empty::before { content: ''; display: inline-block; width: 28px; height: 28px; margin-right: 10px; vertical-align: middle;
+  background: url("../assets/jogo/mob/1031.png") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+@media (prefers-reduced-motion: reduce) { .mob-ico { transition: none; } .card-link:hover h3 > .mob-ico { transform: none; } }
+#agenda-dia { min-width: 0; } /* so 2 colunas: cabe no celular sem rolar para o lado */
