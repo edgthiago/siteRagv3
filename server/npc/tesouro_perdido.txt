@@ -182,7 +182,7 @@ prt_fild01,10,10,0	script	Tesouro#prt_fild01	1_ETC_01,{
 	}
 	getitem Poring_Coin, .@moedas;
 	.@primeiro = (.@pos == 0) ? 1 : 0;
-	query_sql("INSERT INTO tesouro_ranking (account_id, nome, tesouros, premios, ultima) VALUES (" + getcharid(3) + ", '" + escape_sql(strcharinfo(0)) + "', " + .@primeiro + ", 1, NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), tesouros=tesouros+" + .@primeiro + ", prêmios=prêmios+1, última=NOW()");
+	query_sql("INSERT INTO tesouro_ranking (account_id, nome, tesouros, premios, ultima) VALUES (" + getcharid(3) + ", '" + escape_sql(strcharinfo(0)) + "', " + .@primeiro + ", 1, NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), tesouros=tesouros+" + .@primeiro + ", premios=premios+1, ultima=NOW()");
 	mes "Você abriu o tesouro! Foi o " + (.@pos + 1) + "º a chegar.";
 	mes "Prêmio: ^0000FF" + .@moedas + " Poring Coin^000000.";
 	close;
@@ -199,3 +199,22 @@ pay_fild04,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#pay_fild04	1_ETC_01
 moc_fild01,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#moc_fild01	1_ETC_01
 moc_fild07,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#moc_fild07	1_ETC_01
 cmd_fild01,10,10,0	duplicate(Tesouro#prt_fild01)	Tesouro#cmd_fild01	1_ETC_01
+
+// ---- NPC na Sala de Eventos (sec_in02): pistas, ranking e, para GM, iniciar na hora (teste) ----
+sec_in02,139,170,4	script	Tesouro Perdido#sala	4_F_EDEN_MASTER,{
+	.@e$ = "Tesouro_Evento";
+	mes "[Tesouro Perdido]";
+	mes "Um baú é escondido num mapa aberto do mundo e as pistas saem a cada 90 segundos. Quem achar primeiro ganha Poring Coin.";
+	mes "Horários: 15:45 e 21:20 (Brasília).";
+	mes "Agora: " + (getvariableofnpc(.start, .@e$) ? "^00AA00em andamento^000000" : "^777777fechado^000000");
+	next;
+	switch (select("Ver as pistas:Ranking:" + (getgroupid() >= 99 ? "^FF0000[GM] Iniciar agora (teste)^000000" : "") + ":Sair")) {
+	case 1: .@l$ = "OnEventInfo"; break;
+	case 2: .@l$ = "OnEventRank"; break;
+	case 3: .@l$ = "OnIniciar"; break;
+	default: close;
+	}
+	close2;
+	doevent .@e$ + "::" + .@l$;
+	end;
+}

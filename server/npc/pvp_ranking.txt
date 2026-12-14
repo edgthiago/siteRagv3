@@ -17,7 +17,7 @@
 //= (pvpm_lang), os comandos por sussurro (!warp, !ban...), os sons do Unreal Tournament (o cliente
 //= nao tem os .wav), o ranking de GvG/WoE e o ganho de EXP por kill; acrescentados estatuas,
 //= premio mensal, Hall da Fama, anti-abuso e o site (ranking-pvp.html).
-//= Arena 2 usa pvp_n_1-5, o mesmo mapa do evento_pvp.txt (desligado): se ligar aquele evento, troque um dos dois.
+//= Arena 2 usa pvp_n_1-5. O evento_pvp.txt usa outro mapa (pvp_n_6-5) para nao misturar os dois.
 
 -	script	pvpladder	-1,{
 

@@ -334,3 +334,23 @@ OnInit:
 	debugmes "[Invasão de MVP] " + .mvpn + " MVPs elegíveis, " + getarraysize(.add) + " tipos de esbirro.";
 	end;
 }
+
+// ---- NPC na Sala de Eventos (sec_in02): entrar, situação, ranking e, para GM, iniciar na hora (teste) ----
+sec_in02,136,170,4	script	Invasão de MVP#sala	1112,{
+	.@e$ = "Invasao_MVP";
+	mes "[Invasão de MVP]";
+	mes "Um MVP sorteado invade a arena e todos lutam juntos contra o relógio. Prêmio: Poring Coin.";
+	mes "Horários: 17:00 e 21:45 (Brasília).";
+	mes "Agora: " + (getvariableofnpc(.start, .@e$) ? "^00AA00em andamento^000000" : "^777777fechado^000000");
+	next;
+	switch (select("Entrar na arena:Situação agora:Ranking:" + (getgroupid() >= 99 ? "^FF0000[GM] Iniciar agora (teste)^000000" : "") + ":Sair")) {
+	case 1: .@l$ = "OnEventJoin"; break;
+	case 2: .@l$ = "OnEventInfo"; break;
+	case 3: .@l$ = "OnEventRank"; break;
+	case 4: .@l$ = "OnIniciar"; break;
+	default: close;
+	}
+	close2;
+	doevent .@e$ + "::" + .@l$;
+	end;
+}

@@ -131,7 +131,7 @@ S_Premiar:
 		if (.p_pts[.@k] < .pts_min) .@moedas = 0;
 		.@vit = (.@i == 0 && .@moedas > 0) ? 1 : 0;
 		.@pod = (.@i < 3 && .@moedas > 0) ? 1 : 0;
-		query_sql("INSERT INTO pontoquente_ranking (account_id, nome, vitorias, podios, participacoes, pontos_total, ultima) VALUES (" + .p_aid[.@k] + ", '" + escape_sql(.p_nome$[.@k]) + "', " + .@vit + ", " + .@pod + ", 1, " + .p_pts[.@k] + ", NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), vitorias=vitorias+" + .@vit + ", pódios=pódios+" + .@pod + ", participações=participações+1, pontos_total=pontos_total+" + .p_pts[.@k] + ", última=NOW()");
+		query_sql("INSERT INTO pontoquente_ranking (account_id, nome, vitorias, podios, participacoes, pontos_total, ultima) VALUES (" + .p_aid[.@k] + ", '" + escape_sql(.p_nome$[.@k]) + "', " + .@vit + ", " + .@pod + ", 1, " + .p_pts[.@k] + ", NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), vitorias=vitorias+" + .@vit + ", podios=podios+" + .@pod + ", participacoes=participacoes+1, pontos_total=pontos_total+" + .p_pts[.@k] + ", ultima=NOW()");
 		if (.@moedas > 0) callsub S_Pagar, .p_aid[.@k], .@moedas, "[Ponto Quente] Você fez " + .p_pts[.@k] + " pontos e ganhou " + .@moedas + " Poring Coin.";
 	}
 	.@w = .@ord[0];
@@ -216,4 +216,23 @@ S_Mapa:
 	.nome$[.mapn] = getarg(1);
 	.mapn++;
 	return;
+}
+
+// ---- NPC na Sala de Eventos (sec_in02): situação, ranking e, para GM, iniciar na hora (teste) ----
+sec_in02,142,170,4	script	Ponto Quente#sala	4_M_JOB_KNIGHT1,{
+	.@e$ = "Ponto_Quente";
+	mes "[Ponto Quente]";
+	mes "Uma zona que muda de lugar num mapa sorteado: quem fica mais tempo dentro dela ganha Poring Coin.";
+	mes "Horários: 11:00 e 17:30 (Brasília).";
+	mes "Agora: " + (getvariableofnpc(.start, .@e$) ? "^00AA00em andamento^000000" : "^777777fechado^000000");
+	next;
+	switch (select("Situação e ponto atual:Ranking:" + (getgroupid() >= 99 ? "^FF0000[GM] Iniciar agora (teste)^000000" : "") + ":Sair")) {
+	case 1: .@l$ = "OnEventInfo"; break;
+	case 2: .@l$ = "OnEventRank"; break;
+	case 3: .@l$ = "OnIniciar"; break;
+	default: close;
+	}
+	close2;
+	doevent .@e$ + "::" + .@l$;
+	end;
 }

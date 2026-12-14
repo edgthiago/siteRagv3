@@ -386,3 +386,22 @@ OnInit:
 	debugmes "[Guerra de MVPs] " + .mvpn + " MVPs na lista do torneio.";
 	end;
 }
+
+// ---- NPC na Sala de Eventos (sec_in02): entrar, ranking e, para GM, iniciar na hora (teste) ----
+sec_in02,133,170,4	script	Guerra de MVPs#sala	1039,{
+	.@e$ = "Guerra_MVP";
+	mes "[Guerra de MVPs]";
+	mes "Torneio de 8 MVPs em mata-mata. Você assiste na sala e aposta em cada luta (lá dentro: @guerrabet).";
+	mes "Horário: sábado às 21:00 (Brasília).";
+	mes "Agora: " + (getvariableofnpc(.start, .@e$) ? "^00AA00em andamento^000000" : "^777777fechado^000000");
+	next;
+	switch (select("Entrar na sala do torneio:Ranking de apostadores:" + (getgroupid() >= 99 ? "^FF0000[GM] Iniciar agora (teste)^000000" : "") + ":Sair")) {
+	case 1: .@l$ = "OnEventJoin"; break;
+	case 2: .@l$ = "OnEventRank"; break;
+	case 3: .@l$ = "OnIniciar"; break;
+	default: close;
+	}
+	close2;
+	doevent .@e$ + "::" + .@l$;
+	end;
+}
