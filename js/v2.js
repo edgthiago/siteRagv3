@@ -611,7 +611,7 @@
     { n: 'Poring Bomba', b: 'poring-bomba', mob: 1904, h: ['14:30', '18:30'], d: 'Fuja dos Porings Bomba por 5 rodadas. Entre com @bomb.' },
     { n: 'Evento Tarô', b: 'taro', mob: 1120, h: ['15:00', '19:30'], d: 'Tire uma carta do tarô e teste a sua sorte.' },
     { n: 'Arena de Caça', b: 'arena-de-caca', mob: 1023, h: ['15:30'], d: 'Cace os monstros da arena e troque os pontos por itens.' },
-    { n: 'MVP vs MVP', b: 'mvp-vs-mvp', mob: 1039, h: ['16:00', '20:00'], d: 'Dois MVPs lutam entre si. Aposte 300.000z em um deles e leve 1.500.000z se acertar. Entre com @mvpjoin.' },
+    { n: 'MVP vs MVP', b: 'mvp-vs-mvp', mob: 1039, h: ['16:00', '20:00'], d: 'Dois MVPs lutam entre si. Aposte 50.000z em um deles e leve 250.000z se acertar. Entre com @mvpjoin.' },
     { n: 'Devil Square', b: 'devil-square', mob: 1101, h: ['19:00'], d: 'Sobreviva às ondas de monstros e chefes até os baús do tesouro.' }
   ];
   var BRT = -3 * 3600e3, EM_ANDAMENTO = 15 * 60e3;
