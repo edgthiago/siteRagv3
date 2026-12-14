@@ -11,6 +11,9 @@ for f in sorted(glob.glob(os.path.join(raiz, 'saida', '*.png'))):
     if slug.startswith('bg-'):  # banners da Battleground: assets/battleground/<modo>.webp
         slug, pasta = slug[3:], os.path.join(dest, '..', 'battleground')
         os.makedirs(pasta, exist_ok=True)
+    elif slug.startswith('wiki-'):  # banners da Wiki: assets/wiki/<guia>.webp
+        slug, pasta = slug[5:], os.path.join(dest, '..', 'wiki')
+        os.makedirs(pasta, exist_ok=True)
     im = Image.open(f).convert('RGB')
     im.save(os.path.join(pasta, slug + '.webp'), 'WEBP', quality=82, method=6)
     im.resize((640, 267), Image.LANCZOS).save(os.path.join(pasta, slug + '-640.webp'), 'WEBP', quality=80, method=6)

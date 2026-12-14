@@ -109,6 +109,31 @@ CENAS.push(
     spr: [ m(1192, 745, 60, 1.6, { glow: '#ff9a3d' }), m(1028, 590, 40, 1.7, { ...AZ, f: 1 }), m(1028, 900, 40, 1.7, VM) ] },
 );
 
+// Wiki: slug wiki-* (webp.py grava em assets/wiki/). Sem numeros que mudam (rates, precos): a arte nao envelhece.
+const KW = 'Wiki do RagnaVerse';
+CENAS.push(
+  { slug: 'wiki-comandos', kick: KW, nome: 'Comandos do jogador', sub: 'Tudo o que você pode digitar no chat',
+    cor: ['#5fd3ff', '#ffb224'], extra: 'chat',
+    spr: [ m(1063, 905, 40, 2.4, { f: 1 }), it('manual-de-combate.png', 880, 200, 3, { rot: 12, glow: '#ffe29a' }) ] },
+  { slug: 'wiki-vip', kick: KW, nome: 'VIP', sub: 'Bônus e conforto. Opcional',
+    cor: ['#ffb224', '#ff6fa8'], extra: 'raios',
+    spr: [ it('coroa.png', 735, 170, 5.2, { glow: '#ffe29a' }), m(1096, 600, 50, 2.6, { f: 1 }), m(1090, 880, 50, 2.4),
+      it('moeda-ouro.png', 560, 230, 1.8, { rot: -15 }), it('moeda-ouro.png', 910, 250, 2, { rot: 12 }) ] },
+  { slug: 'wiki-servidor', kick: KW, nome: 'Ficha do servidor', sub: 'Modo, rates e mecânicas, lidos do servidor',
+    cor: ['#5f8bff', '#ffb224'], extra: 'ficha',
+    spr: [ it('emperium.png', 870, 120, 3.6, { glow: '#ffe29a' }), m(1002, 905, 40, 2.2, { f: 1 }) ] },
+  { slug: 'wiki-upar', kick: KW, nome: 'Onde upar do 1 ao 99', sub: 'Os melhores mapas de cada faixa de nível',
+    cor: ['#38d9a0', '#ffb224'], extra: 'escada',
+    spr: [ m(1002, 530, 30, 1.8), m(1113, 630, 75, 1.9), m(1063, 730, 120, 1.8), m(1023, 830, 165, 1.1), m(1219, 920, 210, .5, { glow: '#ffcf5a' }) ] },
+  { slug: 'wiki-rankings', kick: KW, nome: 'Rankings', sub: 'Quem está no topo do servidor',
+    cor: ['#ffb224', '#5f8bff'], extra: 'podio',
+    spr: [ m(1002, 735, 175, 2.6, { glow: '#ffd36b' }), m(1113, 610, 128, 2.2, { f: 1 }), m(1031, 860, 100, 2.2),
+      it('coroa.png', 735, 285, 3, { glow: '#ffe29a' }) ] },
+  { slug: 'wiki-pvp', kick: KW, nome: 'Arena PvP', sub: 'Entre com @arena e suba no ranking',
+    cor: ['#ff4d4d', '#ffb224'], extra: 'versus',
+    spr: [ m(1132, 600, 45, 1.5, { glow: '#ff6b5b', f: 1 }), m(1268, 875, 45, 1.4, { glow: '#ffb224' }) ] },
+);
+
 const extras = {
   raios: c => `<div class="raios" style="--c:${c[1]}"></div>`,
   dados: () => {
@@ -126,6 +151,10 @@ const extras = {
   bases: () => '<div class="lado az"></div><div class="lado vm"></div>' + [560, 735, 910].map(x => `<div class="base" style="left:${x}px"></div>`).join(''),
   castelo: () => '<div class="muralha"></div><div class="raios" style="--c:#ffd36b"></div>',
   caveiras: () => '<div class="fogo"></div>' + [[540, 250, '#7fb8ff'], [640, 300, '#7fb8ff'], [840, 290, '#ff7f7f'], [930, 230, '#ff7f7f'], [700, 200, '#7fb8ff']].map(([x, y, c]) => `<div class="cav" style="left:${x}px;top:${400 - y}px;--c:${c}">☠</div>`).join(''),
+  chat: () => '<div class="chat">' + ['@eventos', '@joinbg', '@arena', '@mvpjoin'].map((c, i) => `<p style="--i:${i}"><b>${c}</b></p>`).join('') + '</div>',
+  ficha: () => '<div class="ficha">' + ['Modo', 'Rates', 'Status', 'ASPD'].map((l, i) => `<p><span>${l}</span><i style="width:${[78, 92, 64, 70][i]}%"></i></p>`).join('') + '</div>',
+  escada: () => [0, 1, 2, 3, 4].map(i => `<div class="degrau" style="left:${480 + i * 100}px;height:${30 + i * 45}px"></div>`).join('') + '<div class="seta-99">1 → 99</div>',
+  podio: () => '<div class="podio p2"><b>2</b></div><div class="podio p1"><b>1</b></div><div class="podio p3"><b>3</b></div>',
   inferno: () => '<div class="fogo"></div>',
 };
 
@@ -223,6 +252,20 @@ h1 { font: 900 ${c.nome.length > 14 ? 54 : c.nome.length > 10 ? 58 : 66}px/1.02 
   background-size: 100% 100%, 100% 22px; background-repeat: no-repeat; }
 .cav { position: absolute; transform: translate(-50%, -50%); font: 400 54px/1 'DejaVu Sans', sans-serif; color: var(--c); z-index: 2;
   text-shadow: 0 0 14px var(--c), 0 0 30px var(--c), 0 3px 0 rgba(0,0,0,.6); }
+.chat { position: absolute; left: 560px; top: 70px; width: 260px; padding: 14px 18px; border-radius: 14px; z-index: 3;
+  background: rgba(8,12,34,.82); border: 1px solid rgba(95,211,255,.45); box-shadow: 0 14px 30px rgba(0,0,0,.5), 0 0 24px rgba(95,211,255,.2); }
+.chat p { font: 700 24px/1.55 'DejaVu Sans Mono', monospace; color: #cfe9ff; }
+.chat p::before { content: '> '; color: #5fd3ff; } .chat b { color: #ffc652; }
+.ficha { position: absolute; left: 520px; top: 80px; width: 300px; padding: 18px 20px; border-radius: 14px; z-index: 3;
+  background: rgba(8,12,34,.82); border: 1px solid rgba(255,198,82,.4); box-shadow: 0 14px 30px rgba(0,0,0,.5); display: grid; gap: 14px; }
+.ficha p { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 12px; font: 700 17px/1 'Figtree', sans-serif; color: #dfe6ff; }
+.ficha i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #ffb224, #ffe29a); box-shadow: 0 0 10px rgba(255,178,36,.5); }
+.degrau { position: absolute; bottom: 0; width: 100px; background: linear-gradient(180deg, #2b3a7a, #18204a); border-top: 3px solid #38d9a0; box-shadow: inset 0 0 0 1px rgba(160,180,255,.15); }
+.seta-99 { position: absolute; left: 520px; top: 60px; font: 900 40px/1 'Cinzel', serif; color: #ffe29a; text-shadow: 0 0 16px rgba(255,178,36,.6), 0 3px 0 #3a1d00; }
+.podio { position: absolute; bottom: 0; width: 130px; transform: translateX(-50%); background: linear-gradient(180deg, #2b3a7a, #141b42);
+  border-top: 4px solid var(--c); display: grid; justify-items: center; padding-top: 10px; box-shadow: 0 0 30px rgba(0,0,0,.4); }
+.podio b { font: 900 34px/1 'Cinzel', serif; color: var(--c); text-shadow: 0 0 12px var(--c); }
+.p1 { left: 735px; height: 175px; --c: #ffd36b; } .p2 { left: 610px; height: 128px; --c: #d6deff; } .p3 { left: 860px; height: 100px; --c: #ff9a5b; }
 </style></head><body><div class="b">
 <div class="estrelas"></div>${(extras[c.extra] || (() => ''))(c.cor)}<div class="chao"></div>
 ${c.spr.map(sprite).join('\n')}

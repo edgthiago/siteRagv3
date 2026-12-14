@@ -937,3 +937,7 @@ a.mural-title:hover { color: var(--gold-1); }
 a.ev-card { color: inherit; text-decoration: none; }
 a.ev-card .ev-hora { margin-top: 4px; }
 a.ev-card .ev-hora::after { content: ' →'; }
+/* Wiki (14/12): banner no topo dos cartoes de Guias */
+.card .card-banner { display: block; width: calc(100% + 48px); max-width: none; height: auto; aspect-ratio: 960 / 400; object-fit: cover;
+  margin: -24px -24px 16px; border-radius: 17px 17px 0 0; border-bottom: 1px solid rgba(255, 198, 82, .25); }
+.card-link:hover .card-banner { filter: brightness(1.08); }
