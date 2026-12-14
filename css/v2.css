@@ -737,8 +737,8 @@ a.mural-title:hover { color: var(--gold-1); }
 .ticker { display: flex; align-items: center; margin-top: 18px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 178, 36, .25);
   background: linear-gradient(90deg, rgba(255, 178, 36, .1), rgba(17, 24, 58, .8) 18%); box-shadow: 0 12px 34px rgba(0, 0, 0, .3); }
 .ticker-label { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; font: 800 .78rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-1); border-right: 1px solid rgba(255, 178, 36, .25); background: rgba(10, 15, 36, .55); }
-.ticker-label .dot { background: #ff5d5d; box-shadow: 0 0 0 0 rgba(255, 93, 93, .6); animation: pingv 1.6s infinite; }
-@keyframes pingv { 70% { box-shadow: 0 0 0 8px rgba(255, 93, 93, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 93, 93, 0); } }
+.ticker-label .dot { background: var(--ok, #38d9a0); box-shadow: 0 0 0 0 rgba(56, 217, 160, .6); animation: pingv 1.6s infinite; }
+@keyframes pingv { 70% { box-shadow: 0 0 0 8px rgba(56, 217, 160, 0); } 100% { box-shadow: 0 0 0 0 rgba(56, 217, 160, 0); } }
 .ticker-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .ticker-track { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; animation: corre 40s linear infinite; }
 .ticker:hover .ticker-track { animation-play-state: paused; }
@@ -806,7 +806,7 @@ a.mural-title:hover { color: var(--gold-1); }
 :root { --glass: linear-gradient(180deg, rgba(30, 40, 92, .9), rgba(17, 24, 58, .94)); }
 .card, .kpi, .top-box, .journey li, .benefit, .news-item, .rm-item, .agenda-box, .spec, .steps li, .num-steps li, .hero-card, .goal, .class-card, .faq details, .table-wrap,
 .mural, .hero-badge, .hero-live .pill, .hero-next, .btn-ghost, .nav-dd-menu, .topbar, .dock { backdrop-filter: none; -webkit-backdrop-filter: none; }
-.topbar { background: rgba(10, 15, 36, .96); }
+.topbar { background: rgb(10, 15, 36); }
 .nav-dd-menu { background: #0e1531; }
 .hero-badge, .hero-next { background: rgba(10, 15, 36, .82); }
 .btn-ghost { background: rgba(20, 28, 66, .78); }

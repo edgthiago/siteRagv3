@@ -34,9 +34,9 @@
 .wiki .btn:hover { background: var(--amber-hi); text-decoration: none; }
 /* Mercado: abas e mural de lojas */
 .mk-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
-.mk-tabs a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); color: var(--muted); font-weight: 700; text-decoration: none; }
-.mk-tabs a:hover { color: var(--text); }
-.mk-tabs a[aria-current="page"] { color: var(--amber-ink); background: var(--amber); border-color: var(--amber); }
+.mk-tabs a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); color: var(--muted) !important; font-weight: 700; text-decoration: none; }
+.mk-tabs a:hover { color: var(--text) !important; text-decoration: none; }
+.mk-tabs a[aria-current="page"] { color: var(--amber-ink) !important; background: var(--amber); border-color: var(--amber); }
 .wiki .mk-loja { display: flex; flex-direction: column; gap: 8px; }
 .wiki .mk-loja h3 a { color: var(--amber-hi); }
 .mk-st { font-size: 13px; font-weight: 700; }
