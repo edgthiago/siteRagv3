@@ -335,6 +335,8 @@ window.ROConfigLocal = {
 	}],
 	// a janela de Presenca do cliente iRO quebrava a entrada no mapa (datas do CheckAttendance.lub); o servidor e pre-renovacao
 	enableCheckAttendance: false,
+	// botao de criar conta da tela de login abre o cadastro do FluxCP
+	registrationweb: 'https://$Dominio/fluxcp/?module=account&action=create',
 	forceUseAddress: true,
 	skipServerList: true,
 	skipIntro: true
