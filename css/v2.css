@@ -914,3 +914,17 @@ a.mural-title:hover { color: var(--gold-1); }
 .mvp-col-1 .mvp-espera { height: 150px; }
 .mvp-vazio .mvp-fig b { color: var(--muted); font-size: 1rem; }
 @media (max-width: 720px) { .mvp-fav { right: -18px; height: 48px; } .mvp-espera { height: 80px; } .mvp-col-1 .mvp-espera { height: 100px; } }
+
+/* Organizacao (revisao 14/12/2026): avisos "Em breve", listas e tabelas curtas das paginas de evento sem estilo solto no HTML */
+.aviso-breve { margin: 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--muted); font-size: .95rem; }
+.aviso-breve b { color: var(--amber); }
+.lista { margin: 0; padding-left: 22px; line-height: 1.8; color: #c5cfef; }
+.lista li + li { margin-top: 4px; }
+.cmd-table.cmd-table-curta { min-width: 0; }
+.intro-txt { margin: 0 0 18px; color: #c5cfef; line-height: 1.8; max-width: 80ch; }
+/* Abas (Mural da home e Rankings): no celular quebram em duas linhas em vez de esconder abas fora da tela */
+@media (max-width: 640px) {
+  .mural-tabs { flex-wrap: wrap; overflow-x: visible; padding: 0 6px; }
+  .mural-tabs [role="tab"] { padding: 14px 10px 12px; font-size: .8rem; }
+  .mural-all { margin-left: 0; padding: 10px; }
+}
