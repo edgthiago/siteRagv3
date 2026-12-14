@@ -55,13 +55,7 @@
         </div></section>
 
         <div class="wrap page-body">
-            <p class="note" style="border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--panel)"><b>Em breve:</b> o Desafio Real ainda não começou a acontecer. Esta página explica como vai funcionar. O histórico e o ranking abaixo começam vazios e se preenchem sozinhos.</p>
-
-            <section aria-labelledby="dr-cs">
-                <h2 id="dr-cs">O castelo da semana</h2>
-                <div id="dr-castelo"><p class="note">Carregando...</p></div>
-                <p class="note">Em cada WoE só um castelo é liberado. A guild que o conquista é a dona até a próxima WoE, e o castelo da semana muda quando a equipe libera outro.</p>
-            </section>
+            <p class="aviso-breve"><b>Em breve:</b> o Desafio Real ainda não começou a acontecer. Esta página explica como vai funcionar. O histórico e o ranking abaixo começam vazios e se preenchem sozinhos.</p>
 
             <section aria-labelledby="dr-oq">
                 <h2 id="dr-oq">O que é</h2>
@@ -69,9 +63,15 @@
                 <p class="note">O MVP é sorteado entre os que têm nível de 60 a 99 e vida base de até 1.500.000. Você só descobre quem é no anúncio.</p>
             </section>
 
+            <section aria-labelledby="dr-cs">
+                <h2 id="dr-cs">O castelo da semana</h2>
+                <div id="dr-castelo"><p class="note">Carregando...</p></div>
+                <p class="note">Em cada WoE só um castelo é liberado. A guild que o conquista é a dona até a próxima WoE, e o castelo da semana muda quando a equipe libera outro.</p>
+            </section>
+
             <section aria-labelledby="dr-pp">
                 <h2 id="dr-pp">Passo a passo</h2>
-                <ol style="line-height:1.8;color:#c5cfef;padding-left:22px">
+                <ol class="lista">
                     <li><b>Anúncio:</b> todo o servidor vê que o castelo foi invadido e qual guild pode defendê-lo.</li>
                     <li><b>Entrada (3 minutos):</b> os membros da guild dona digitam <code>@desafioreal</code> e são levados ao castelo.</li>
                     <li><b>Luta (até 15 minutos):</b> a vida do MVP cresce 50% por membro além do primeiro. Quando chega a 50%, ele chama a Guarda Real (2 guardas por membro, no máximo 10).</li>
@@ -83,7 +83,7 @@
             <section aria-labelledby="dr-pr">
                 <h2 id="dr-pr">Prêmios</h2>
                 <p>O prêmio é <img class="ico-jogo" src="/assets/jogo/poring-coin.png" alt="" width="24" height="24"><b>Poring Coin</b>, trocada na Loja de Eventos. O MVP e a Guarda Real <b>não dropam itens</b>, para não inflar a economia do servidor.</p>
-                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                <div class="table-wrap"><table class="cmd-table cmd-table-curta">
                     <thead><tr><th>Situação</th><th><img class="ico-jogo" src="/assets/jogo/poring-coin.png" alt="" width="24" height="24">Poring Coin</th></tr></thead>
                     <tbody>
                         <tr><td>Vitória: participação (menos de 3 mortes)</td><td>20</td></tr>
@@ -97,7 +97,7 @@
 
             <section aria-labelledby="dr-cmd">
                 <h2 id="dr-cmd">Comandos</h2>
-                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                <div class="table-wrap"><table class="cmd-table cmd-table-curta">
                     <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
                     <tbody>
                         <tr><td><code>@desafioreal</code></td><td>Entra no castelo (só membros da guild dona, na abertura) ou volta a ele depois de morrer.</td></tr>
@@ -129,6 +129,7 @@
                     <a href="/servidor.html">Servidor</a>
                     <a href="/wiki.html">Wiki</a>
                     <a href="/download.html">Download</a>
+                    <a href="/rankings.html">Rankings</a>
                     <a href="/noticias.html">Notícias</a>
                     <a href="/roadmap.html">Roadmap</a>
                     <a href="/eventos.html">Eventos</a>

@@ -55,7 +55,7 @@
         </div></section>
 
         <div class="wrap page-body">
-            <p class="note" style="border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--panel)"><b>Em breve:</b> a Invasão de MVP ainda não começou a acontecer. Esta página explica como vai funcionar. O histórico e o ranking abaixo começam vazios e se preenchem sozinhos a cada invasão.</p>
+            <p class="aviso-breve"><b>Em breve:</b> a Invasão de MVP ainda não começou a acontecer. Esta página explica como vai funcionar. O histórico e o ranking abaixo começam vazios e se preenchem sozinhos a cada invasão.</p>
 
             <section aria-labelledby="iv-oq">
                 <h2 id="iv-oq">O que é</h2>
@@ -70,7 +70,7 @@
 
             <section aria-labelledby="iv-pp">
                 <h2 id="iv-pp">Passo a passo</h2>
-                <ol style="line-height:1.8;color:#c5cfef;padding-left:22px">
+                <ol class="lista">
                     <li><b>Anúncio:</b> todo o servidor recebe o aviso com o nome e o nível do MVP.</li>
                     <li><b>Entrada (3 minutos):</b> digite <code>@invasaojoin</code> de qualquer lugar. Você é levado à arena. Dá para entrar só nesse período.</li>
                     <li><b>Contagem:</b> a entrada fecha e a arena anuncia quantos guerreiros entraram e quanta vida o MVP terá.</li>
@@ -83,7 +83,7 @@
             <section aria-labelledby="iv-dif">
                 <h2 id="iv-dif">Como a dificuldade se ajusta</h2>
                 <p>A vida do MVP cresce com o número de jogadores que entraram. O primeiro jogador conta 100% da vida normal do monstro, e cada jogador a mais soma 75%:</p>
-                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                <div class="table-wrap"><table class="cmd-table cmd-table-curta">
                     <thead><tr><th>Jogadores</th><th>Vida do MVP</th></tr></thead>
                     <tbody>
                         <tr><td>1</td><td>100%</td></tr>
@@ -98,7 +98,7 @@
 
             <section aria-labelledby="iv-fases">
                 <h2 id="iv-fases">As fases da luta</h2>
-                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                <div class="table-wrap"><table class="cmd-table cmd-table-curta">
                     <thead><tr><th>Quando</th><th>O que acontece</th></tr></thead>
                     <tbody>
                         <tr><td>100% a 67% da vida</td><td>Só o MVP, sem ajuda.</td></tr>
@@ -112,7 +112,7 @@
             <section aria-labelledby="iv-pr">
                 <h2 id="iv-pr">Prêmios</h2>
                 <p>O prêmio é <img class="ico-jogo" src="/assets/jogo/poring-coin.png" alt="" width="24" height="24"><b>Poring Coin</b>, a mesma moeda dos outros eventos, trocada na Loja de Eventos. O MVP e os esbirros <b>não dropam itens</b>, para não inflar a economia do servidor.</p>
-                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                <div class="table-wrap"><table class="cmd-table cmd-table-curta">
                     <thead><tr><th>Situação</th><th><img class="ico-jogo" src="/assets/jogo/poring-coin.png" alt="" width="24" height="24">Poring Coin</th></tr></thead>
                     <tbody>
                         <tr><td>Vitória: participação (menos de 3 mortes)</td><td>10</td></tr>
@@ -124,14 +124,9 @@
                 <p class="note">Quem morre pode voltar à arena com <code>@invasaojoin</code> enquanto a luta durar. Mas quem morrer 3 vezes ou mais perde o prêmio de participação da vitória. Se você estiver offline quando a invasão acabar, o prêmio chega quando você entrar de novo.</p>
             </section>
 
-            <section aria-labelledby="iv-lim">
-                <h2 id="iv-lim">O que o ranking mede (e o que não mede)</h2>
-                <p>O ranking conta <b>vitórias, golpes finais, sobrevivências e participações</b>. Ele <b>não mede o dano que cada um causou</b>: o servidor de jogo não entrega esse número aos scripts. Preferimos dizer isso a inventar um ranking de dano que não seria confiável.</p>
-            </section>
-
             <section aria-labelledby="iv-cmd">
                 <h2 id="iv-cmd">Comandos</h2>
-                <div class="table-wrap"><table class="cmd-table" style="min-width:0">
+                <div class="table-wrap"><table class="cmd-table cmd-table-curta">
                     <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
                     <tbody>
                         <tr><td><code>@invasaojoin</code></td><td>Entra na arena (na abertura) ou volta a ela depois de morrer.</td></tr>
@@ -144,6 +139,11 @@
             <section aria-labelledby="iv-hist">
                 <h2 id="iv-hist">Últimas invasões</h2>
                 <div id="invasao-historico"><p class="note">Carregando...</p></div>
+            </section>
+
+            <section aria-labelledby="iv-lim">
+                <h2 id="iv-lim">O que o ranking mede (e o que não mede)</h2>
+                <p>O ranking conta <b>vitórias, golpes finais, sobrevivências e participações</b>. Ele <b>não mede o dano que cada um causou</b>: o servidor de jogo não entrega esse número aos scripts. Preferimos dizer isso a inventar um ranking de dano que não seria confiável.</p>
             </section>
 
             <section aria-labelledby="iv-rk">
@@ -163,6 +163,7 @@
                     <a href="/servidor.html">Servidor</a>
                     <a href="/wiki.html">Wiki</a>
                     <a href="/download.html">Download</a>
+                    <a href="/rankings.html">Rankings</a>
                     <a href="/noticias.html">Notícias</a>
                     <a href="/roadmap.html">Roadmap</a>
                     <a href="/eventos.html">Eventos</a>
