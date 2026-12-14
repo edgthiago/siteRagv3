@@ -24,7 +24,8 @@ OnIniciar:
 		end;
 	}
 	.@gm = playerattached();
-	.@gmname$ = strcharinfo(0);
+	.@gmname$ = "";                  // strcharinfo sem jogador ENCERRA o script (o horario automatico nao comecava)
+	if (.@gm) .@gmname$ = strcharinfo(0);
 	if (.@gm) detachrid;
 	.@forcar = (.@gm && .@atcmd_parameters$[0] == "forcar");
 	if (!.@forcar && (agitcheck() || agitcheck2())) {
@@ -180,7 +181,7 @@ prt_fild01,10,10,0	script	Tesouro#prt_fild01	1_ETC_01,{
 		$@tesouro_tach = gettimetick(2) - $@tesouro_t0;
 		announce "[Tesouro Perdido] " + strcharinfo(0) + " ENCONTROU O TESOURO PERDIDO! Os 2 próximos que chegarem em 30 segundos também levam um prêmio!", bc_all;
 	}
-	getitem Poring_Coin, .@moedas;
+	getitem 7539, .@moedas;    // 7539 = Poring Coin (o nome Poring_Coin nao vale aqui: virava item 0 e o premio nao saia)
 	.@primeiro = (.@pos == 0) ? 1 : 0;
 	query_sql("INSERT INTO tesouro_ranking (account_id, nome, tesouros, premios, ultima) VALUES (" + getcharid(3) + ", '" + escape_sql(strcharinfo(0)) + "', " + .@primeiro + ", 1, NOW()) ON DUPLICATE KEY UPDATE nome=VALUES(nome), tesouros=tesouros+" + .@primeiro + ", premios=premios+1, ultima=NOW()");
 	mes "Você abriu o tesouro! Foi o " + (.@pos + 1) + "º a chegar.";
