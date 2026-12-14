@@ -121,22 +121,23 @@ class RagnaLive {
     private function rates() {
         $v = $this->battleConf();
         if (!$v || !isset($v['base_exp_rate'], $v['job_exp_rate'])) { return null; }
-        $drops = [];
-        foreach (['item_rate_common', 'item_rate_heal', 'item_rate_use', 'item_rate_equip', 'item_rate_card'] as $k) {
-            if (isset($v[$k])) { $drops[] = $v[$k]; }
-        }
-        $dropSame = $drops && count(array_unique($drops)) === 1;
-        // Drop dos MVPs: item_rate_<tipo>_mvp (item_rate_mvp e outra coisa: o premio que vai direto para quem matou)
-        $mvp = [];
-        foreach (['common', 'heal', 'use', 'equip', 'card'] as $k) {
-            if (isset($v['item_rate_' . $k . '_mvp'])) { $mvp[] = $v['item_rate_' . $k . '_mvp']; }
-        }
-        $mvpSame = $mvp && count(array_unique($mvp)) === 1;
+        // Itens comuns, de cura, usaveis e equipamentos. Cartas ficam a parte (o dono limita a chance delas).
+        $tipos = ['common', 'heal', 'use', 'equip'];
+        $mesma = function ($sufixo) use ($v, $tipos) {
+            $x = [];
+            foreach ($tipos as $k) { if (isset($v['item_rate_' . $k . $sufixo])) { $x[] = $v['item_rate_' . $k . $sufixo]; } }
+            return $x && count(array_unique($x)) === 1 ? $x[0] / 100 : null;   // null = varia por tipo de item
+        };
+        $mult = function ($k) use ($v) { return isset($v[$k]) ? $v[$k] / 100 : null; };
         return [
             'base' => $v['base_exp_rate'] / 100,
             'job'  => $v['job_exp_rate'] / 100,
-            'drop' => $dropSame ? $drops[0] / 100 : null,   // null = varia por tipo de item
-            'mvp'  => $mvpSame ? $mvp[0] / 100 : null,      // drop dos monstros MVP (item_rate_*_mvp); null = varia
+            'drop' => $mesma(''),           // monstros comuns
+            // Drop dos MVPs: item_rate_<tipo>_mvp (item_rate_mvp e outra coisa: o premio que vai direto para quem matou)
+            'mvp'  => $mesma('_mvp'),
+            'card' => $mult('item_rate_card'),          // multiplicador da carta de monstro comum
+            'card_mvp' => $mult('item_rate_card_mvp'),  // multiplicador da carta de MVP
+            'card_max' => isset($v['item_drop_card_max']) ? $v['item_drop_card_max'] / 100 : null, // teto, em %
         ];
     }
 
