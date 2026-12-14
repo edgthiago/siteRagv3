@@ -931,7 +931,8 @@
         if (c && c.bg) itens.push(['champ', c.bg.name + ' lidera a Battleground com ' + nf(c.bg.points) + ' pontos']);
         if (de && typeof de.zeny === 'number') itens.push(['zeny', nf(de.zeny) + ' z em circulação']);
         if (st && st.db_ok && st.peak_online) itens.push(['ok', 'Recorde: ' + nf(st.peak_online) + ' jogadores ao mesmo tempo']);
-        if (!itens.length) { tickerBox.hidden = true; return; }
+        // so o proximo evento: ele ja aparece no topo e no quadro de eventos, entao a faixa nao repete
+        if (!itens.length || (itens.length === 1 && itens[0][0] === 'ev')) { tickerBox.hidden = true; return; }
         ticker.textContent = '';
         for (var volta = 0; volta < 2; volta++) {
           itens.forEach(function (it) {
@@ -994,5 +995,12 @@
     $all('main > .section').forEach(function (sec) {
       if (sec.getBoundingClientRect().top > window.innerHeight) { sec.classList.add('js-reveal'); io.observe(sec); }
     });
+  }
+  // Barra fixa do celular (home): aparece depois que os botoes do topo saem da tela
+  var dock = document.querySelector('.dock'), heroCta = document.querySelector('.hero-cta');
+  if (dock) {
+    if (heroCta && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { dock.classList.toggle('is-on', !es[0].isIntersecting && es[0].boundingClientRect.top < 0); }).observe(heroCta);
+    } else dock.classList.add('is-on');
   }
 })();

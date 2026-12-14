@@ -968,3 +968,49 @@ a.ev-card .ev-hora::after { content: ' →'; }
 .card > .banner .card-banner { margin: 0; width: 100%; border: 0; }
 .card-link:hover > .banner img { filter: brightness(1.08); }
 .bg-destaque.banner img { aspect-ratio: 960 / 400; }
+
+/* ---------- Ajustes de usabilidade (revisao PC + celular, 14/12/2026) ---------- */
+/* "Entrar na conta" no menu: so no celular, onde o botao Entrar do topo some */
+.nav-login { display: none; }
+@media (max-width: 760px) { .nav.open .nav-login { display: block; color: var(--amber); font-weight: 700; border-top: 1px solid var(--line); margin-top: 6px; } }
+/* Barra fixa da home (celular): botoes ocupam a largura toda, aparece so depois do topo e some com o menu aberto */
+@media (max-width: 760px) {
+  .dock { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; transform: translateY(110%); visibility: hidden; transition: transform .25s ease, visibility .25s; }
+  .dock.is-on { transform: none; visibility: visible; }
+  body:has(.nav.open) .dock { transform: translateY(110%); visibility: hidden; }
+}
+/* Grades de 3 colunas (pagina VIP): no celular viram uma coluna em vez de cortar o texto */
+.kpis.kpis-3, .num-steps.steps-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .kpis.kpis-3, .num-steps.steps-3 { grid-template-columns: 1fr; } .kpis.kpis-3 .kpi:first-child { grid-column: auto; } }
+/* Cronometro de MVP: no celular cada MVP vira um cartao, com os botoes visiveis sem rolar para o lado */
+.cmd-table.mt-table { min-width: 760px; }
+@media (max-width: 700px) {
+  .cmd-table.mt-table { min-width: 0; }
+  .mt-table thead { display: none; }
+  .mt-table, .mt-table tbody { display: block; }
+  .mt-table tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 14px 16px; border-top: 1px solid var(--line); }
+  .mt-table tr:first-child { border-top: 0; }
+  .mt-table td { display: block; padding: 0; border: 0; }
+  .mt-table td:first-child, .mt-table td:nth-child(4), .mt-table td.mt-acts, .mt-table td[colspan] { grid-column: 1 / -1; }
+  .mt-table td:nth-child(3) { text-align: right; color: var(--muted); }
+  .mt-table td.mt-acts { display: flex; gap: 8px; text-align: left; }
+  .mt-table td.mt-acts .btn { flex: 1; }
+}
+/* Campeoes da home: o "1º" decorativo encobria o titulo no celular */
+@media (max-width: 480px) { .champ::after { display: none; } }
+/* Abas do Mural: as tres numa linha so; "Ver todas" fica embaixo, a direita */
+@media (max-width: 640px) {
+  .mural-tabs [role="tab"] { padding: 14px 8px 12px; font-size: .74rem; letter-spacing: .05em; }
+  .mural-all { flex-basis: 100%; text-align: right; padding: 0 8px 10px; font-size: .78rem; }
+}
+/* Rodape no celular: links com area de toque maior */
+@media (max-width: 760px) {
+  .footer-links { gap: 0 18px; }
+  .footer-links a { display: inline-block; padding: 10px 0; }
+  .copy a { display: inline-block; padding: 8px 0; }
+}
+/* Tabelas curtas no celular: menos espaco nas celulas e a primeira coluna pode quebrar linha */
+@media (max-width: 640px) {
+  .cmd-table.cmd-table-curta th, .cmd-table.cmd-table-curta td { padding: 12px 10px; }
+  .cmd-table.cmd-table-curta td:first-child { white-space: normal; }
+}
