@@ -270,28 +270,13 @@ code { font: 600 .92em/1 ui-monospace, 'Cascadia Code', Consolas, monospace; bac
 .notfound p { margin: 14px auto 28px; max-width: 48ch; color: #c5cfef; font-size: 1.1rem; }
 @media (max-width: 350px) { .topbar-end .btn-primary { display: none; } .brand img { height: 26px; } }
 
-/* ---------- Cabeçalho com arte (Download) ---------- */
-.page-head-art { position: relative; isolation: isolate; padding: 88px 0 12px; border-bottom: 0;
-  background:
-    linear-gradient(90deg, var(--bg) 4%, rgba(10, 15, 36, .88) 34%, rgba(10, 15, 36, .2) 70%, rgba(10, 15, 36, .35) 100%),
-    linear-gradient(0deg, var(--bg) 0%, rgba(10, 15, 36, 0) 32%),
-    var(--art) var(--art-pos, 74% 40%) / cover no-repeat, var(--bg); }
-.page-head-art .wrap { padding-bottom: 76px; }
+/* ---------- Cabeçalho das páginas internas (sem ilustração; monstros e itens do jogo à direita) ---------- */
+.page-head-art { position: relative; isolation: isolate; padding: 88px 0 12px; border-bottom: 0; }
+.page-head-art .wrap { padding-bottom: 76px; min-height: 150px; }
 .page-head-art h1, .page-head-art p { text-shadow: 0 2px 18px rgba(10, 15, 36, .8); }
-.art-download { --art: url('../assets/banner-download.webp'); }
-.art-doacoes { --art: url('../assets/banner-doacoes.webp'); --art-pos: 74% 45%; }
-.art-noticias { --art: url('../assets/banner-noticias.webp'); --art-pos: 74% 50%; }
-.art-wiki { --art: url('../assets/banner-wiki.webp'); --art-pos: 74% 35%; }
-.art-batalha { --art: url('../assets/galeria1.webp'); --art-pos: 70% 45%; }
-.art-castelo { --art: url('../assets/galeria2.webp'); --art-pos: 70% 30%; }
-.art-herois { --art: url('../assets/galeria3.webp'); --art-pos: 70% 30%; }
-.art-horizonte { --art: url('../assets/galeria4.webp'); --art-pos: 64% 40%; }
 @media (max-width: 760px) {
-  .page-head-art { padding-top: 220px;
-    background:
-      linear-gradient(180deg, rgba(10, 15, 36, 0) 120px, rgba(10, 15, 36, .85) 250px, var(--bg) 320px),
-      var(--art) 78% top / auto 330px no-repeat, var(--bg); }
-  .page-head-art .wrap { padding-bottom: 36px; }
+  .page-head-art { padding-top: 48px; }
+  .page-head-art .wrap { padding-bottom: 36px; min-height: 0; }
 }
 
 /* ---------- Busca e sumário da Wiki ---------- */
@@ -624,9 +609,9 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .page-head { position: relative; border-bottom: 0; background: linear-gradient(180deg, rgba(14, 21, 49, .85), transparent); }
 .page-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold-line); opacity: .45; }
 .page-head-art { background:
-    linear-gradient(90deg, var(--bg) 4%, rgba(10, 15, 36, .88) 34%, rgba(10, 15, 36, .2) 70%, rgba(10, 15, 36, .35) 100%),
-    linear-gradient(0deg, var(--bg) 0%, rgba(10, 15, 36, 0) 32%),
-    var(--art) var(--art-pos, 74% 40%) / cover no-repeat, var(--bg); }
+    radial-gradient(420px 220px at 84% 78%, rgba(255, 178, 36, .13), transparent 70%),
+    radial-gradient(680px 320px at 92% 0%, rgba(70, 100, 210, .24), transparent 70%),
+    linear-gradient(180deg, rgba(14, 21, 49, .92), var(--bg)); }
 
 /* Classes: moldura e nome com brilho */
 
