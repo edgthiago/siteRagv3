@@ -28,7 +28,7 @@
   function avisar(titulo, texto) {
     beep();
     if (window.Notification && Notification.permission === 'granted') {
-      try { new Notification(titulo, { body: texto, icon: '/assets/icon-180.png', tag: titulo }); } catch (e) {}
+      try { new Notification(titulo, { body: texto, icon: '/assets/icon-180.png?v=2', tag: titulo }); } catch (e) {}
     }
     var t = $('mt-toast');
     if (t) { t.textContent = titulo + ' - ' + texto; t.hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(function () { t.hidden = true; }, 15000); }
