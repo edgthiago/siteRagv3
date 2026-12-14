@@ -189,8 +189,7 @@
   if (document.getElementById('home-roadmap')) getJSON('/data/roadmap.json').then(setRoadmapHome);
   if (document.getElementById('roadmap-list')) getJSON('/data/roadmap.json').then(setRoadmapPage);
 
-  // ---------- Guerra de MVPs (pagina guerra-mvp.html) ----------
-  var RODADA_NOME = { 1: 'Quartas de final', 2: 'Semifinal', 3: 'Final' };
+  // ---------- Paginas dos eventos: imagem do MVP ao lado do nome, tabelas ----------
   // Monstros do jogo: nome e id dos MVPs (data/mvps.json, o mesmo do Cronometro) para pôr a imagem ao lado do nome.
   // Imagem em /assets/jogo/mob/<id>.png; se nao existir, some sem deixar buraco.
   var mobsP = null;
@@ -227,30 +226,6 @@
     rows.forEach(function (r) { var row = document.createElement('tr'); r.forEach(function (c) { var td = document.createElement('td'); gmCell(td, c); row.appendChild(td); }); tb.appendChild(row); });
     t.appendChild(tb); w.appendChild(t); return w;
   }
-  function setGuerra(d, m) {
-    var ed = document.getElementById('guerra-edicao'), rk = document.getElementById('guerra-ranking');
-    if (!ed || !rk) return;
-    ed.textContent = ''; rk.textContent = '';
-    function note(box, txt) { var n = document.createElement('p'); n.className = 'note'; n.textContent = txt; box.appendChild(n); }
-    if (!d || !d.available) { note(ed, 'Dados indisponíveis no momento. Tente de novo em alguns minutos.'); note(rk, 'Dados indisponíveis no momento.'); return; }
-    if (!d.edicao) { note(ed, 'Ainda não aconteceu nenhuma edição da Guerra de MVPs.'); }
-    else {
-      var e = d.edicao, quando = new Date(e.inicio).toLocaleString('pt-BR', { timeZone: C.timezone || 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      var st = e.status === 'concluida' ? 'concluída' : (e.status === 'cancelada' ? 'cancelada' : 'em andamento');
-      note(ed, 'Edição de ' + quando + ' (' + st + ')' + (e.campeao ? '. Campeão: ' + e.campeao + '.' : '.'));
-      if (d.lutas.length) {
-        var rows = d.lutas.map(function (l) {
-          var v = l.vencedor === 1 ? l.a : (l.vencedor === 2 ? l.b : (l.vencedor === 3 ? 'Empate (apostas devolvidas)' : 'Em disputa'));
-          var luta = [].concat(mobParte(m, l.a), ' x ', mobParte(m, l.b));
-          return [RODADA_NOME[l.rodada] || ('Rodada ' + l.rodada), luta, l.apostas_a + ' x ' + l.apostas_b, v];
-        });
-        ed.appendChild(gmTable(['Rodada', 'Luta', 'Apostas', 'Vencedor'], rows));
-      }
-    }
-    if (!d.ranking.length) note(rk, 'Ainda não há apostadores no ranking.');
-    else rk.appendChild(gmTable(['#', 'Jogador', 'Pontos', 'Acertos / apostas'], d.ranking.map(function (r, i) { return [String(i + 1), r.nome, String(r.pontos), r.acertos + ' / ' + r.apostas]; })));
-  }
-  if (document.getElementById('guerra-edicao')) { var gmLoad = function () { Promise.all([getJSON('/api/?endpoint=guerra'), mobs()]).then(function (r) { setGuerra(r[0], r[1]); }); }; gmLoad(); setInterval(gmLoad, 30000); }
 
   // ---------- Invasao de MVP (pagina invasao-mvp.html) ----------
   function setInvasao(d, m) {
