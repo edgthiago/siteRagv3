@@ -200,7 +200,7 @@ L_Estatuas:
 		setunitdata .@s, UNPC_HEADMIDDLE, .@head_mid[.@i];
 		setunitdata .@s, UNPC_HEADBOTTOM, .@head_bottom[.@i];
 		setunitdata .@s, UNPC_ROBE, .@robe[.@i];
-		if (.palco[.@i + 1]) setunitdata .palco[.@i + 1], UNPC_CLASS, WARPNPC;
+		if (.palco[.@i + 1]) setunitdata .palco[.@i + 1], UNPC_CLASS, PORTAL;
 		setnpcdisplay "pvp_ladder_statue#" + (.@i + 1), .@name$[.@i];
 		.statue_name$[.@i + 1] = .@name$[.@i];
 		.statue_guild$[.@i + 1] = (.@guild_id[.@i] > 0) ? getguildname(.@guild_id[.@i]) : "";
@@ -397,7 +397,7 @@ OnInit:
 	end;
 }
 
-//---- Palcos: portal (sprite de warp) sob cada estatua; so aparece se o lugar do ranking esta ocupado ----
+//---- Palcos: portal (sprite PORTAL = 10007) sob cada estatua; so aparece se o lugar do ranking esta ocupado ----
 -	script	pvp_ladder_palco	-1,{
 	end;
 
@@ -407,10 +407,10 @@ OnInit:
 	end;
 }
 
-prontera,184,166,0	duplicate(pvp_ladder_palco)	pvp_ladder_palco#1	HIDDEN_WARP_NPC
-prontera,184,162,0	duplicate(pvp_ladder_palco)	pvp_ladder_palco#2	HIDDEN_WARP_NPC
-prontera,184,170,0	duplicate(pvp_ladder_palco)	pvp_ladder_palco#3	HIDDEN_WARP_NPC
+prontera,159,192,0	duplicate(pvp_ladder_palco)	#1pvp	HIDDEN_WARP_NPC
+prontera,164,194,0	duplicate(pvp_ladder_palco)	#2pvp	HIDDEN_WARP_NPC
+prontera,167,200,0	duplicate(pvp_ladder_palco)	#3pvp	HIDDEN_WARP_NPC
 
-prontera,184,166,6	duplicate(pvp_ladder_statue)	pvp_ladder_statue#1	1_F_MARIA
-prontera,184,162,6	duplicate(pvp_ladder_statue)	pvp_ladder_statue#2	1_F_MARIA
-prontera,184,170,6	duplicate(pvp_ladder_statue)	pvp_ladder_statue#3	1_F_MARIA
+prontera,159,192,4	duplicate(pvp_ladder_statue)	pvp_ladder_statue#1	1_F_MARIA
+prontera,164,194,4	duplicate(pvp_ladder_statue)	pvp_ladder_statue#2	1_F_MARIA
+prontera,167,200,4	duplicate(pvp_ladder_statue)	pvp_ladder_statue#3	1_F_MARIA
