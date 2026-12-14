@@ -11,6 +11,9 @@ for f in sorted(glob.glob(os.path.join(raiz, 'saida', '*.png'))):
     if slug.startswith('bg-'):  # banners da Battleground: assets/battleground/<modo>.webp
         slug, pasta = slug[3:], os.path.join(dest, '..', 'battleground')
         os.makedirs(pasta, exist_ok=True)
+    elif slug.startswith('dl-'):  # banners do Download: assets/download/<nome>.webp
+        slug, pasta = slug[3:], os.path.join(dest, '..', 'download')
+        os.makedirs(pasta, exist_ok=True)
     elif slug.startswith('wiki-'):  # banners da Wiki: assets/wiki/<guia>.webp
         slug, pasta = slug[5:], os.path.join(dest, '..', 'wiki')
         os.makedirs(pasta, exist_ok=True)
