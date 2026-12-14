@@ -318,6 +318,19 @@ if (-not (Test-Path (Join-Path $rb 'dist\Web\Online.js'))) { throw 'O build nao 
 if (Test-Path $www) { Get-ChildItem $www -Exclude 'dados' | Remove-Item -Recurse -Force }
 New-Item -ItemType Directory -Force $www | Out-Null
 Copy-Item (Join-Path $rb 'dist\Web\*') $www -Recurse -Force
+# Patch (14/12/2026): o roBrowser manda os apelidos do resnametable (DB.mapalias) ao carregador de mapas na
+# abertura da pagina, antes de ler o resnametable (so no login). O carregador fica sem apelidos e pede, por
+# exemplo, data/new_5-1.rsw (que nao existe) em vez de new_zone01.rsw: "Can't find file". Reenvia ao terminar.
+$online = Join-Path $www 'Online.js'
+$js = [IO.File]::ReadAllText($online)
+$marca = 'DB.isLoaded = true;'
+if (([regex]::Matches($js, [regex]::Escape($marca))).Count -eq 1) {
+    $js = $js.Replace($marca, $marca + ' Thread.send("CLIENT_FILES_ALIAS", DB.mapalias); /* ragnaverse: apelidos do resnametable chegam ao carregador de mapas */')
+    [IO.File]::WriteAllText($online, $js, (New-Object Text.UTF8Encoding $false))
+    Write-Host '  patch dos apelidos de mapa aplicado no Online.js'
+} else {
+    Write-Warning "Nao achei '$marca' 1 vez no Online.js (versao nova do roBrowser?): mapas com apelido (new_*, pvp_*) podem dar 'Can't find file'. Ver docs/jogar-no-navegador.md"
+}
 
 $cfg = @"
 // Gerado por install-robrowser.ps1 ($Marca). Teste: so o dono e o socio.
