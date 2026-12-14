@@ -707,11 +707,12 @@
     var agora = new Date(Date.now() - 3 * 3600 * 1000), min = agora.getUTCHours() * 60 + agora.getUTCMinutes();
     var linhas = agDia.querySelectorAll('tbody tr'), prox = null;
     for (var i = 0; i < linhas.length; i++) { if (+linhas[i].getAttribute('data-h') >= min) { prox = linhas[i]; break; } }
-    if (!prox && linhas.length) prox = linhas[0];
+    var amanha = false;
+    if (!prox && linhas.length) { prox = linhas[0]; amanha = true; }
     if (prox) {
-      prox.style.background = 'rgba(255, 178, 36, .12)';
+      prox.classList.add('is-next');
       var ap = document.getElementById('agenda-prox');
-      if (ap) ap.textContent = 'Próximo: ' + prox.cells[1].textContent + ' às ' + prox.cells[0].textContent + '.';
+      if (ap) ap.textContent = 'Próximo: ' + prox.cells[1].textContent.trim() + (amanha ? ', amanhã' : '') + ' às ' + prox.cells[0].textContent.trim() + '.';
     }
   }
 
@@ -912,8 +913,17 @@
         var st = r[0], dr = r[1], de = r[2], itens = [];
         if (st && st.online && st.db_ok) itens.push(['ok', nf(st.players_online) + (st.players_online === 1 ? ' jogador' : ' jogadores') + ' em Midgard agora']);
         var p = proximoEvento(Date.now());
-        if (p) itens.push(['ev', p.at <= Date.now() ? p.ev.n + ' está acontecendo agora' : 'Próximo evento: ' + p.ev.n + ' às ' + p.hhmm.replace(':', 'h')]);
-        if (dr && dr.available) dr.drops.forEach(function (d) { itens.push(['drop', d.character + ' conseguiu ' + d.item + (d.monster ? ' de ' + d.monster : ''), d]); });
+        if (p) itens.push(['ev', p.at <= Date.now() ? p.ev.n + ' está acontecendo agora' : 'Próximo evento: ' + p.ev.n + ' às ' + p.hhmm.replace(/:00$/, 'h').replace(':', 'h')]);
+        if (dr && dr.available) {
+          // drops iguais (mesmo personagem, item e monstro) viram uma linha so: "... (3x)"
+          var grupos = [], porChave = {};
+          dr.drops.forEach(function (d) {
+            var k = d.character + '|' + d.item + '|' + (d.monster || '');
+            if (porChave[k]) { porChave[k].n++; return; }
+            porChave[k] = { d: d, n: 1 }; grupos.push(porChave[k]);
+          });
+          grupos.forEach(function (g) { var d = g.d; itens.push(['drop', d.character + ' conseguiu ' + d.item + (d.monster ? ' de ' + d.monster : '') + (g.n > 1 ? ' (' + g.n + 'x)' : ''), d]); });
+        }
         var c = de && de.campeoes;
         if (c && c.mvp) itens.push(['champ', c.mvp.name + ' lidera o Ranking de MVP com ' + nf(c.mvp.kills) + (c.mvp.kills === 1 ? ' MVP' : ' MVPs')]);
         if (c && c.bg) itens.push(['champ', c.bg.name + ' lidera a Battleground com ' + nf(c.bg.points) + ' pontos']);

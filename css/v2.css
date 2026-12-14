@@ -907,3 +907,11 @@ a.mural-title:hover { color: var(--gold-1); }
 
 /* Proximos eventos (home): o monstro do evento no lugar da ilustracao */
 .agenda-list h3 .mob-ico { width: 56px; height: 56px; }
+
+/* ---------- Ajustes (14/12): icone ao lado do titulo em todo cartao; proximo evento da agenda ---------- */
+.card h3:has(> .mob-ico), .card h3:has(> .ico-jogo) { display: flex; align-items: center; gap: 8px; }
+.card h3 > .mob-ico, .card h3 > .ico-jogo { margin-right: 2px; }
+#agenda-dia td { vertical-align: middle; }
+#agenda-dia tr.is-next { background: linear-gradient(90deg, rgba(255, 178, 36, .20), rgba(255, 178, 36, .02) 70%); }
+#agenda-dia tr.is-next td:first-child { box-shadow: inset 3px 0 0 var(--amber); color: var(--amber); font-weight: 700; }
+#agenda-dia tr.is-next td:last-child::after { content: 'próximo'; margin-left: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 178, 36, .16); color: var(--amber); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; vertical-align: 2px; }
