@@ -165,6 +165,7 @@ class RagnaLive {
                 'party_even_share_bonus' => $g('party_even_share_bonus'),   // % por membro na divisao igual
                 'mvp_exp_rate' => $pct('mvp_exp_rate', 100),               // multiplicador
                 'quest_exp_rate' => $pct('quest_exp_rate', 100),
+                'pet_catch_rate' => $pct('pet_catch_rate', 100),           // multiplicador da chance de domar
                 'pet_friendly_rate' => $pct('pet_friendly_rate', 100),
                 'homunculus_friendly_rate' => $pct('homunculus_friendly_rate', 100),
             ];

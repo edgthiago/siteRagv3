@@ -554,6 +554,7 @@
       ['Bônus de grupo', d.party_even_share_bonus, function (v) { return '+' + v + '%'; }, 'De EXP por membro, quando o grupo divide a EXP igualmente.'],
       ['EXP de MVP', d.mvp_exp_rate, function (v) { return dec(v) + 'x'; }, 'Bônus de EXP de quem dá o golpe mais forte no MVP.'],
       ['EXP de quests', d.quest_exp_rate, function (v) { return dec(v) + 'x'; }, 'Multiplicador da EXP das missões.'],
+      ['Captura de pet', d.pet_catch_rate, function (v) { return dec(v) + 'x'; }, 'Multiplica a chance de domar um monstro com o item de captura.'],
       ['Lealdade do pet', d.pet_friendly_rate, function (v) { return dec(v) + 'x'; }, 'Velocidade com que o bichinho fica amigo.'],
       ['Lealdade do homúnculo', d.homunculus_friendly_rate, function (v) { return dec(v) + 'x'; }, 'Velocidade com que o homúnculo ganha intimidade.']
     ];
