@@ -32,6 +32,13 @@
     setText('.js-state', STATE[s]);
   }
   function rate(x) { return x == null ? 'variável' : nf(x) + 'x'; }
+  // Chance de carta: quase toda carta tem 0,01% no jogo oficial; multiplicada pela rate e limitada pelo teto do servidor.
+  function cardPct(mult, maxPct) {
+    if (mult == null) return '-';
+    var p = mult * 0.01;
+    if (maxPct != null && p > maxPct) p = maxPct;
+    return '~' + p.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
+  }
   function svc(ok) { return ok ? 'Online' : 'Offline'; }
 
   function setGoal(accounts, known) {
@@ -66,6 +73,8 @@
       setText('.js-rate-job', rate(d.rates.job));
       setText('.js-rate-drop', rate(d.rates.drop));
       setText('.js-rate-mvp', d.rates.mvp == null ? '-' : rate(d.rates.mvp));
+      setText('.js-rate-card', cardPct(d.rates.card, d.rates.card_max));
+      setText('.js-rate-card-mvp', cardPct(d.rates.card_mvp, d.rates.card_max));
     }
     setGoal(d.total_accounts, db);
   }
