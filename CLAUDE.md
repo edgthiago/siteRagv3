@@ -34,7 +34,7 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
 ## VIP (03/12/2026)
 - `VIP_ENABLE` ligado em `C:\rathena-ebg\src\config\core.hpp` (commit local na branch `ebg`); os `.exe` de login/char/map do `C:\rathena` vêm de lá.
 - Jogador vira VIP com **Ticket VIP da Loja de Cash** (itens oficiais 23209/23213/23207 = 1/7/30 dias; 1.000/5.000/15.000 de cash). O dono credita cash com `@cash`. Bônus: `player.conf` (`vip_*`).
-- Sala VIP em `quiz_02` (Porteiro VIP em Prontera 145,194; comando `@salavip`; o `@vip` nativo continua sendo dos GMs).
+- Sala VIP em `quiz_02` (Porteiro VIP em Prontera 139,182 desde 14/12/2026; comando `@salavip`; o `@vip` nativo continua sendo dos GMs).
 - Instalador: `ragnarok-vps/install-vip.ps1` (backup + `-Restaurar`). Scripts adaptados de terceiros ficam **fora do repo** em `C:\ragnaverse\npcs\vip`.
 
 ## Eventos (03/12/2026)
