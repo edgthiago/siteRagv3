@@ -53,7 +53,7 @@
       else if (now < x.ini) st = 'Abre em <b>' + dur(x.ini - now) + '</b><br><small>janela ' + hhmm(x.ini) + ' - ' + hhmm(x.fim) + '</small>';
       else if (now <= x.fim) { cls = ' mt-open'; st = '<b>Pode ter nascido!</b><br><small>até ' + hhmm(x.fim) + ' (' + dur(x.fim - now) + ')</small>'; }
       else { cls = ' mt-late'; st = '<b>Já devia ter nascido</b><br><small>desde ' + hhmm(x.ini) + '</small>'; }
-      return '<tr class="mt-row' + cls + '"><td><a href="/fluxcp/?module=monster&amp;action=view&amp;id=' + m.id + '"><b>' + esc(m.nome) + '</b></a></td>' +
+      return '<tr class="mt-row' + cls + '"><td><a class="mt-mvp" href="/fluxcp/?module=monster&amp;action=view&amp;id=' + m.id + '"><img class="mob-ico" src="/assets/jogo/mob/' + m.id + '.png" alt="" loading="lazy"><b>' + esc(m.nome) + '</b></a></td>' +
         '<td><code>' + esc(m.mapa) + '</code></td><td>' + m.min + (m.var ? '-' + (m.min + m.var) : '') + ' min</td><td>' + st + '</td>' +
         '<td class="mt-acts"><button type="button" class="btn btn-primary btn-sm" data-a="agora" data-k="' + kk + '">Matei agora</button> ' +
         '<button type="button" class="btn btn-ghost btn-sm" data-a="hora" data-k="' + kk + '">Outra hora</button>' +
