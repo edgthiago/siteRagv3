@@ -154,12 +154,12 @@ const extras = {
   raios: c => `<div class="raios" style="--c:${c[1]}"></div>`,
   dados: () => {
     const d = (x, y, r, n, s) => `<div class="dado" style="left:${x}px;top:${y}px;transform:rotate(${r}deg) scale(${s})">${'<i></i>'.repeat(n)}</div>`.replace('class="dado"', `class="dado d${n}"`);
-    return d(560, 70, -14, 1, 1) + d(870, 60, 12, 2, .9) + d(600, 230, 8, 3, .8) + d(880, 205, -10, 4, 1.05);
+    return d(560, 70, -14, 1, 1) + d(835, 50, 12, 2, .9) + d(600, 230, 8, 3, .8) + d(840, 200, -10, 4, 1.05);
   },
   pistas: () => [92, 160, 228, 296].map(y => `<div class="pista" style="top:${H - y}px"></div>`).join('') + '<div class="chegada"></div>',
-  faixas: () => '<div class="barreira" style="left:470px;bottom:40px;transform:rotate(-6deg)"></div><div class="barreira" style="left:930px;bottom:150px;transform:rotate(8deg) scale(.7)"></div><div class="velocidade"></div>',
+  faixas: () => '<div class="barreira" style="left:470px;bottom:40px;transform:rotate(-6deg)"></div><div class="barreira" style="left:850px;bottom:250px;transform:rotate(8deg) scale(.6)"></div><div class="velocidade"></div>',
   explosao: () => '<div class="boom"></div><div class="boom b2"></div>',
-  cartas: () => ['☀', '☾', '★'].map((s, i) => `<div class="carta" style="left:${600 + i * 120}px;transform:rotate(${(i - 1) * 14}deg) translateY(${i === 1 ? -22 : 0}px)"><b>${s}</b></div>`).join(''),
+  cartas: () => ['☀', '☾', '★'].map((s, i) => `<div class="carta" style="left:${575 + i * 112}px;transform:rotate(${(i - 1) * 14}deg) translateY(${i === 1 ? -22 : 0}px)"><b>${s}</b></div>`).join(''),
   arena: () => '<div class="alvo"></div>',
   versus: () => '<div class="vs">VS</div><div class="raio-vs"></div>',
   times: () => '<div class="lado az"></div><div class="lado vm"></div>',
@@ -185,7 +185,7 @@ function sprite(p) {
   return `<div class="${cls}" style="${st}"><img src="${src}" style="${p.rot ? `--r:${p.rot}deg` : ''}"></div>`;
 }
 
-function pagina(c) {
+function pagina(c, arte) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/css/fonts.css">
 <style>
 @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url(/assets/fonts/cinzel-latin.woff2) format('woff2'); }
@@ -309,7 +309,7 @@ h1 { font: 900 ${(c.nome || '').length > 14 ? 54 : (c.nome || '').length > 10 ? 
 <div class="estrelas"></div>${(extras[c.extra] || (() => ''))(c.cor)}<div class="chao"></div>
 ${c.spr.map(sprite).join('\n')}
 ${c.soArte ? '' : `<div class="veu"></div>
-<div class="titulo"><div class="kicker">${c.kick || 'Evento diário'}</div><h1>${c.nome}</h1><p class="sub">${c.sub}</p></div>`}
+${arte ? '' : `<div class="titulo"><div class="kicker">${c.kick || 'Evento diário'}</div><h1>${c.nome}</h1><p class="sub">${c.sub}</p></div>`}`}
 <div class="moldura"></div><div class="linha"></div>
 </div></body></html>`;
 }
@@ -320,13 +320,30 @@ ${c.soArte ? '' : `<div class="veu"></div>
   const so = process.argv.slice(2);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  // Duas versoes por cena: <slug>.png (com o titulo na imagem; usada no painel FluxCP) e <slug>-arte.png
+  // (so a arte; no site o titulo vai por cima em HTML, legivel em qualquer tela).
   for (const c of CENAS) {
     if (so.length && !so.includes(c.slug)) continue;
-    fs.writeFileSync(path.join(saida, c.slug + '.html'), pagina(c));
-    await p.goto('http://localhost:8765/tools/banners/saida/' + c.slug + '.html', { waitUntil: 'networkidle' });
-    await p.evaluate(() => document.fonts.ready);
-    await p.screenshot({ path: path.join(saida, c.slug + '.png') });
-    console.log('ok', c.slug);
+    for (const arte of c.soArte ? [false] : [false, true]) {
+      const nome = c.slug + (arte ? '-arte' : '');
+      fs.writeFileSync(path.join(saida, nome + '.html'), pagina(c, arte));
+      await p.goto('http://localhost:8765/tools/banners/saida/' + nome + '.html', { waitUntil: 'networkidle' });
+      await p.evaluate(() => document.fonts.ready);
+      // Nenhum monstro cortado: empurra para dentro da imagem o sprite que passar da borda (margem de 28px: o canto arredondado do cartao corta a borda).
+      const movidos = await p.evaluate(([w, h]) => {
+        let n = 0;
+        document.querySelectorAll('.spr').forEach(el => {
+          const r = el.querySelector('img').getBoundingClientRect();
+          let dx = 0, dy = 0;
+          if (r.left < 28) dx = 28 - r.left; else if (r.right > w - 28) dx = w - 28 - r.right;
+          if (r.top < 16) dy = r.top - 16;
+          if (dx || dy) { el.style.left = (parseFloat(el.style.left) + dx) + 'px'; el.style.bottom = (parseFloat(el.style.bottom) + dy) + 'px'; n++; }
+        });
+        return n;
+      }, [W, H]);
+      await p.screenshot({ path: path.join(saida, nome + '.png') });
+      console.log('ok', nome, movidos ? `(${movidos} sprite(s) puxado(s) para dentro)` : '');
+    }
   }
   await b.close();
 })();

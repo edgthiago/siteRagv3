@@ -945,3 +945,26 @@ a.ev-card .ev-hora::after { content: ' →'; }
 .num-steps.com-arte li { display: flex; flex-direction: column; overflow: hidden; }
 .num-steps.com-arte .passo-arte { order: -1; display: block; width: calc(100% + 48px); max-width: none; height: auto; aspect-ratio: 960 / 400; object-fit: cover;
   margin: -26px -24px 14px; border-bottom: 1px solid rgba(255, 198, 82, .25); }
+
+/* ---------- Banners (15/12): a imagem e so a arte; "Evento diario" e o nome vao por cima em texto,
+   com tamanho proporcional a largura do banner (cqi), para ficar legivel no celular ---------- */
+.banner { position: relative; container-type: inline-size; overflow: hidden; }
+.banner > img { display: block; width: 100%; max-width: none; height: auto; aspect-ratio: 960 / 400; object-fit: cover; margin: 0; border: 0; border-radius: 0; }
+.banner-txt { position: absolute; left: 5.5cqi; top: 0; bottom: 0; width: 50cqi; display: flex; flex-direction: column; justify-content: center; gap: 1.4cqi; pointer-events: none; }
+.banner-kick { display: flex; align-items: center; gap: 1.6cqi; font: 800 max(10px, 2.3cqi)/1 var(--font-display); letter-spacing: .2em; text-transform: uppercase; color: var(--amber); text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.banner-kick::before { content: ''; width: 4cqi; height: 2px; background: linear-gradient(90deg, transparent, var(--amber)); }
+.banner .banner-nome { display: block; width: fit-content; padding-right: .06em; margin: 0; font: 900 max(19px, 6.4cqi)/1.04 var(--font-epic); letter-spacing: .01em; text-wrap: balance;
+  background: linear-gradient(180deg, #fff6dc 0%, var(--gold-1) 45%, var(--gold-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(60, 25, 0, .9)) drop-shadow(0 0 12px rgba(255, 178, 36, .35)); }
+.banner-grande .banner-nome { font-size: max(22px, 6cqi); }
+.banner .banner-nome.banner-longo { font-size: max(17px, 5.2cqi); }
+.banner-grande .banner-nome.banner-longo { font-size: max(20px, 5cqi); }
+.banner-grande .banner-kick { font-size: max(11px, 1.9cqi); }
+/* onde cada banner fica */
+.ev-card .banner { border-bottom: 1px solid rgba(255, 198, 82, .3); }
+.agenda-list li > .banner { margin: -22px -24px 12px; border-bottom: 1px solid rgba(255, 198, 82, .25); }
+.agenda-list li > .banner .ag-banner { margin: 0; width: 100%; }
+.card > .banner { margin: -24px -24px 16px; border-radius: 17px 17px 0 0; border-bottom: 1px solid rgba(255, 198, 82, .25); }
+.card > .banner .card-banner { margin: 0; width: 100%; border: 0; }
+.card-link:hover > .banner img { filter: brightness(1.08); }
+.bg-destaque.banner img { aspect-ratio: 960 / 400; }
