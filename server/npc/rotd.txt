@@ -129,14 +129,14 @@ OnMinute30:
 OnNPCKillEvent:
 	if ( getmonsterinfo( killedrid,MOB_RACE ) != $today_rotd ) {
 		// monstro fora do ROTD: so mostra a EXP normal (aprox.), sem party (em party a divisao nao e conhecida)
-		if ( !getcharid(1) ) dispbottom "[EXP] normal: "+( getmonsterinfo( killedrid,MOB_BASEEXP ) * getbattleflag("base_exp_rate") / 100 )+" base / "+( getmonsterinfo( killedrid,MOB_JOBEXP ) * getbattleflag("job_exp_rate") / 100 )+" job (aprox.)";
+		if ( !getcharid(1) ) dispbottom "[EXP] normal: "+( getmonsterinfo( killedrid,MOB_BASEEXP ) )+" base / "+( getmonsterinfo( killedrid,MOB_JOBEXP ) )+" job (aprox.)";
 		end;
 	}
 	if ( checkhomcall() == 0 ) end;
 	if ( rand(200) == 1 ) getitem .reward_id,1;
-	// bônus = % da EXP que o monstro já daria com o rate do servidor; getexp não aplica rate de novo
-	set .@mob_base_exp,( getmonsterinfo( killedrid,MOB_BASEEXP ) * getbattleflag("base_exp_rate") / 100 * .exp_bonus / 100 );
-	set .@mob_job_exp,( getmonsterinfo( killedrid,MOB_JOBEXP ) * getbattleflag("job_exp_rate") / 100 * .exp_bonus / 100 );
+	// bonus = % da EXP que o monstro ja da (o rAthena guarda a EXP do mob_db ja multiplicada pela rate: nao multiplicar de novo); getexp nao aplica rate
+	set .@mob_base_exp,( getmonsterinfo( killedrid,MOB_BASEEXP ) * .exp_bonus / 100 );
+	set .@mob_job_exp,( getmonsterinfo( killedrid,MOB_JOBEXP ) * .exp_bonus / 100 );
 	set .@partyid,getcharid(1);
 	if ( .@partyid ) {
 		set .@aid,getcharid(3);
@@ -157,8 +157,8 @@ OnNPCKillEvent:
 	}
 	else {
 		getexp .@mob_base_exp,.@mob_job_exp;
-		set .@norm_base,( getmonsterinfo( killedrid,MOB_BASEEXP ) * getbattleflag("base_exp_rate") / 100 );
-		set .@norm_job,( getmonsterinfo( killedrid,MOB_JOBEXP ) * getbattleflag("job_exp_rate") / 100 );
+		set .@norm_base,( getmonsterinfo( killedrid,MOB_BASEEXP ) );
+		set .@norm_job,( getmonsterinfo( killedrid,MOB_JOBEXP ) );
 		dispbottom "[ROTD] EXP normal: "+.@norm_base+" base / "+.@norm_job+" job (aprox.)  +  ROTD: "+.@mob_base_exp+" base / "+.@mob_job_exp+" job";
 	}
 	end;
