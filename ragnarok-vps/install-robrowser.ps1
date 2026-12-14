@@ -136,6 +136,21 @@ function Ler-LangType {
 }
 
 # ------------------------------------------------------------------ diagnostico
+function Conferir-Senha {
+    # Pede /jogar/ e /jogar/Online.js SEM senha. Tem que vir 401 e (quase) sem conteudo.
+    # Um 401 com o arquivo inteiro junto = a senha nao protege nada (ex.: um handle_errors do
+    # Caddyfile que serve arquivos para qualquer erro, 401 incluido). Devolve a lista de problemas.
+    $ruins = @()
+    foreach ($u in "https://$Dominio/jogar/", "https://$Dominio/jogar/Online.js") {
+        $r = (& curl.exe -s -o NUL -w '%{http_code} %{size_download}' $u 2>$null | Out-String).Trim().Split(' ')
+        if ($r.Count -lt 2) { $ruins += "$u nao respondeu"; continue }
+        $cod = [int]$r[0]; $tam = [long]$r[1]
+        if ($cod -ne 401) { $ruins += "$u respondeu $cod sem senha (esperado 401)" }
+        elseif ($tam -gt 1024) { $ruins += "$u respondeu 401 mas mandou $tam bytes junto (vazamento: veja o handle_errors do Caddyfile, ver o guia)" }
+    }
+    return ,$ruins
+}
+
 function Rodar-Diagnostico {
     Write-Host "`n== Diagnostico do teste do roBrowser (nao muda nada) ==" -ForegroundColor Cyan
 
@@ -166,7 +181,11 @@ function Rodar-Diagnostico {
         Ok "Caddyfile: $Caddyfile"
         $n = @(Get-Content $Caddyfile | Where-Object { $_ -match $script:ReBloco }).Count
         if ($n -eq 1) { Ok "bloco do site $Dominio achado" } else { Falha "nao achei exatamente 1 linha de abertura do bloco '$Dominio ... {' (achei $n). Coloque o import a mao (ver o guia)." }
-        if (Select-String -Path $Caddyfile -SimpleMatch $Marca -Quiet) { Aviso 'o Caddyfile ja tem o bloco do roBrowser (instalacao anterior)' }
+        if (Select-String -Path $Caddyfile -SimpleMatch $Marca -Quiet) {
+            Aviso 'o Caddyfile ja tem o bloco do roBrowser (instalacao anterior)'
+            $vaz = Conferir-Senha
+            if ($vaz.Count) { foreach ($v in $vaz) { Aviso "senha do /jogar/ NAO protege: $v" } } else { Ok '/jogar/ sem senha: 401 sem conteudo' }
+        }
         if (Select-String -Path $Caddyfile -Pattern '^\s{0,8}(try_files|rewrite)\b' -Quiet) { Aviso 'o Caddyfile tem try_files/rewrite: se estiver solto no bloco do site (fora de handle), pode desviar /jogar/. Se /jogar/ abrir a home, ver o guia.' }
     } else { Falha "Caddyfile nao existe em $Caddyfile" }
 
@@ -413,12 +432,14 @@ if ($LASTEXITCODE) { Copy-Item (Join-Path $bk 'Caddyfile') $Caddyfile -Force; & 
 
 # conferencia: sem senha tem que dar 401; o site normal tem que continuar 200
 function Status([string]$u) { try { (Invoke-WebRequest -UseBasicParsing -Uri $u -TimeoutSec 15).StatusCode } catch { [int]$_.Exception.Response.StatusCode } }
-$sJogar = Status "https://$Dominio/jogar/"; $sSite = Status "https://$Dominio/"
+$sSite = Status "https://$Dominio/"
 if ($sSite -ne 200) {
     Copy-Item (Join-Path $bk 'Caddyfile') $Caddyfile -Force; & $caddy reload --config $Caddyfile --adapter caddyfile
     throw "O site respondeu $sSite depois da mudanca: voltei o Caddyfile original."
 }
-if ($sJogar -eq 401) { Write-Host '   /jogar/ pede senha (401 sem senha): OK' } else { Write-Warning "/jogar/ respondeu $sJogar sem senha (esperado 401). Confira o Caddyfile." }
+$vaz = Conferir-Senha
+if (-not $vaz.Count) { Write-Host '   /jogar/ pede senha (401 sem conteudo): OK' }
+else { foreach ($v in $vaz) { Write-Warning "Senha do /jogar/ NAO protege: $v" } }
 
 Write-Host "`nPronto. Abra https://$Dominio/jogar/ (usuario '$Usuario' e a senha que voce digitou)." -ForegroundColor Green
 Write-Host "Desfazer: .\install-robrowser.ps1 -Restaurar $bk"
