@@ -640,7 +640,7 @@ class RagnaLive {
                 $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
                 $rows = $pdo->query(
                     "SELECT c.`name`, c.`class`, c.`base_level`, c.`sex`, c.`hair`, c.`hair_color`, c.`clothes_color`,
-                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, g.`name` AS guild,
+                            c.`head_top`, c.`head_mid`, c.`head_bottom`, c.`robe`, c.`weapon`, c.`shield`, g.`name` AS guild,
                             p.`kills`, p.`mortes`, p.`seq_max`
                        FROM `pvp_ranking` p
                        JOIN `char` c ON c.`char_id` = p.`char_id`
@@ -651,26 +651,34 @@ class RagnaLive {
                       LIMIT 10"
                 )->fetchAll();
                 foreach ($rows as $i => $x) {
+                    $look = ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
+                        'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe'],
+                        'weapon' => (int) $x['weapon'], 'shield' => (int) $x['shield']];
                     $out['ranking'][] = [
                         'pos' => $i + 1, 'name' => $x['name'], 'class' => rv_job_name($x['class']), 'family' => rv_job_family($x['class']),
                         'level' => (int) $x['base_level'], 'guild' => $x['guild'], 'kills' => (int) $x['kills'],
                         'mortes' => (int) $x['mortes'], 'seq_max' => (int) $x['seq_max'],
-                        'look' => ['sex' => $x['sex'], 'hair' => (int) $x['hair'], 'hair_color' => (int) $x['hair_color'], 'clothes_color' => (int) $x['clothes_color'],
-                            'head_top' => (int) $x['head_top'], 'head_mid' => (int) $x['head_mid'], 'head_bottom' => (int) $x['head_bottom'], 'robe' => (int) $x['robe']],
+                        // boneco do personagem (zrenderer) so no podio, igual ao Ranking de MVP
+                        'look' => $look, 'img' => $i < 3 ? $this->spriteUrl($x['class'], $look) : null,
                     ];
                 }
                 $p = $pdo->query("SELECT `periodo` FROM `pvp_ranking_historico` ORDER BY `data` DESC LIMIT 1")->fetch();
                 if ($p) {
                     $out['hall']['periodo'] = $p['periodo'];
-                    $st = $pdo->prepare("SELECT `posicao`, `nome`, `classe`, `sexo`, `cabelo`, `cor_cabelo`, `cor_roupa`, `topo`, `meio`, `baixo`, `robe`, `kills`, `mortes`, `premio`
-                                           FROM `pvp_ranking_historico` WHERE `periodo` = ? ORDER BY `posicao`");
+                    // a foto do mes nao guarda arma/escudo: vem do personagem hoje (se ele ainda existir)
+                    $st = $pdo->prepare("SELECT h.`posicao`, h.`nome`, h.`classe`, h.`sexo`, h.`cabelo`, h.`cor_cabelo`, h.`cor_roupa`, h.`topo`, h.`meio`, h.`baixo`, h.`robe`,
+                                                h.`kills`, h.`mortes`, h.`premio`, COALESCE(c.`weapon`, 0) AS weapon, COALESCE(c.`shield`, 0) AS shield
+                                           FROM `pvp_ranking_historico` h LEFT JOIN `char` c ON c.`char_id` = h.`char_id`
+                                          WHERE h.`periodo` = ? ORDER BY h.`posicao`");
                     $st->execute([$p['periodo']]);
                     foreach ($st->fetchAll() as $x) {
+                        $look = ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
+                            'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe'],
+                            'weapon' => (int) $x['weapon'], 'shield' => (int) $x['shield']];
                         $out['hall']['top'][] = [
                             'pos' => (int) $x['posicao'], 'name' => $x['nome'], 'class' => rv_job_name($x['classe']), 'family' => rv_job_family($x['classe']),
                             'kills' => (int) $x['kills'], 'mortes' => (int) $x['mortes'], 'premio' => $x['premio'],
-                            'look' => ['sex' => $x['sexo'], 'hair' => (int) $x['cabelo'], 'hair_color' => (int) $x['cor_cabelo'], 'clothes_color' => (int) $x['cor_roupa'],
-                                'head_top' => (int) $x['topo'], 'head_mid' => (int) $x['meio'], 'head_bottom' => (int) $x['baixo'], 'robe' => (int) $x['robe']],
+                            'look' => $look, 'img' => $this->spriteUrl($x['classe'], $look),
                         ];
                     }
                 }
