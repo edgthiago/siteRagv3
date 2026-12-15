@@ -8,6 +8,7 @@
 //=  - Ordem: mais vitorias; empate = menos mortes; depois quem chegou primeiro.
 //=  - Anti-abuso: nao conta matar alguem do MESMO IP, nem a MESMA vitima de novo antes de 5 minutos.
 //=    Contas da equipe (grupos fora de 0/1/5) nao pontuam e nao contam como vitima.
+//=    Elas tambem nao aparecem no ranking, nas estatuas nem no premio (igual ao site), mesmo que tenham linha antiga na tabela.
 //=  - Na virada do mes (ou ao subir o servidor, se a virada foi perdida) o script premia o Top 3
 //=    por RODEX (correio), grava no Hall da Fama (o site tambem mostra) e zera o ranking.
 //=  - Jogador: @arena (menu, entrar so a partir de cidade), @pvpsair (sai da arena), @rankingpvp.
@@ -30,6 +31,8 @@ OnInit:
 	$@pvp_mesmo_ip = 1;            // 1 = matar alguem do mesmo IP nao conta
 	$@pvp_anunciar_entrada = 1;    // anuncia no servidor quando alguem entra numa arena
 	setarray $@pvp_grupos_jogador[0], 0, 1, 5;   // grupos que pontuam (Player, Super Player, VIP)
+	$@pvp_grupos_sql$ = "";            // mesma lista para o SQL: ranking, estatuas e premio ignoram contas da equipe (igual ao site)
+	for (.@i = 0; .@i < getarraysize($@pvp_grupos_jogador); ++.@i) $@pvp_grupos_sql$ += (.@i ? "," : "") + $@pvp_grupos_jogador[.@i];
 	setarray $@pvp_seq_anuncio[0], 3, 5, 10, 15, 20, 30, 50;   // sequencias de vitorias anunciadas
 	// premios por posicao (1o, 2o, 3o). Item 0 = sem item. Ticket VIP: 23207=30d, 23213=7d, 23209=1d
 	setarray $@pvp_prem_ticket[0], 23213, 23209, 0;
@@ -99,7 +102,7 @@ OnPCKillEvent:
 	}
 	// mudou o lider do ranking?
 	.@lider = 0;
-	query_sql("SELECT char_id FROM pvp_ranking WHERE kills > 0 ORDER BY kills DESC, mortes ASC, ultima ASC LIMIT 1", .@lider);
+	query_sql("SELECT p.char_id FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id INNER JOIN login l ON l.account_id = c.account_id WHERE p.kills > 0 AND l.group_id IN (" + $@pvp_grupos_sql$ + ") ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT 1", .@lider);
 	if (.@lider == getcharid(0) && .lider_cid != .@lider) {
 		.lider_cid = .@lider;
 		announce "[Ranking PvP] " + strcharinfo(0) + " assumiu o 1º lugar do Ranking PvP com " + .@k + " vitórias!", bc_all, 0xFF7F50;
@@ -128,7 +131,7 @@ OnCmdSair:
 	end;
 
 OnCmdRanking:
-	.@nb = query_sql("SELECT c.name, p.kills, p.mortes FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id WHERE p.kills > 0 "
+	.@nb = query_sql("SELECT c.name, p.kills, p.mortes FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id INNER JOIN login l ON l.account_id = c.account_id WHERE p.kills > 0 AND l.group_id IN (" + $@pvp_grupos_sql$ + ") "
 		+ "ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT " + $@pvp_showtotal, .@nm$, .@k, .@d);
 	dispbottom "======= Ranking PvP do mês =======";
 	if (!.@nb) dispbottom "Ranking vazio. Entre numa arena com @arena!";
@@ -177,7 +180,7 @@ L_Flags:
 // ---- atualiza as estatuas com o visual do Top 3 ----
 L_Estatuas:
 	.@n = query_sql("SELECT c.char_id, c.name, c.guild_id, c.class, c.sex, c.hair, c.hair_color, c.clothes_color, c.body, c.head_top, c.head_mid, c.head_bottom, c.robe, p.kills, p.mortes "
-		+ "FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id WHERE p.kills > 0 ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT " + .showstatue,
+		+ "FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id INNER JOIN login l ON l.account_id = c.account_id WHERE p.kills > 0 AND l.group_id IN (" + $@pvp_grupos_sql$ + ") ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT " + .showstatue,
 		.@cid, .@name$, .@guild_id, .@class, .@sex$, .@hair, .@hair_color, .@clothes_color, .@body, .@head_top, .@head_mid, .@head_bottom, .@robe, .@kills, .@mortes);
 	if (.@n) .lider_cid = .@cid[0];
 	else .lider_cid = 0;
@@ -235,7 +238,7 @@ L_Periodo:
 L_Premiar:
 	.@per$ = getarg(0);
 	.@n = query_sql("SELECT c.char_id, c.name, c.class, c.sex, c.hair, c.hair_color, c.clothes_color, c.body, c.head_top, c.head_mid, c.head_bottom, c.robe, p.kills, p.mortes "
-		+ "FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id WHERE p.kills > 0 ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT 3",
+		+ "FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id INNER JOIN login l ON l.account_id = c.account_id WHERE p.kills > 0 AND l.group_id IN (" + $@pvp_grupos_sql$ + ") ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT 3",
 		.@cid, .@name$, .@class, .@sex$, .@hair, .@hair_color, .@clothes_color, .@body, .@head_top, .@head_mid, .@head_bottom, .@robe, .@kills, .@mortes);
 	if (!.@n) {
 		query_sql("TRUNCATE pvp_ranking");   // so mortes, sem vitorias: zera mesmo assim
@@ -302,7 +305,7 @@ function	script	F_PvpMenu	{
 			warp $@pvp_arena$[.@s], 0, 0;
 			end;
 		case 2:
-			.@nb = query_sql("SELECT c.name, p.kills, p.mortes FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id WHERE p.kills > 0 "
+			.@nb = query_sql("SELECT c.name, p.kills, p.mortes FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id INNER JOIN login l ON l.account_id = c.account_id WHERE p.kills > 0 AND l.group_id IN (" + $@pvp_grupos_sql$ + ") "
 				+ "ORDER BY p.kills DESC, p.mortes ASC, p.ultima ASC LIMIT " + $@pvp_showtotal, .@nm$, .@k, .@d);
 			mes .@npc$;
 			if (!.@nb) { mes "O ranking está vazio por enquanto. Entre numa arena!"; next; break; }
@@ -320,7 +323,7 @@ function	script	F_PvpMenu	{
 			mes "Mortes no mês: ^FF0000" + .@md + "^000000";
 			mes "Maior sequência de vitórias: ^0000ff" + .@ms + "^000000";
 			if (.@mk > 0) {
-				query_sql("SELECT COUNT(*) + 1 FROM pvp_ranking WHERE kills > " + .@mk + " OR (kills = " + .@mk + " AND mortes < " + .@md + ")", .@pos);
+				query_sql("SELECT COUNT(*) + 1 FROM pvp_ranking p INNER JOIN `char` c ON c.char_id = p.char_id INNER JOIN login l ON l.account_id = c.account_id WHERE l.group_id IN (" + $@pvp_grupos_sql$ + ") AND (p.kills > " + .@mk + " OR (p.kills = " + .@mk + " AND p.mortes < " + .@md + "))", .@pos);
 				mes "Sua posição: ^0000ff" + .@pos + "º^000000" + (.@pos <= 3 ? " (dentro do prêmio!)" : "");
 			} else
 				mes "Vença uma luta para entrar no ranking.";
