@@ -32,6 +32,7 @@ Os três scripts abaixo foram escritos pelo Claude do GitHub **sem acesso ao jog
 | [ ] | Praças | Ficar 6 min na Praça de EXP | Cerca de 2% da barra de base e de classe |
 | [ ] | Praças | Dois personagens de guildas diferentes dentro da praça | Não conseguem se atacar; não dá para abrir loja nem usar galho |
 | [ ] | Praças | Passar do limite diário (baixar `.limite_min` para 3 só no teste) | Para de ganhar e avisa uma vez |
+| [ ] | VIP | Conta VIP 10 min na Praça de Zeny; `@cacar` com conta VIP | +5.500z; a mensagem mostra limite de 132 min |
 | [ ] | Caça | `@cacar` num campo com monstros | Ataca o mais próximo, vai para o seguinte, anda quando não há ninguém perto |
 | [ ] | Caça | `@cacar` de novo; morrer; trocar de mapa | Desliga nos três casos |
 | [ ] | Caça | `@cacar` em Prontera, numa arena PvP e na Sala de Eventos | Recusa |
@@ -40,7 +41,8 @@ Os três scripts abaixo foram escritos pelo Claude do GitHub **sem acesso ao jog
 | [ ] | Caça | Arqueiro (ataque à distância) e classe sem arma | Funciona ou anotar o que acontece |
 
 5. Valores **confirmados pelo dono em 21/12/2026**: praças com 20% da barra por hora, 500z por minuto e 120 min por dia
-   em cada uma; caça automática com 120 min por dia. Falta decidir só se VIP ganha mais (hoje não ganha).
+   em cada uma; caça automática com 120 min por dia. VIP ganha 10% a mais nas praças (EXP e zeny)
+   e 10% a mais de tempo de caça (132 min); o sono com EXP é igual para todos.
 6. Depois de ligar: página no site e comandos novos em `wiki-comandos.html` **e** no painel
    (`ragnarok-vps/fluxcp-wiki/themes/default/wiki/comandos.php`), trocar o status no `data/roadmap.json`. Isso é com
    o Claude do GitHub.

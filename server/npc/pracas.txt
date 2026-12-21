@@ -8,6 +8,7 @@
 //=     Zeny: .zeny_min zeny.
 //= - Limite por CONTA e por dia: .limite_min minutos em cada praca (#RV_PXP_MIN / #RV_PZ_MIN,
 //=   zerados quando o dia muda, #RV_PRACA_DIA).
+//= - VIP (vip_status ativo) ganha .vip_bonus % a mais de EXP e de zeny (dono, 21/12/2026: 10%).
 //= - Quem esta em @afk (RV_AFK) nao ganha; nao da para abrir loja nos mapas (novending).
 //= - Entrada: NPC "Guardiã das Praças" em Prontera ou @praca exp / @praca zeny. Saida: @praca sair
 //=   ou o NPC de dentro. @praca sozinho mostra quanto ja foi usado hoje.
@@ -41,6 +42,7 @@ OnInit:
 	.xp_pct_hora = 20;    // % da barra do nivel atual por hora na Praca de EXP
 	.zeny_min = 500;      // zeny por minuto na Praca de Zeny
 	.limite_min = 120;    // minutos por dia, por conta, em cada praca
+	.vip_bonus = 10;      // % a mais de EXP e de zeny para quem e VIP
 	removemapflag .mapa_xp$, mf_pvp;
 	removemapflag .mapa_xp$, mf_gvg;
 	removemapflag .mapa_zeny$, mf_pvp;
@@ -65,10 +67,11 @@ OnTimer60000:
 		}
 		.@b = 0;
 		.@j = 0;
+		.@mult = 100 + (vip_status(VIP_STATUS_ACTIVE) ? .vip_bonus : 0);
 		if (NextBaseExp > 0)
-			.@b = max(1, NextBaseExp * .xp_pct_hora / 6000);
+			.@b = max(1, NextBaseExp * .xp_pct_hora * .@mult / 600000);
 		if (NextJobExp > 0)
-			.@j = max(1, NextJobExp * .xp_pct_hora / 6000);
+			.@j = max(1, NextJobExp * .xp_pct_hora * .@mult / 600000);
 		if (.@b < 1 && .@j < 1) {
 			if (@rv_praca_fim != 2) { @rv_praca_fim = 2; dispbottom "[Praça de EXP] Você já está no nível máximo: aqui não há mais o que ganhar."; }
 			continue;
@@ -89,10 +92,11 @@ OnTimer60000:
 		}
 		if (Zeny > 2000000000)
 			continue;
+		.@z = .zeny_min * (100 + (vip_status(VIP_STATUS_ACTIVE) ? .vip_bonus : 0)) / 100;
 		#RV_PZ_MIN += 1;
-		Zeny += .zeny_min;
+		Zeny += .@z;
 		if (#RV_PZ_MIN % 10 == 0)
-			dispbottom "[Praça de Zeny] +" + (.zeny_min * 10) + "z nos últimos 10 minutos. Hoje: " + #RV_PZ_MIN + "/" + .limite_min + " min.";
+			dispbottom "[Praça de Zeny] +" + (.@z * 10) + "z nos últimos 10 minutos. Hoje: " + #RV_PZ_MIN + "/" + .limite_min + " min.";
 	}
 	detachrid;
 	initnpctimer;
@@ -154,6 +158,7 @@ prontera,146,204,4	script	Guardiã das Praças#prt	105,{
 	mes "^0000FFPraça de EXP^000000: " + getvariableofnpc(.xp_pct_hora, "Pracas") + "% da barra do seu nível por hora.";
 	mes "^0000FFPraça de Zeny^000000: " + getvariableofnpc(.zeny_min, "Pracas") + " zeny por minuto.";
 	mes "Cada conta pode ficar " + getvariableofnpc(.limite_min, "Pracas") + " minutos por dia em cada uma.";
+	mes "Quem é ^FF8C00VIP^000000 ganha " + getvariableofnpc(.vip_bonus, "Pracas") + "% a mais.";
 	next;
 	switch (select("Praça de EXP:Praça de Zeny:Sair")) {
 	case 1:
