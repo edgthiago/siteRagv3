@@ -5,8 +5,8 @@ Como registrar: `ragnarok-vps/GUIA-MUDANCAS.md`. Detalhes completos (arquivos an
 Nunca coloque senhas aqui: o repositório é público.
 
 ## 2026-12-21 — Loja dos Pontos, Mapas de EXP e Legado da conta escritos, ainda DESLIGADOS (Claude do GitHub)
-- Os três primeiros da ordem sugerida em `docs/pesquisa-sistemas-2026-12.md`. Nenhum foi testado no jogo: estão comentados em `server/npc/ativos.txt`. Roteiro de teste e valores a confirmar: `docs/teste-loja-mapas-legado.md`.
-- **Loja dos Pontos Online** (`server/npc/loja_pontos.txt`): os pontos por hora jogada viram consumíveis (Poring Coin, Manual de Combate, Chiclete, pergaminhos...). NPC em Prontera 150,204 e `@lojapontos`. Preços sugeridos, o dono ainda confirma.
+- Os três primeiros da ordem sugerida em `docs/pesquisa-sistemas-2026-12.md`. Nenhum foi testado no jogo: estão comentados em `server/npc/ativos.txt`. Preços e bônus confirmados pelo dono em 21/12/2026. Roteiro de teste: `docs/teste-loja-mapas-legado.md`.
+- **Loja dos Pontos Online** (`server/npc/loja_pontos.txt`): os pontos por hora jogada viram consumíveis (Poring Coin, Manual de Combate, Chiclete, pergaminhos...). NPC em Prontera 150,204 e `@lojapontos`. Preços confirmados pelo dono em 21/12/2026.
 - **Mapas de EXP do dia** (`server/npc/mapas_exp.txt`): à meia-noite sorteia 3 mapas (até 45, 45 a 75, 75 a 99) com +25% de EXP. `@mapexp` mostra. Soma com a Raça do Dia.
 - **Legado da conta** (`server/npc/legado.txt`): cada classe que chega ao 99 dá um bônus pequeno (ex.: Cavaleiro, HP +2%) a todos os personagens da conta. `@legado` lista. Usa a tabela da Corrida ao 99.
 - Para ligar (depois do teste): tirar o `#` da linha em `server/npc/ativos.txt`, atalho "2 - Ativar NPCs" e `@reloadscript`.

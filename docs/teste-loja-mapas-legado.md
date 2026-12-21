@@ -34,12 +34,12 @@ e o site só os cita no roadmap como "planejado".
 | [ ] | Legado | Conta sem nenhum 99 | `@legado` lista tudo como faltando; nenhum erro no log |
 | [ ] | Legado | Trocar de equipamento, subir de nível, morrer | O bônus continua (é reaplicado a cada recálculo) |
 
-5. **Decisões do dono antes de ligar:**
+5. **Valores confirmados pelo dono em 21/12/2026** (não há decisão pendente; falta só o teste):
    - preços da loja, em pontos (1 ponto = 1 hora jogada): Poring Coin 2, Manual de Combate 3, Chiclete 5, e 1 ponto
      para Espelho Convexo, Seguro de Vida, Galho Seco, Megafone, Cartão Kafra, Asa de Mosca Gigante e os pergaminhos
      de Bênção e Agilidade; Símbolo de Siegfried 2;
    - bônus dos Mapas de EXP (25%);
-   - tabela de bônus do Legado (no cabeçalho do `legado.txt`) e se ele vale em PvP/WoE (hoje vale).
+   - tabela de bônus do Legado (no cabeçalho do `legado.txt`) que vale também em PvP/WoE.
 6. Depois de ligar: site (`servidor.html`, roadmap, tirar "Ainda não há loja" do item Pontos Online) e comandos novos
    em `wiki-comandos.html` **e** no painel. Isso é com o Claude do GitHub.
 
