@@ -1,0 +1,80 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Dormir e ganhar EXP (ganho offline)
+//===== Regras ===============================================
+//= - Dormir = sair do jogo com o personagem numa CIDADE (mapflag town).
+//= - Ao voltar com o mesmo personagem, ele recebe EXP de base e de classe
+//=   pelo tempo que a CONTA ficou fora: .pct_hora % da barra do nivel atual por hora,
+//=   contando no maximo .max_min minutos (decisao do dono, 21/12/2026: 10% por hora, 8 horas).
+//= - So UM personagem por conta dorme de cada vez (#RV_SONO_CHAR, variavel da conta).
+//=   Se o jogador entrar com outro personagem, o sono para de contar naquele momento
+//=   (#RV_SONO_FIM) e a EXP fica guardada ate ele entrar com o personagem que dormiu.
+//= - Nao passa do nivel maximo (NextBaseExp/NextJobExp valem 0 no 99/70) e a EXP
+//=   e dada por getexp2: SEM rates, sem bonus de VIP e sem ROTD.
+//= - @afk e @autotrade nao disparam o logout do script: quem fica assim nao dorme.
+//= - Comando @dormir explica as regras e mostra se ha sono guardado.
+//= - Textos com acento em Windows-1252 (como os outros scripts).
+//============================================================
+
+-	script	SonoEXP	-1,{
+OnInit:
+	.pct_hora = 10;    // % da barra do nivel atual por hora dormida
+	.max_min = 480;    // teto de minutos contados (8 horas)
+	.min_min = 10;     // sono mais curto que isso nao conta
+	bindatcmd "dormir", strnpcinfo(3) + "::OnCmd", 0, 99;
+	end;
+
+OnPCLogoutEvent:
+	// Ja existe sono guardado de outro personagem da conta: nao troca (o do proprio foi zerado no login).
+	if (#RV_SONO_CHAR)
+		end;
+	if (!getmapflag(strcharinfo(3), mf_town))
+		end;
+	if (NextBaseExp <= 0 && NextJobExp <= 0)
+		end;
+	#RV_SONO_CHAR = getcharid(0);
+	#RV_SONO_INI = gettimetick(2);
+	#RV_SONO_FIM = 0;
+	end;
+
+OnPCLoginEvent:
+	if (!#RV_SONO_CHAR)
+		end;
+	.@agora = gettimetick(2);
+	if (#RV_SONO_CHAR != getcharid(0)) {
+		// Personagem apagado: libera a conta para dormir de novo.
+		if (query_sql("SELECT `name` FROM `char` WHERE `char_id` = " + #RV_SONO_CHAR, .@nome$) < 1) {
+			#RV_SONO_CHAR = 0; #RV_SONO_INI = 0; #RV_SONO_FIM = 0;
+			end;
+		}
+		if (!#RV_SONO_FIM)
+			#RV_SONO_FIM = .@agora;
+		dispbottom "[Sono] " + .@nome$ + " estava dormindo e tem EXP guardada. Entre com esse personagem para receber.";
+		end;
+	}
+	.@fim = #RV_SONO_FIM ? #RV_SONO_FIM : .@agora;
+	.@min = (.@fim - #RV_SONO_INI) / 60;
+	#RV_SONO_CHAR = 0; #RV_SONO_INI = 0; #RV_SONO_FIM = 0;
+	if (.@min < .min_min)
+		end;
+	.@contado = min(.@min, .max_min);
+	.@b = 0;
+	.@j = 0;
+	if (NextBaseExp > 0)
+		.@b = NextBaseExp * .pct_hora * .@contado / 6000;
+	if (NextJobExp > 0)
+		.@j = NextJobExp * .pct_hora * .@contado / 6000;
+	if (.@b < 1 && .@j < 1)
+		end;
+	getexp2 .@b, .@j;
+	dispbottom "[Sono] Você dormiu " + (.@min / 60) + "h" + (.@min % 60) + "min e ganhou " + .@b + " de EXP de base e " + .@j + " de EXP de classe.";
+	if (.@min > .max_min)
+		dispbottom "[Sono] Só as primeiras " + (.max_min / 60) + " horas contam.";
+	end;
+
+OnCmd:
+	dispbottom "[Sono] Saia do jogo numa cidade e o personagem dorme. Ao voltar, ele ganha " + .pct_hora + "% da barra de EXP por hora fora (no máximo " + (.max_min / 60) + " horas).";
+	dispbottom "[Sono] Só um personagem por conta dorme de cada vez. @afk e loja aberta não contam.";
+	if (#RV_SONO_CHAR && #RV_SONO_CHAR != getcharid(0))
+		dispbottom "[Sono] Outro personagem desta conta tem EXP guardada: entre com ele para receber.";
+	end;
+}

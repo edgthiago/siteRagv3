@@ -4,6 +4,13 @@ Resumo do que foi mexido no rAthena (NPCs, eventos, sistemas, rates). Uma entrad
 Como registrar: `ragnarok-vps/GUIA-MUDANCAS.md`. Detalhes completos (arquivos antes/depois) ficam na VPS em `C:\backups\mudancas\<data_hora>\`.
 Nunca coloque senhas aqui: o repositório é público.
 
+## 2026-12-21 — Três sistemas "idle" escritos, ainda DESLIGADOS (Claude do GitHub)
+- Pedido do dono, inspirado num anúncio de servidor idle. Nenhum foi testado no jogo: os três estão comentados em `server/npc/ativos.txt`. Roteiro de teste: `docs/teste-idle.md`.
+- **Dormir e ganhar EXP** (`server/npc/dormir.txt`): sair do jogo numa cidade faz o personagem dormir; ao voltar, ganha 10% da barra do nível por hora fora, no máximo 8 horas (decisão do dono). Um personagem por conta; não passa do 99/70; `@dormir` explica.
+- **Praças de EXP e de Zeny** (`server/npc/pracas.txt`): mapas `guild_vs4` e `guild_vs5`, NPC em Prontera 146,204, `@praca exp|zeny|sair`. Valores sugeridos, o dono ainda não confirmou: 20% da barra por hora, 500 zeny por minuto, 120 minutos por dia em cada praça.
+- **Caça automática** (`server/npc/caca_auto.txt`): `@cacar` liga/desliga o ataque sozinho no mapa, só online, sem MVP e sem roubar monstro. Limite sugerido: 120 minutos por dia. Feito só com script, sem recompilar.
+- Para ligar (depois do teste): tirar o `#` da linha em `server/npc/ativos.txt`, atalho "2 - Ativar NPCs" e `@reloadscript`.
+
 ## 2026-12-14 — Prêmios e preços em zeny ajustados às rates 50x/50x/20x
 - Decisão do dono: MVP vs MVP e Guerra de MVPs com aposta de 50.000z e prêmio de 250.000z (antes 300.000z e 1.500.000z). Arquivos: `server/npc/mvpvsmvp.txt`, `server/npc/guerra_mvp.txt` (este continua desligado) e o comentário em `server/npc/ativos.txt`. Para valer: `@reloadscript` ou restart do map-server.
 - Fora do Git (scripts de terceiros, na VPS): Sortudo paga 1.000.000z (antes 10.000.000z), Tarô 50.000 a 100.000z (antes 500.000 a 1.000.000z), Refinador +10 VIP 100.000.000z (antes 1.000.000.000z), Invocador de MVP VIP 5.000.000z (antes 10.000.000z). ROTD mantido. EXP de MVP e de quests 50x (antes 1000x).

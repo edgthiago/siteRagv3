@@ -1,0 +1,182 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Praca de EXP e Praca de Zeny
+//===== Regras ===============================================
+//= - Dois mapas onde ficar parado rende: Praca de EXP (.mapa_xp$) e Praca de Zeny (.mapa_zeny$).
+//= - A cada minuto dentro do mapa:
+//=     EXP:  .xp_pct_hora % da barra do nivel atual por hora (base e classe), por getexp2
+//=           (sem rates, sem VIP, sem ROTD; nao passa do nivel maximo).
+//=     Zeny: .zeny_min zeny.
+//= - Limite por CONTA e por dia: .limite_min minutos em cada praca (#RV_PXP_MIN / #RV_PZ_MIN,
+//=   zerados quando o dia muda, #RV_PRACA_DIA).
+//= - Quem esta em @afk (RV_AFK) nao ganha; nao da para abrir loja nos mapas (novending).
+//= - Entrada: NPC "Guardiã das Praças" em Prontera ou @praca exp / @praca zeny. Saida: @praca sair
+//=   ou o NPC de dentro. @praca sozinho mostra quanto ja foi usado hoje.
+//= - Os mapas guild_vs4 e guild_vs5 sao arenas oficiais vazias: o script tira PvP/GvG delas.
+//=   ANTES DE LIGAR: conferir na VPS que nenhum outro script usa esses dois mapas
+//=   e que a posicao do NPC em Prontera esta livre.
+//= - Valores iniciais (sugestao, o dono decide antes de ligar): 20% da barra por hora,
+//=   500 zeny por minuto, 120 minutos por dia em cada praca.
+//= - Textos com acento em Windows-1252 (como os outros scripts).
+//============================================================
+
+guild_vs4	mapflag	nomemo
+guild_vs4	mapflag	nosave	SavePoint
+guild_vs4	mapflag	noteleport
+guild_vs4	mapflag	nowarpto
+guild_vs4	mapflag	nobranch
+guild_vs4	mapflag	novending
+guild_vs4	mapflag	nopenalty
+guild_vs5	mapflag	nomemo
+guild_vs5	mapflag	nosave	SavePoint
+guild_vs5	mapflag	noteleport
+guild_vs5	mapflag	nowarpto
+guild_vs5	mapflag	nobranch
+guild_vs5	mapflag	novending
+guild_vs5	mapflag	nopenalty
+
+-	script	Pracas	-1,{
+OnInit:
+	.mapa_xp$ = "guild_vs4";
+	.mapa_zeny$ = "guild_vs5";
+	.xp_pct_hora = 20;    // % da barra do nivel atual por hora na Praca de EXP
+	.zeny_min = 500;      // zeny por minuto na Praca de Zeny
+	.limite_min = 120;    // minutos por dia, por conta, em cada praca
+	removemapflag .mapa_xp$, mf_pvp;
+	removemapflag .mapa_xp$, mf_gvg;
+	removemapflag .mapa_zeny$, mf_pvp;
+	removemapflag .mapa_zeny$, mf_gvg;
+	bindatcmd "praca", strnpcinfo(3) + "::OnCmd", 0, 99;
+	initnpctimer;
+	end;
+
+OnTimer60000:
+	stopnpctimer;
+	.@hoje = atoi(gettimestr("%Y%m%d", 9));
+	.@n = getmapunits(BL_PC, .mapa_xp$, .@xid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@xid[.@i]))
+			continue;
+		if (#RV_PRACA_DIA != .@hoje) { #RV_PRACA_DIA = .@hoje; #RV_PXP_MIN = 0; #RV_PZ_MIN = 0; }
+		if (RV_AFK)
+			continue;
+		if (#RV_PXP_MIN >= .limite_min) {
+			if (@rv_praca_fim != 1) { @rv_praca_fim = 1; dispbottom "[Praça de EXP] Você já usou os " + .limite_min + " minutos de hoje. Volte amanhã!"; }
+			continue;
+		}
+		.@b = 0;
+		.@j = 0;
+		if (NextBaseExp > 0)
+			.@b = max(1, NextBaseExp * .xp_pct_hora / 6000);
+		if (NextJobExp > 0)
+			.@j = max(1, NextJobExp * .xp_pct_hora / 6000);
+		if (.@b < 1 && .@j < 1) {
+			if (@rv_praca_fim != 2) { @rv_praca_fim = 2; dispbottom "[Praça de EXP] Você já está no nível máximo: aqui não há mais o que ganhar."; }
+			continue;
+		}
+		#RV_PXP_MIN += 1;
+		getexp2 .@b, .@j;
+	}
+	.@n = getmapunits(BL_PC, .mapa_zeny$, .@zid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@zid[.@i]))
+			continue;
+		if (#RV_PRACA_DIA != .@hoje) { #RV_PRACA_DIA = .@hoje; #RV_PXP_MIN = 0; #RV_PZ_MIN = 0; }
+		if (RV_AFK)
+			continue;
+		if (#RV_PZ_MIN >= .limite_min) {
+			if (@rv_praca_fim != 3) { @rv_praca_fim = 3; dispbottom "[Praça de Zeny] Você já usou os " + .limite_min + " minutos de hoje. Volte amanhã!"; }
+			continue;
+		}
+		if (Zeny > 2000000000)
+			continue;
+		#RV_PZ_MIN += 1;
+		Zeny += .zeny_min;
+		if (#RV_PZ_MIN % 10 == 0)
+			dispbottom "[Praça de Zeny] +" + (.zeny_min * 10) + "z nos últimos 10 minutos. Hoje: " + #RV_PZ_MIN + "/" + .limite_min + " min.";
+	}
+	detachrid;
+	initnpctimer;
+	end;
+
+OnCmd:
+	.@p$ = (.@atcmd_numparameters > 0) ? .@atcmd_parameters$[0] : "";
+	if (.@p$ == "exp" || .@p$ == "xp") {
+		callsub S_Entrar, .mapa_xp$;
+		end;
+	}
+	if (.@p$ == "zeny") {
+		callsub S_Entrar, .mapa_zeny$;
+		end;
+	}
+	if (.@p$ == "sair") {
+		if (strcharinfo(3) == .mapa_xp$ || strcharinfo(3) == .mapa_zeny$)
+			warp "SavePoint", 0, 0;
+		else
+			message strcharinfo(0), "Você não está numa praça.";
+		end;
+	}
+	callsub S_Dia;
+	dispbottom "[Praças] Hoje: EXP " + #RV_PXP_MIN + "/" + .limite_min + " min, Zeny " + #RV_PZ_MIN + "/" + .limite_min + " min.";
+	dispbottom "[Praças] Use @praca exp, @praca zeny ou @praca sair.";
+	end;
+
+OnEntrarXP:
+	callsub S_Entrar, .mapa_xp$;
+	end;
+
+OnEntrarZeny:
+	callsub S_Entrar, .mapa_zeny$;
+	end;
+
+S_Dia:
+	.@d = atoi(gettimestr("%Y%m%d", 9));
+	if (#RV_PRACA_DIA != .@d) { #RV_PRACA_DIA = .@d; #RV_PXP_MIN = 0; #RV_PZ_MIN = 0; }
+	return;
+
+S_Entrar:
+	.@m$ = strcharinfo(3);
+	if (.@m$ == getarg(0)) {
+		message strcharinfo(0), "Você já está nesta praça.";
+		return;
+	}
+	if (getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_BATTLEGROUND) || compare(.@m$, "@")) {
+		message strcharinfo(0), "Não dá para entrar daqui (PvP, WoE, Batalha Campal ou instância).";
+		return;
+	}
+	@rv_praca_fim = 0;
+	warp getarg(0), 0, 0;
+	return;
+}
+
+prontera,146,204,4	script	Guardiã das Praças#prt	105,{
+	mes "[Guardiã das Praças]";
+	mes "Nas praças você ganha só por ficar lá dentro.";
+	mes "^0000FFPraça de EXP^000000: " + getvariableofnpc(.xp_pct_hora, "Pracas") + "% da barra do seu nível por hora.";
+	mes "^0000FFPraça de Zeny^000000: " + getvariableofnpc(.zeny_min, "Pracas") + " zeny por minuto.";
+	mes "Cada conta pode ficar " + getvariableofnpc(.limite_min, "Pracas") + " minutos por dia em cada uma.";
+	next;
+	switch (select("Praça de EXP:Praça de Zeny:Sair")) {
+	case 1:
+		close2;
+		doevent "Pracas::OnEntrarXP";
+		end;
+	case 2:
+		close2;
+		doevent "Pracas::OnEntrarZeny";
+		end;
+	}
+	close;
+}
+
+guild_vs4,50,50,4	script	Saída#pxp	105,{
+	mes "[Guardiã das Praças]";
+	mes "Quer voltar para a cidade?";
+	if (select("Sim:Não") == 1) {
+		close2;
+		warp "SavePoint", 0, 0;
+		end;
+	}
+	close;
+}
+
+guild_vs5,50,50,4	duplicate(Saída#pxp)	Saída#pzeny	105

@@ -1,0 +1,115 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Caca automatica (@cacar)
+//===== Regras ===============================================
+//= - @cacar liga/desliga: o personagem ataca sozinho o monstro mais proximo (ate .raio celulas)
+//=   e, sem monstro por perto, anda um pouco para procurar. So ataque basico: nao usa skill nem pocao.
+//= - So funciona com o jogador ONLINE e no mapa onde ligou. Para ao morrer, ao trocar de mapa,
+//=   ao acabar o tempo do dia ou com @cacar de novo.
+//= - Nao ataca MVP nem monstro que ja esta mirando outro jogador (nao rouba monstro).
+//= - Nao liga em cidade, PvP, WoE, Batalha Campal, instancia nem nos mapas de .bloq$ (eventos e pracas).
+//= - Limite por CONTA e por dia: .limite_min minutos (#RV_CACA_SEG guarda os segundos de hoje,
+//=   #RV_CACA_DIA o dia). .limite_min = 0 tira o limite.
+//= - Feito so com script (unitattack/unitwalk no proprio jogador): NAO precisa recompilar o rAthena.
+//= - Para pegar os drops sozinho o jogador usa o @autoloot do proprio rAthena.
+//= - Valor inicial (sugestao, o dono decide antes de ligar): 120 minutos por dia.
+//= - Textos com acento em Windows-1252 (como os outros scripts).
+//============================================================
+
+-	script	CacaAuto	-1,{
+OnInit:
+	.raio = 14;          // distancia (em celulas) em que procura monstro
+	.limite_min = 120;   // minutos por dia, por conta (0 = sem limite)
+	.passo = 1500;       // intervalo entre as checagens, em milissegundos
+	.preso = 20;         // segundos no mesmo alvo sem matar: desiste dele e procura outro
+	setarray .bloq$[0], "sec_in02", "quiz_01", "quiz_02", "guild_vs3", "guild_vs4", "guild_vs5";
+	bindatcmd "cacar", strnpcinfo(3) + "::OnCmd", 0, 99;
+	end;
+
+OnCmd:
+	if (@rv_caca) {
+		@rv_caca = 0;
+		message strcharinfo(0), "Caça automática desligada.";
+		end;
+	}
+	.@m$ = strcharinfo(3);
+	if (getmapflag(.@m$, mf_town) || getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_BATTLEGROUND) || compare(.@m$, "@") || inarray(.bloq$, .@m$) >= 0) {
+		message strcharinfo(0), "A caça automática não funciona neste mapa.";
+		end;
+	}
+	callsub S_Dia;
+	if (.limite_min && #RV_CACA_SEG >= .limite_min * 60) {
+		message strcharinfo(0), "Você já usou os " + .limite_min + " minutos de caça automática de hoje.";
+		end;
+	}
+	@rv_caca = 1;
+	@rv_caca_mapa$ = .@m$;
+	@rv_caca_alvo = 0;
+	@rv_caca_ign = 0;
+	@rv_caca_tick = gettimetick(2);
+	message strcharinfo(0), "Caça automática ligada. Digite @cacar de novo para parar." + (.limite_min ? " Hoje: " + (#RV_CACA_SEG / 60) + "/" + .limite_min + " min." : "");
+	addtimer .passo, strnpcinfo(3) + "::OnTick";
+	end;
+
+OnTick:
+	if (!@rv_caca)
+		end;
+	if (Hp < 1 || strcharinfo(3) != @rv_caca_mapa$) {
+		@rv_caca = 0;
+		message strcharinfo(0), "Caça automática desligada (você morreu ou mudou de mapa).";
+		end;
+	}
+	// Conta o tempo usado hoje.
+	.@agora = gettimetick(2);
+	callsub S_Dia;
+	#RV_CACA_SEG += .@agora - @rv_caca_tick;
+	@rv_caca_tick = .@agora;
+	if (.limite_min && #RV_CACA_SEG >= .limite_min * 60) {
+		@rv_caca = 0;
+		message strcharinfo(0), "Acabaram os " + .limite_min + " minutos de caça automática de hoje.";
+		end;
+	}
+	.@eu = getcharid(3);
+	// Alvo atual ainda vivo: continua nele, a menos que esteja preso ha muito tempo.
+	if (@rv_caca_alvo && unitexists(@rv_caca_alvo)) {
+		if (.@agora - @rv_caca_desde < .preso) {
+			addtimer .passo, strnpcinfo(3) + "::OnTick";
+			end;
+		}
+		@rv_caca_ign = @rv_caca_alvo;
+	}
+	@rv_caca_alvo = 0;
+	// Procura o monstro mais proximo que possa ser atacado.
+	getmapxy(.@m$, .@x, .@y, BL_PC);
+	.@n = getareaunits(BL_MOB, .@m$, .@x - .raio, .@y - .raio, .@x + .raio, .@y + .raio, .@mob);
+	.@melhor = 0;
+	.@dist = 9999;
+	for (.@i = 0; .@i < .@n && .@i < 40; .@i++) {
+		.@g = .@mob[.@i];
+		if (.@g == @rv_caca_ign)
+			continue;
+		getunitdata .@g, .@d;
+		if (.@d[UMOB_HP] < 1)
+			continue;
+		if (.@d[UMOB_TARGETID] && .@d[UMOB_TARGETID] != .@eu)
+			continue;
+		if (getmonsterinfo(.@d[UMOB_CLASS], MOB_MVPEXP) > 0)
+			continue;
+		.@dd = distance(.@x, .@y, .@d[UMOB_X], .@d[UMOB_Y]);
+		if (.@dd < .@dist) { .@dist = .@dd; .@melhor = .@g; }
+	}
+	if (.@melhor) {
+		@rv_caca_alvo = .@melhor;
+		@rv_caca_desde = .@agora;
+		unitattack .@eu, .@melhor, 1;
+	} else {
+		// Ninguem por perto: anda um pouco para procurar.
+		unitwalk .@eu, .@x + rand(-8, 8), .@y + rand(-8, 8);
+	}
+	addtimer .passo, strnpcinfo(3) + "::OnTick";
+	end;
+
+S_Dia:
+	.@dia = atoi(gettimestr("%Y%m%d", 9));
+	if (#RV_CACA_DIA != .@dia) { #RV_CACA_DIA = .@dia; #RV_CACA_SEG = 0; }
+	return;
+}
