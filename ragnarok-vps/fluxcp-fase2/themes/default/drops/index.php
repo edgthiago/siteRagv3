@@ -1,11 +1,11 @@
 <?php if (!defined('FLUX_ROOT')) exit; ?>
 <link rel="stylesheet" href="/css/flux-wiki.css" type="text/css" />
 <h2>Drops raros</h2>
-<p>As últimas cartas e os prêmios de MVP realmente raros (chance de até 10%) que jogadores conseguiram no servidor. Só aparecem o personagem, o item, o monstro e a data.</p>
+<p>As últimas cartas, equipamentos e outros itens raros (chance de até 1%) que jogadores conseguiram no servidor. Só aparecem o personagem, o item, o monstro e a data.</p>
 <?php if (!$ok): ?>
 <p class="wiki-lead">Esta lista não está disponível agora. Tente de novo em alguns minutos.</p>
 <?php elseif (!$drops): ?>
-<p class="wiki-lead">Ainda não há drops raros registrados. Assim que alguém conseguir uma carta ou um prêmio raro de MVP, ele aparece aqui.</p>
+<p class="wiki-lead">Ainda não há drops raros registrados. Assim que alguém conseguir uma carta ou um item raro (chance de até 1%), ele aparece aqui.</p>
 <?php else: ?>
 <table class="horizontal-table">
 	<tr><th>Data</th><th>Personagem</th><th>Item</th><th>Monstro</th><th>Tipo</th></tr>

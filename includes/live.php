@@ -808,6 +808,25 @@ class RagnaLive {
         });
     }
 
+    /**
+     * Chance real de um drop, na escala do rAthena (10000 = 100%): chance do mob_db x rate do tipo do item,
+     * com o minimo e o maximo da configuracao. Mesma escolha de rate do map-server (mob.cpp): cura, usavel,
+     * equipamento, carta ou comum; e a variante _boss / _mvp conforme o monstro.
+     */
+    private function dropChance(array $conf, $base, $itemType, $mvp, $boss) {
+        $t = strtolower((string) $itemType);
+        if ($t === 'healing') { $k = 'heal'; }
+        elseif ($t === 'usable' || $t === 'cash') { $k = 'use'; }
+        elseif ($t === 'weapon' || $t === 'armor' || $t === 'petarmor' || $t === 'shadowgear') { $k = 'equip'; }
+        elseif ($t === 'card') { $k = 'card'; }
+        else { $k = 'common'; }
+        $suf = $mvp ? '_mvp' : ($boss ? '_boss' : '');
+        $rate = isset($conf["item_rate_$k$suf"]) ? (int) $conf["item_rate_$k$suf"] : 100;
+        $min = isset($conf["item_drop_{$k}_min"]) ? (int) $conf["item_drop_{$k}_min"] : 1;
+        $max = isset($conf["item_drop_{$k}_max"]) ? (int) $conf["item_drop_{$k}_max"] : 10000;
+        return max($min, min($max, (int) floor($base * $rate / 100)));
+    }
+
     public function drops($limit = 5) {
         $limit = max(1, min(20, (int) $limit));
         return $this->cached('drops' . $limit, function () use ($limit) {
@@ -815,12 +834,12 @@ class RagnaLive {
             try {
                 $pdo = $this->pdo();
                 $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
-                // Premio de MVP so e "raro" se a chance REAL (chance do mob_db x item_rate_mvp do servidor) for de ate 10%.
-                // Com a rate alta quase todo premio de MVP sai sempre: nao e raro e nao entra na lista. Cartas entram sempre.
-                // A mesma regra esta no painel: ragnarok-vps/fluxcp-fase2/modules/drops/index.php.
+                // "Raro" = chance REAL de ate 1%: a chance do mob_db multiplicada pela rate do servidor (lida da configuracao
+                // do rAthena). Vale para o premio de MVP e para qualquer item que o monstro solta (equipamentos, etc.).
+                // Cartas entram sempre. A mesma regra esta no painel: ragnarok-vps/fluxcp-fase2/modules/drops/index.php.
                 $bc = $this->battleConf();
                 $mvpRate = ($bc && isset($bc['item_rate_mvp'])) ? (int) $bc['item_rate_mvp'] : 100;
-                $raroMax = 1000;   // 10%, na escala do rAthena (10000 = 100%)
+                $raroMax = 100;   // 1%, na escala do rAthena (10000 = 100%)
                 $rows = $pdo->query(
                     "SELECT m.`mvp_date` AS dt, c.`name` AS char_name, i.`id` AS item_id, i.`name_english` AS item_name, mo.`name_english` AS mob_name, 'MVP' AS kind
                        FROM `mvplog` m
@@ -849,6 +868,44 @@ class RagnaLive {
                       ORDER BY p.`time` DESC LIMIT $limit"
                 )->fetchAll();
                 foreach ($cards as $r) { if ($r['mob_name']) { $rows[] = $r; } }   // so quando da para saber o monstro
+
+                // Itens raros que nao sao carta (equipamentos etc.): o log do jogo so grava itens cuja melhor chance de drop
+                // e baixa (log_filter 2048 + rare_items_log). Aqui entra so o que caiu de um monstro com chance real <= $raroMax.
+                $itens = $pdo->query(
+                    "SELECT p.`time` AS dt, c.`name` AS char_name, i.`id` AS item_id, i.`name_english` AS item_name,
+                            i.`name_aegis` AS aegis, i.`type` AS item_type,
+                            (SELECT d.`char_id` FROM `picklog` d
+                              WHERE d.`type` = 'M' AND d.`nameid` = p.`nameid` AND d.`map` = p.`map`
+                                AND d.`time` <= p.`time` AND d.`time` >= p.`time` - INTERVAL 120 SECOND
+                              ORDER BY d.`time` DESC LIMIT 1) AS mob_id
+                       FROM `picklog` p
+                       JOIN `item_db` i ON i.`id` = p.`nameid` AND i.`type` <> 'Card'
+                       JOIN `char` c ON c.`char_id` = p.`char_id`
+                       JOIN `login` l ON l.`account_id` = c.`account_id`
+                      WHERE p.`type` = 'P' AND p.`amount` > 0 AND l.`group_id` NOT IN ($hidden)
+                      ORDER BY p.`time` DESC LIMIT 300"
+                )->fetchAll();
+                $mobIds = [];
+                foreach ($itens as $r) { if ($r['mob_id']) { $mobIds[(int) $r['mob_id']] = true; } }
+                $mobs = [];
+                if ($mobIds) {
+                    foreach ($pdo->query("SELECT * FROM `mob_db` WHERE `id` IN (" . implode(',', array_keys($mobIds)) . ")")->fetchAll() as $m) { $mobs[(int) $m['id']] = $m; }
+                }
+                foreach ($itens as $r) {
+                    $m = $r['mob_id'] && isset($mobs[(int) $r['mob_id']]) ? $mobs[(int) $r['mob_id']] : null;
+                    if (!$m) { continue; }
+                    $base = 0;   // chance do mob_db deste item neste monstro (a maior, se aparecer em mais de uma posicao)
+                    for ($n = 1; $n <= 10; $n++) {
+                        if (isset($m["drop{$n}_item"]) && $m["drop{$n}_item"] === $r['aegis']) { $base = max($base, (int) $m["drop{$n}_rate"]); }
+                    }
+                    if ($base < 1) { continue; }
+                    $ehMvp = !empty($m['mode_mvp']) || (int) ($m['mvp_exp'] ?? 0) > 0;
+                    $ehBoss = isset($m['class']) && strcasecmp((string) $m['class'], 'Boss') === 0;
+                    if ($this->dropChance($bc ?: [], $base, $r['item_type'], $ehMvp, $ehBoss) > $raroMax) { continue; }
+                    $r['mob_name'] = $m['name_english'];
+                    $r['kind'] = in_array(strtolower((string) $r['item_type']), ['weapon', 'armor', 'shadowgear'], true) ? 'Equipamento' : 'Item';
+                    $rows[] = $r;
+                }
                 usort($rows, function ($a, $b) { return strcmp($b['dt'], $a['dt']); });
                 foreach (array_slice($rows, 0, $limit) as $r) {
                     $out['drops'][] = [
