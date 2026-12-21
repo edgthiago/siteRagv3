@@ -759,7 +759,7 @@
     getJSON('/data/noticias.json').then(function (d) {
       var itens = d && Array.isArray(d.itens) ? d.itens : null;
       ['noticia', 'changelog'].forEach(function (tipo) {
-        var ul = document.getElementById(tipo === 'noticia' ? 'painel-noticias' : 'painel-changelog');
+        var ul = document.querySelector((tipo === 'noticia' ? '#painel-noticias' : '#painel-changelog') + ' ul');
         if (!itens) { vazio(ul, 'Não foi possível carregar o mural agora.'); return; }
         var lista = itens.filter(function (x) { return x.tipo === tipo; }).slice(0, 5);
         if (!lista.length) { vazio(ul, 'Nada por aqui ainda.'); return; }
@@ -768,7 +768,7 @@
       });
     });
     // Eventos de hoje, na ordem do horario (Brasilia), marcando o que ja passou e o que esta acontecendo
-    var ulEv = document.getElementById('painel-eventos');
+    var ulEv = document.querySelector('#painel-eventos ul');
     var montarEventos = function () {
       var agora = new Date(Date.now() + BRT), min = agora.getUTCHours() * 60 + agora.getUTCMinutes(), hoje = [];
       AGENDA.forEach(function (ev) { ev.h.forEach(function (h) { var p = h.split(':'); hoje.push({ n: ev.n, h: h, m: +p[0] * 60 + +p[1] }); }); });

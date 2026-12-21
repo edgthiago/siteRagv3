@@ -682,6 +682,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .mural-tabs [role="tab"]:hover { color: var(--text); }
 .mural-tabs [role="tab"][aria-selected="true"] { color: var(--gold-1); }
 .mural-tabs [role="tab"][aria-selected="true"]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--gold-3), var(--gold-1), var(--gold-3)); box-shadow: 0 0 10px rgba(255, 178, 36, .7); }
+.mural-tablist { display: contents; }
 .mural-all { margin-left: auto; align-self: center; padding: 0 8px; color: var(--amber); font-weight: 700; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .mural-all::after { content: ' \2192'; }
 .mural-list { list-style: none; margin: 0; padding: 8px 12px 12px; }
