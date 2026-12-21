@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes">
+    <title>Sono, Praças e Caça automática | RagnaVerse</title>
+    <meta name="description" content="Como vão funcionar o sono com EXP, as Praças de EXP e de Zeny e a caça automática do RagnaVerse. Sistemas em teste, ainda não ligados no jogo.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://achadosdoethan.com.br/idle.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Sono, Praças e Caça automática | RagnaVerse">
+    <meta property="og:description" content="Como vão funcionar o sono com EXP, as Praças de EXP e de Zeny e a caça automática do RagnaVerse. Sistemas em teste, ainda não ligados no jogo.">
+    <meta property="og:image" content="https://achadosdoethan.com.br/assets/og-banner.jpg">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0f24">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png?v=2">
+    <link rel="stylesheet" href="css/v2.css">
+    <link rel="preload" href="/assets/fonts/figtree-dab710.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+<noscript><style>.js-live{display:none!important}</style></noscript>
+</head>
+<body>
+    <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <a href="index.html" class="brand" aria-label="RagnaVerse, página inicial"><img src="assets/logo-440.webp" alt="RagnaVerse" width="188" height="36"></a>
+            <nav class="nav" id="nav" aria-label="Principal">
+                <a href="/index.html">Início</a>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Guia</button><div class="nav-dd-menu"><a href="/wiki.html">Wiki</a><a href="/wiki-comandos.html">Comandos</a><a href="/wiki-upar.html">Onde upar</a><a href="/wiki-vip.html">VIP</a><a href="/wiki.html#classes">Classes</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Servidor</button><div class="nav-dd-menu"><a href="/servidor.html">Rates e sistemas</a><a href="/fluxcp/?module=server&amp;action=status">Status do servidor</a><a href="/fluxcp/?module=character&amp;action=online">Quem está online</a><a href="/noticias.html">Notícias</a><a href="/roadmap.html">Roadmap</a><a href="/rankings.html">Rankings</a><a href="/ranking-mvp.html">Ranking de MVP</a><a href="/ranking-pvp.html">Ranking PvP</a><a href="/mvp-timer.html">Cronômetro de MVP</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Eventos</button><div class="nav-dd-menu"><a href="/eventos.html">Agenda diária</a><a href="/fluxcp/?module=wiki&amp;action=battleground">Battleground</a></div></div>
+                <div class="nav-dd"><button type="button" class="nav-dd-t" aria-haspopup="true">Banco de dados</button><div class="nav-dd-menu"><a href="/fluxcp/?module=item">Itens</a><a href="/fluxcp/?module=monster">Monstros</a><a href="/fluxcp/?module=map">Mapas</a><a href="/fluxcp/?module=mercado">Mercado</a><a href="/fluxcp/?module=drops">Drops raros</a></div></div>
+                <a href="/download.html">Download</a>
+                <a href="/fluxcp/?module=account&amp;action=login" class="nav-login">Entrar na conta</a>
+            </nav>
+            <div class="topbar-end">
+                <span class="pill js-live"><i class="dot"></i><span class="js-state">Verificando</span> <b class="js-players">-</b> jogando</span>
+                <a href="/fluxcp/?module=account&amp;action=login" class="btn btn-ghost btn-sm">Entrar</a>
+                <a href="/fluxcp/?module=account&amp;action=create" class="btn btn-primary btn-sm">Criar conta</a>
+                <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="conteudo">
+        <section class="page-head page-head-art"><div class="wrap">
+            <h1>Sono, Praças e Caça automática</h1>
+            <p>Três jeitos de o personagem continuar evoluindo quando você não pode jogar de verdade: dormindo enquanto você está fora, parado numa praça ou caçando sozinho no mapa.</p>
+            <div class="ph-mobs" aria-hidden="true"><img class="ph-mob" src="/assets/jogo/mob/1002.png" width="37" height="36" alt="" loading="lazy"><img class="ph-mob ph-small ph-flip" src="/assets/jogo/mob/1113.png" width="37" height="36" alt="" loading="lazy"></div>
+        </div></section>
+
+        <div class="wrap page-body">
+            <p class="aviso-breve"><b>Em breve:</b> estes três sistemas já foram escritos, mas ainda estão em teste e <b>não estão ligados no jogo</b>. Esta página explica como vão funcionar. Os valores podem mudar depois do teste.</p>
+
+            <section aria-labelledby="id-res">
+                <h2 id="id-res">Resumo</h2>
+                <div class="table-wrap"><table class="cmd-table">
+                    <thead><tr><th>Sistema</th><th>O que você faz</th><th>O que ganha</th><th>Limite</th></tr></thead>
+                    <tbody>
+                        <tr><td><a href="#id-sono">Sono com EXP</a></td><td>Sai do jogo numa cidade</td><td>10% da barra de EXP por hora fora</td><td>8 horas por vez</td></tr>
+                        <tr><td><a href="#id-pxp">Praça de EXP</a></td><td>Fica dentro da praça</td><td>20% da barra de EXP por hora</td><td>120 min por dia</td></tr>
+                        <tr><td><a href="#id-pz">Praça de Zeny</a></td><td>Fica dentro da praça</td><td>500 zeny por minuto</td><td>120 min por dia</td></tr>
+                        <tr><td><a href="#id-caca">Caça automática</a></td><td>Digita <code>@cacar</code> num campo</td><td>O que os monstros derem</td><td>120 min por dia</td></tr>
+                    </tbody>
+                </table></div>
+                <p class="note">"Barra de EXP" é a barra do nível em que o personagem está, de base e de classe. Os limites são por conta, não por personagem. Nenhum dos três passa do nível 99/70.</p>
+            </section>
+
+            <section aria-labelledby="id-sono">
+                <h2 id="id-sono">Sono com EXP</h2>
+                <p>Saia do jogo com o personagem numa <b>cidade</b> e ele dorme. Quando você voltar com o mesmo personagem, ele recebe EXP de base e de classe pelo tempo que a conta ficou fora.</p>
+                <ul class="lista">
+                    <li><b>10% da barra por hora</b>, contando no máximo <b>8 horas</b>. Uma noite inteira rende até 80% de um nível.</li>
+                    <li>Menos de 10 minutos fora não conta.</li>
+                    <li><b>Um personagem por conta</b> dorme de cada vez. Se você entrar com outro personagem, o sono para de contar naquele momento e a EXP fica guardada até você entrar com quem dormiu.</li>
+                    <li>Sair fora de cidade, ficar em <code>@afk</code> ou com loja aberta não conta como sono.</li>
+                    <li>A EXP do sono não é multiplicada pelas rates, pelo VIP nem pela Raça do Dia.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="id-pxp">
+                <h2 id="id-pxp">Praça de EXP</h2>
+                <p>Um mapa separado onde basta ficar dentro: a cada minuto o personagem ganha um pouco de EXP de base e de classe.</p>
+                <ul class="lista">
+                    <li><b>20% da barra por hora</b>, até <b>120 minutos por dia</b> por conta (40% de um nível por dia).</li>
+                    <li>Entrada pela <b>Guardiã das Praças</b>, em Prontera, ou com <code>@praca exp</code>.</li>
+                    <li>Não há luta lá dentro, e não dá para abrir loja. Quem está em <code>@afk</code> não ganha.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="id-pz">
+                <h2 id="id-pz">Praça de Zeny</h2>
+                <p>Igual à Praça de EXP, mas o que cai na conta é zeny.</p>
+                <ul class="lista">
+                    <li><b>500 zeny por minuto</b>, até <b>120 minutos por dia</b> por conta (60.000 zeny por dia).</li>
+                    <li>Entrada pela Guardiã das Praças ou com <code>@praca zeny</code>.</li>
+                    <li>O tempo de cada praça é contado separado: dá para usar os 120 minutos de uma e os 120 da outra no mesmo dia.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="id-caca">
+                <h2 id="id-caca">Caça automática</h2>
+                <p>Digite <code>@cacar</code> num campo ou calabouço e o personagem passa a atacar sozinho o monstro mais próximo. Quando não há nenhum por perto, ele anda um pouco para procurar.</p>
+                <ul class="lista">
+                    <li>Funciona só com você <b>online</b> e no mapa onde ligou. Até <b>120 minutos por dia</b> por conta.</li>
+                    <li>Usa só o ataque básico: não solta habilidade nem toma poção. Cuide do HP ou escolha um mapa tranquilo.</li>
+                    <li>Não ataca <b>MVP</b> nem monstro que já está lutando com outro jogador.</li>
+                    <li>Desliga sozinha se você morrer, trocar de mapa ou acabar o tempo do dia. <code>@cacar</code> de novo desliga na hora.</li>
+                    <li>Não liga em cidade, PvP, WoE, Batalha Campal, instância, Sala de Eventos nem nas praças.</li>
+                    <li>Aqui a EXP e os drops são os normais do monstro, com as rates do servidor.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="id-vip">
+                <h2 id="id-vip">Bônus de VIP</h2>
+                <div class="table-wrap"><table class="cmd-table cmd-table-curta">
+                    <thead><tr><th>Sistema</th><th>Normal</th><th>VIP (+10%)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Praça de EXP</td><td>20% da barra por hora</td><td>22% da barra por hora</td></tr>
+                        <tr><td>Praça de Zeny</td><td>500 zeny por minuto</td><td>550 zeny por minuto</td></tr>
+                        <tr><td>Caça automática</td><td>120 min por dia</td><td>132 min por dia</td></tr>
+                        <tr><td>Sono com EXP</td><td colspan="2">Igual para todos</td></tr>
+                    </tbody>
+                </table></div>
+                <p class="note">Como virar VIP: <a href="/wiki-vip.html">página do VIP</a>.</p>
+            </section>
+
+            <section aria-labelledby="id-cmd">
+                <h2 id="id-cmd">Comandos</h2>
+                <div class="table-wrap"><table class="cmd-table cmd-table-curta">
+                    <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>@dormir</code></td><td>Explica o sono e avisa se outro personagem da conta tem EXP guardada.</td></tr>
+                        <tr><td><code>@praca</code></td><td>Mostra quantos minutos de cada praça você já usou hoje.</td></tr>
+                        <tr><td><code>@praca exp</code> / <code>@praca zeny</code></td><td>Leva para a praça.</td></tr>
+                        <tr><td><code>@praca sair</code></td><td>Volta para o seu ponto salvo.</td></tr>
+                        <tr><td><code>@cacar</code></td><td>Liga ou desliga a caça automática.</td></tr>
+                    </tbody>
+                </table></div>
+                <p class="note">Estes comandos só passam a funcionar quando os sistemas forem ligados. O andamento fica no <a href="/roadmap.html">Roadmap</a>.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer-row">
+                <img src="assets/logo-440.webp" alt="RagnaVerse" width="178" height="34" loading="lazy">
+                <nav class="footer-links" aria-label="Rodapé">
+                    <a href="/fluxcp/?module=account&amp;action=create">Criar conta</a>
+                    <a href="/servidor.html">Servidor</a>
+                    <a href="/wiki.html">Wiki</a>
+                    <a href="/download.html">Download</a>
+                    <a href="/rankings.html">Rankings</a>
+                    <a href="/noticias.html">Notícias</a>
+                    <a href="/roadmap.html">Roadmap</a>
+                    <a href="/eventos.html">Eventos</a>
+                    <a href="#" class="js-discord" hidden>Discord</a>
+                </nav>
+            </div>
+            <p class="copy">© 2026 RagnaVerse. Projeto independente de fãs, sem vínculo com a Gravity ou com os donos de Ragnarok Online. <a href="privacidade.html">Privacidade</a> <a href="termos.html">Termos de uso</a></p>
+        </div>
+    </footer>
+
+    <script src="js/site-config.js"></script>
+    <script src="js/v2.js" defer></script>
+</body>
+</html>
