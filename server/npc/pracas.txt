@@ -14,7 +14,7 @@
 //= - Os mapas guild_vs4 e guild_vs5 sao arenas oficiais vazias: o script tira PvP/GvG delas.
 //=   ANTES DE LIGAR: conferir na VPS que nenhum outro script usa esses dois mapas
 //=   e que a posicao do NPC em Prontera esta livre.
-//= - Valores iniciais (sugestao, o dono decide antes de ligar): 20% da barra por hora,
+//= - Valores confirmados pelo dono em 21/12/2026: 20% da barra por hora,
 //=   500 zeny por minuto, 120 minutos por dia em cada praca.
 //= - Textos com acento em Windows-1252 (como os outros scripts).
 //============================================================

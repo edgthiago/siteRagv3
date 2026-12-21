@@ -39,8 +39,8 @@ Os três scripts abaixo foram escritos pelo Claude do GitHub **sem acesso ao jog
 | [ ] | Caça | Mapa com MVP vivo; monstro já lutando com outro jogador | Ignora os dois |
 | [ ] | Caça | Arqueiro (ataque à distância) e classe sem arma | Funciona ou anotar o que acontece |
 
-5. Decisões do dono antes de ligar: os valores das praças (20% da barra por hora, 500z por minuto, 120 min por dia),
-   o limite da caça automática (120 min por dia; `0` tira o limite) e se VIP ganha mais.
+5. Valores **confirmados pelo dono em 21/12/2026**: praças com 20% da barra por hora, 500z por minuto e 120 min por dia
+   em cada uma; caça automática com 120 min por dia. Falta decidir só se VIP ganha mais (hoje não ganha).
 6. Depois de ligar: página no site e comandos novos em `wiki-comandos.html` **e** no painel
    (`ragnarok-vps/fluxcp-wiki/themes/default/wiki/comandos.php`), trocar o status no `data/roadmap.json`. Isso é com
    o Claude do GitHub.
