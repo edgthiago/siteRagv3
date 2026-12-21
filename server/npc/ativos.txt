@@ -21,5 +21,5 @@ aviso_mvp.txt    # Aviso de MVP: @avisomvp avisa SO quem matou o MVP quando ele 
 abrir_caixas.txt    # Auxiliar de Caixas Premium (Sala VIP, quiz_02 346,386): abre todas as caixas de uma vez, em lotes (sem travar o servidor)
 corrida99.txt    # Corrida ao 99 (grava quando cada personagem chega ao 99; site mostra em /rankings.html). Cria a tabela sozinho
 #dormir.txt    # desligado (21/12/2026, falta testar): Dormir e ganhar EXP. Sair do jogo numa cidade = dormir; ao voltar, 10% da barra por hora fora, maximo 8 horas, um personagem por conta (@dormir explica)
-#pracas.txt    # desligado (21/12/2026, falta testar e o dono confirmar os valores): Praca de EXP (guild_vs4) e Praca de Zeny (guild_vs5), 120 min por dia em cada; NPC em Prontera 146,204; @praca exp|zeny|sair. Conferir antes que os dois mapas e a posicao do NPC estao livres
-#caca_auto.txt    # desligado (21/12/2026, falta testar e o dono confirmar o limite): Caca automatica, @cacar liga/desliga o ataque sozinho no mapa (so online, sem MVP, 120 min por dia). So script, nao precisa recompilar
+#pracas.txt    # desligado (21/12/2026, falta testar; valores confirmados pelo dono): Praca de EXP (guild_vs4) e Praca de Zeny (guild_vs5), 120 min por dia em cada; NPC em Prontera 146,204; @praca exp|zeny|sair. Conferir antes que os dois mapas e a posicao do NPC estao livres
+#caca_auto.txt    # desligado (21/12/2026, falta testar; limite confirmado pelo dono): Caca automatica, @cacar liga/desliga o ataque sozinho no mapa (so online, sem MVP, 120 min por dia). So script, nao precisa recompilar

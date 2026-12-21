@@ -11,7 +11,7 @@
 //=   #RV_CACA_DIA o dia). .limite_min = 0 tira o limite.
 //= - Feito so com script (unitattack/unitwalk no proprio jogador): NAO precisa recompilar o rAthena.
 //= - Para pegar os drops sozinho o jogador usa o @autoloot do proprio rAthena.
-//= - Valor inicial (sugestao, o dono decide antes de ligar): 120 minutos por dia.
+//= - Limite confirmado pelo dono em 21/12/2026: 120 minutos por dia.
 //= - Textos com acento em Windows-1252 (como os outros scripts).
 //============================================================
 

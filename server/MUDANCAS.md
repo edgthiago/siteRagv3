@@ -7,8 +7,8 @@ Nunca coloque senhas aqui: o repositório é público.
 ## 2026-12-21 — Três sistemas "idle" escritos, ainda DESLIGADOS (Claude do GitHub)
 - Pedido do dono, inspirado num anúncio de servidor idle. Nenhum foi testado no jogo: os três estão comentados em `server/npc/ativos.txt`. Roteiro de teste: `docs/teste-idle.md`.
 - **Dormir e ganhar EXP** (`server/npc/dormir.txt`): sair do jogo numa cidade faz o personagem dormir; ao voltar, ganha 10% da barra do nível por hora fora, no máximo 8 horas (decisão do dono). Um personagem por conta; não passa do 99/70; `@dormir` explica.
-- **Praças de EXP e de Zeny** (`server/npc/pracas.txt`): mapas `guild_vs4` e `guild_vs5`, NPC em Prontera 146,204, `@praca exp|zeny|sair`. Valores sugeridos, o dono ainda não confirmou: 20% da barra por hora, 500 zeny por minuto, 120 minutos por dia em cada praça.
-- **Caça automática** (`server/npc/caca_auto.txt`): `@cacar` liga/desliga o ataque sozinho no mapa, só online, sem MVP e sem roubar monstro. Limite sugerido: 120 minutos por dia. Feito só com script, sem recompilar.
+- **Praças de EXP e de Zeny** (`server/npc/pracas.txt`): mapas `guild_vs4` e `guild_vs5`, NPC em Prontera 146,204, `@praca exp|zeny|sair`. Valores confirmados pelo dono em 21/12/2026: 20% da barra por hora, 500 zeny por minuto, 120 minutos por dia em cada praça.
+- **Caça automática** (`server/npc/caca_auto.txt`): `@cacar` liga/desliga o ataque sozinho no mapa, só online, sem MVP e sem roubar monstro. Limite confirmado pelo dono em 21/12/2026: 120 minutos por dia. Feito só com script, sem recompilar.
 - Para ligar (depois do teste): tirar o `#` da linha em `server/npc/ativos.txt`, atalho "2 - Ativar NPCs" e `@reloadscript`.
 
 ## 2026-12-14 — Prêmios e preços em zeny ajustados às rates 50x/50x/20x
