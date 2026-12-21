@@ -4,6 +4,14 @@ Resumo do que foi mexido no rAthena (NPCs, eventos, sistemas, rates). Uma entrad
 Como registrar: `ragnarok-vps/GUIA-MUDANCAS.md`. Detalhes completos (arquivos antes/depois) ficam na VPS em `C:\backups\mudancas\<data_hora>\`.
 Nunca coloque senhas aqui: o repositório é público.
 
+## 2026-12-21 — Eventos que não começavam sozinhos, ROTD travado e prêmios em Poring Coin (Claude da VPS)
+- Achado no `map-server.err.log` (155 erros desde o restart de 17/12). A correção estava pronta desde 14/12 na branch `claude/corrige-erros-emulador`, que nunca virou PR; foi trazida para a `main` atual.
+- **Ponto Quente, MVP vs MVP, Invasão de MVP, Tesouro Perdido e Desafio Real**: `strcharinfo(0)` sem jogador encerrava o script, então **nenhum começava sozinho no horário** (só com o comando de GM). Últimas edições no banco: 14/12.
+- **ROTD**: com um único vencedor no leilão o `rand(1)` dava erro e encerrava o script antes de zerar os lances; a raça ficou **travada em Morto-vivo** e o erro se repetia a cada hora.
+- **Prêmios em Poring Coin** (os cinco eventos, rankings de MVP e de PvP, Corrida 99 com prêmios): o nome `Poring_Coin` não vale como item neste rAthena (virava item 0) e **o prêmio não saía**. Trocado pelo id 7539.
+- Mesma correção aplicada nas cópias provisórias que rodam fora do repositório (`npc\custom\ragnaverse-rankmvp`, `ragnaverse-pvprank` e `ragnaverse-teste\corrida99.txt`), com backup `.bak-poringcoin-20261221`.
+- Vale depois de um `@reloadscript`.
+
 ## 2026-12-21 — Teste isolado dos seis sistemas novos e cinco correções (Claude da VPS)
 - Os seis scripts (sono, praças, caça, loja de pontos, mapas de EXP, legado) continuam **DESLIGADOS**. Foram carregados no map-server de teste isolado (`C:\rathena-ebg`, porta 5199, sem tocar no jogo): zero erros na carga e na execução. Falta só o teste com jogador (roteiros em `docs/teste-idle.md` e `docs/teste-loja-mapas-legado.md`).
 - **Legado** (`legado.txt`): o evento `OnPCStatCalcEvent` não existe no rAthena da VPS, então nenhum bônus seria aplicado. Trocado por `bonus_script` (um por família, refeito a cada login).
