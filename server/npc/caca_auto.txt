@@ -9,6 +9,7 @@
 //= - Nao liga em cidade, PvP, WoE, Batalha Campal, instancia nem nos mapas de .bloq$ (eventos e pracas).
 //= - Limite por CONTA e por dia: .limite_min minutos (#RV_CACA_SEG guarda os segundos de hoje,
 //=   #RV_CACA_DIA o dia). .limite_min = 0 tira o limite.
+//= - VIP (vip_status ativo) tem .vip_bonus % a mais de tempo por dia (dono, 21/12/2026: 10% = 132 min).
 //= - Feito so com script (unitattack/unitwalk no proprio jogador): NAO precisa recompilar o rAthena.
 //= - Para pegar os drops sozinho o jogador usa o @autoloot do proprio rAthena.
 //= - Limite confirmado pelo dono em 21/12/2026: 120 minutos por dia.
@@ -19,6 +20,7 @@
 OnInit:
 	.raio = 14;          // distancia (em celulas) em que procura monstro
 	.limite_min = 120;   // minutos por dia, por conta (0 = sem limite)
+	.vip_bonus = 10;     // % a mais de tempo por dia para quem e VIP
 	.passo = 1500;       // intervalo entre as checagens, em milissegundos
 	.preso = 20;         // segundos no mesmo alvo sem matar: desiste dele e procura outro
 	setarray .bloq$[0], "sec_in02", "quiz_01", "quiz_02", "guild_vs3", "guild_vs4", "guild_vs5";
@@ -37,8 +39,9 @@ OnCmd:
 		end;
 	}
 	callsub S_Dia;
-	if (.limite_min && #RV_CACA_SEG >= .limite_min * 60) {
-		message strcharinfo(0), "Você já usou os " + .limite_min + " minutos de caça automática de hoje.";
+	.@lim = .limite_min * (100 + (vip_status(VIP_STATUS_ACTIVE) ? .vip_bonus : 0)) / 100;
+	if (.@lim && #RV_CACA_SEG >= .@lim * 60) {
+		message strcharinfo(0), "Você já usou os " + .@lim + " minutos de caça automática de hoje.";
 		end;
 	}
 	@rv_caca = 1;
@@ -46,7 +49,7 @@ OnCmd:
 	@rv_caca_alvo = 0;
 	@rv_caca_ign = 0;
 	@rv_caca_tick = gettimetick(2);
-	message strcharinfo(0), "Caça automática ligada. Digite @cacar de novo para parar." + (.limite_min ? " Hoje: " + (#RV_CACA_SEG / 60) + "/" + .limite_min + " min." : "");
+	message strcharinfo(0), "Caça automática ligada. Digite @cacar de novo para parar." + (.@lim ? " Hoje: " + (#RV_CACA_SEG / 60) + "/" + .@lim + " min." : "");
 	addtimer .passo, strnpcinfo(3) + "::OnTick";
 	end;
 
@@ -63,9 +66,10 @@ OnTick:
 	callsub S_Dia;
 	#RV_CACA_SEG += .@agora - @rv_caca_tick;
 	@rv_caca_tick = .@agora;
-	if (.limite_min && #RV_CACA_SEG >= .limite_min * 60) {
+	.@lim = .limite_min * (100 + (vip_status(VIP_STATUS_ACTIVE) ? .vip_bonus : 0)) / 100;
+	if (.@lim && #RV_CACA_SEG >= .@lim * 60) {
 		@rv_caca = 0;
-		message strcharinfo(0), "Acabaram os " + .limite_min + " minutos de caça automática de hoje.";
+		message strcharinfo(0), "Acabaram os " + .@lim + " minutos de caça automática de hoje.";
 		end;
 	}
 	.@eu = getcharid(3);
