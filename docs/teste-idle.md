@@ -43,7 +43,7 @@ Os três scripts abaixo foram escritos pelo Claude do GitHub **sem acesso ao jog
 5. Valores **confirmados pelo dono em 21/12/2026**: praças com 20% da barra por hora, 500z por minuto e 120 min por dia
    em cada uma; caça automática com 120 min por dia. VIP ganha 10% a mais nas praças (EXP e zeny)
    e 10% a mais de tempo de caça (132 min); o sono com EXP é igual para todos.
-6. Depois de ligar: página no site e comandos novos em `wiki-comandos.html` **e** no painel
+6. Depois de ligar: tirar o aviso "Em breve" de `idle.html` (a página já existe), pôr os comandos novos em `wiki-comandos.html` **e** no painel
    (`ragnarok-vps/fluxcp-wiki/themes/default/wiki/comandos.php`), trocar o status no `data/roadmap.json`. Isso é com
    o Claude do GitHub.
 
