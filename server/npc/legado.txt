@@ -10,7 +10,7 @@
 //=   atualizado ao entrar no jogo e quando um personagem chega ao 99.
 //= - Os bonus sao aplicados em OnPCStatCalcEvent (evento nativo do rAthena para bonus por script).
 //= - @legado lista o que a conta ja tem e o que falta.
-//= - Bonus sugeridos (o dono confirma antes de ligar; valem tambem em PvP e WoE, por isso pequenos):
+//= - Bonus confirmados pelo dono em 21/12/2026 (valem tambem em PvP e WoE, por isso pequenos):
 //=     Cavaleiro/Lorde: HP +2%            Templario/Paladino: DEF +2
 //=     Sacerdote/Sumo: SP +2%             Monge/Mestre: ASPD +1%
 //=     Bruxo/Arquimago: MATK +1%          Sabio/Professor: MDEF +1

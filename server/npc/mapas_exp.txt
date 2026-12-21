@@ -12,7 +12,7 @@
 //= - @mapexp mostra os mapas de hoje; o jogador tambem ve um lembrete ao entrar no jogo.
 //= - GM (nivel 99): @mapexp sortear refaz o sorteio na hora.
 //= - Mapa da lista que nao existir no servidor e ignorado (aviso no console do map-server).
-//= - Valor inicial (sugestao, o dono confirma antes de ligar): 25% de EXP a mais.
+//= - Valor confirmado pelo dono em 21/12/2026: 25% de EXP a mais.
 //= - Textos com acento em Windows-1252 (como os outros scripts).
 //============================================================
 

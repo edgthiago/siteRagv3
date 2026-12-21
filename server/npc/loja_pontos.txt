@@ -5,7 +5,7 @@
 //= - Loja nativa do tipo "pointshop": a janela de compra do cliente desconta direto de #RV_PONTOS.
 //= - So consumiveis, nada de equipamento nem carta (decisao de projeto: sem itens de poder).
 //= - Abre pelo NPC "Loja de Pontos" em Prontera ou pelo comando @lojapontos.
-//= - PRECOS SUGERIDOS (em pontos = horas jogadas): o dono confirma antes de ligar.
+//= - Precos (em pontos = horas jogadas), confirmados pelo dono em 21/12/2026:
 //=     Poring Coin (7539) 2 | Manual de Combate (12208) 3 | Chiclete (12210) 5
 //=     Espelho Convexo (12214) 1 | Seguro de Vida (12209) 1 | Simbolo de Siegfried (7621) 2
 //=     Galho Seco (604) 1 | Megafone (12221) 1 | Cartao Kafra (12211) 1 | Asa de Mosca Gigante (12212) 1
