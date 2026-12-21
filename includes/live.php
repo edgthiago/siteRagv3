@@ -815,14 +815,23 @@ class RagnaLive {
             try {
                 $pdo = $this->pdo();
                 $hidden = implode(',', array_map('intval', $this->cfg['hidden_groups']));
+                // Premio de MVP so e "raro" se a chance REAL (chance do mob_db x item_rate_mvp do servidor) for de ate 10%.
+                // Com a rate alta quase todo premio de MVP sai sempre: nao e raro e nao entra na lista. Cartas entram sempre.
+                // A mesma regra esta no painel: ragnarok-vps/fluxcp-fase2/modules/drops/index.php.
+                $bc = $this->battleConf();
+                $mvpRate = ($bc && isset($bc['item_rate_mvp'])) ? (int) $bc['item_rate_mvp'] : 100;
+                $raroMax = 1000;   // 10%, na escala do rAthena (10000 = 100%)
                 $rows = $pdo->query(
                     "SELECT m.`mvp_date` AS dt, c.`name` AS char_name, i.`id` AS item_id, i.`name_english` AS item_name, mo.`name_english` AS mob_name, 'MVP' AS kind
                        FROM `mvplog` m
                        JOIN `char` c ON c.`char_id` = m.`kill_char_id`
                        JOIN `login` l ON l.`account_id` = c.`account_id`
                        JOIN `item_db` i ON i.`id` = m.`prize`
-                       LEFT JOIN `mob_db` mo ON mo.`id` = m.`monster_id`
+                       JOIN `mob_db` mo ON mo.`id` = m.`monster_id`
                       WHERE m.`prize` > 0 AND l.`group_id` NOT IN ($hidden)
+                        AND (CASE WHEN mo.`mvpdrop1_item` = i.`name_aegis` THEN mo.`mvpdrop1_rate`
+                                  WHEN mo.`mvpdrop2_item` = i.`name_aegis` THEN mo.`mvpdrop2_rate`
+                                  WHEN mo.`mvpdrop3_item` = i.`name_aegis` THEN mo.`mvpdrop3_rate` END) * $mvpRate / 100 <= $raroMax
                       ORDER BY m.`mvp_date` DESC LIMIT $limit"
                 )->fetchAll();
                 $cards = $pdo->query(

@@ -119,7 +119,7 @@
   function setDrops(d) {
     var ok = d && d.available;
     fillList('home-drops', ok ? d.drops : null,
-      ok ? 'Ainda não há drops raros registrados. Assim que alguém conseguir uma carta ou um item de MVP, ele aparece aqui.' : 'Drops raros indisponíveis no momento.',
+      ok ? 'Ainda não há drops raros registrados. Assim que alguém conseguir uma carta ou um prêmio raro de MVP, ele aparece aqui.' : 'Drops raros indisponíveis no momento.',
       function (item, r) {
         var ico = itemIcon(r, true); if (ico) item.appendChild(ico);
         var w = span('drop-item', ''); var b = document.createElement('b'); b.textContent = r.character;

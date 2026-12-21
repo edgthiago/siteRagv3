@@ -5,6 +5,7 @@
  * nunca conta, IP nem grupo. Personagens da equipe (RankingHideGroupLevel) ficam de fora.
  *
  * - MVP: mvplog tem quem matou, o monstro e o item (exato). Precisa de log_mvpdrop: yes.
+ *   So entram os premios com chance real de ate 10% (ver $raroMax abaixo).
  * - Cartas: picklog tipo 'P' (jogador pegou do chao) ligado ao registro 'M' (monstro soltou) do mesmo item,
  *   no mesmo mapa, ate 2 minutos antes. Precisa do log de PICKDROP_MONSTER/PLAYER para cartas.
  */
@@ -21,6 +22,18 @@ $ids    = implode(',', array_map('intval', $groups ?: array(0)));
 $db     = $server->charMapDatabase;
 $logs   = $server->logsDatabase;
 
+// Premio de MVP so e "raro" se a chance REAL (chance do mob_db x item_rate_mvp do servidor) for de ate 10%.
+// Com a rate alta quase todo premio de MVP sai sempre: nao e raro e nao entra na lista. Cartas entram sempre.
+// A rate e lida da configuracao do rAthena (a mesma regra de includes/live.php, que alimenta a home do site).
+$raroMax = 1000;   // 10%, na escala do rAthena (10000 = 100%)
+$mvpRate = 100;
+$raDir   = getenv('RATHENA_DIR') ?: (DIRECTORY_SEPARATOR === '\\' ? 'C:\\rathena' : '/home/ragnarok/rathena');
+foreach (array('/conf/battle/drops.conf', '/conf/import/battle_conf.txt') as $arq) {
+	$arq = $raDir . $arq;
+	if (is_readable($arq) && preg_match_all('/^\s*item_rate_mvp\s*:\s*(\d+)/mi', (string) file_get_contents($arq), $mm))
+		$mvpRate = (int) end($mm[1]);
+}
+
 try {
 	$items = new Flux_TemporaryTable($server->connection, "$db.items", $server->isRenewal
 		? array("$db.item_db_re", "$db.item_db2_re") : array("$db.item_db", "$db.item_db2"));
@@ -34,8 +47,11 @@ try {
 		   JOIN $db.`char` c ON c.char_id = m.kill_char_id
 		   JOIN {$server->loginDatabase}.login l ON l.account_id = c.account_id
 		   JOIN $db.items i ON i.id = m.prize
-		   LEFT JOIN $db.monsters mo ON mo.ID = m.monster_id
+		   JOIN $db.monsters mo ON mo.ID = m.monster_id
 		  WHERE m.prize > 0 AND l.group_id IN ($ids)
+		    AND (CASE WHEN mo.mvpdrop1_item = i.name_aegis THEN mo.mvpdrop1_rate
+		              WHEN mo.mvpdrop2_item = i.name_aegis THEN mo.mvpdrop2_rate
+		              WHEN mo.mvpdrop3_item = i.name_aegis THEN mo.mvpdrop3_rate END) * $mvpRate / 100 <= $raroMax
 		  ORDER BY m.mvp_date DESC LIMIT $limit");
 	$sth->execute();
 	foreach ($sth->fetchAll() as $r) $drops[] = $r;

@@ -7,7 +7,7 @@
     { "mes": "2026-12", "status": "concluido", "titulo": "Wiki", "descricao": "Guia do servidor, lista de comandos e página do VIP, no site e no painel." },
     { "mes": "2026-12", "status": "concluido", "titulo": "Banco de dados", "descricao": "Busca de itens e monstros da Pré-Renovação e lista de mapas com os monstros de cada um." },
     { "mes": "2026-12", "status": "concluido", "titulo": "Mercado", "descricao": "Busca de itens à venda nas lojas abertas pelos jogadores." },
-    { "mes": "2026-12", "status": "concluido", "titulo": "Drops raros", "descricao": "Página com os últimos itens de MVP e cartas conseguidos pelos jogadores (aparece conforme os drops forem registrados)." },
+    { "mes": "2026-12", "status": "concluido", "titulo": "Drops raros", "descricao": "Página com as últimas cartas e os prêmios raros de MVP (chance de até 10%) conseguidos pelos jogadores (aparece conforme os drops forem registrados)." },
     { "mes": "2026-12", "status": "concluido", "titulo": "VIP", "descricao": "Ticket VIP na Loja de Cash (1, 7 ou 30 dias): +50% de EXP e drop, armazém maior e Sala VIP. Aviso do tempo restante ao entrar no jogo." },
     { "mes": "2026-12", "status": "concluido", "titulo": "Eventos automáticos", "descricao": "Dez eventos todos os dias, com Sala de Eventos em Prontera e Loja de Eventos (Poring Coins). Agenda na página inicial e na Wiki." },
     { "mes": "2026-12", "status": "concluido", "titulo": "MVP vs MVP", "descricao": "Dois MVPs sorteados entre todos os do servidor lutam na arena. Aposta de 50.000z, prêmio de 250.000z para quem acertar. Às 16h e 20h, fora da WoE." },
