@@ -66,6 +66,8 @@ Feito e na `main`: servidor rAthena compilado e rodando; FluxCP traduzido e com 
    (decisão do dono: deixar assim).
    Os demais sistemas do servidor antigo vêm depois (inventário: `ragnarok-vps/inventario-servidor-antigo.ps1`).
 
+9. **Sistemas "idle" (21/12/2026, pedido do dono):** `dormir.txt` (EXP offline, 10% da barra por hora, máx. 8 h), `pracas.txt` (Praças de EXP/Zeny) e `caca_auto.txt` (`@cacar`) estão no repo **desligados e sem teste**. Roteiro e decisões pendentes (valores das praças, limite da caça): `docs/teste-idle.md`. No site só aparecem no roadmap como "planejado". RMT: adiado pelo dono. Navegador/celular: falta só fazer o roteiro de teste de `docs/jogar-no-navegador.md`.
+
 ## Atalhos do dono na VPS (Área de Trabalho)
 Dois atalhos `.bat` abrem o Claude Code na pasta do repo: um com `claude --continue` (continuar a conversa) e outro com `claude` (nova conversa).
 Para prompts longos no Claude Code da VPS: gravar o texto num arquivo e pedir "leia o arquivo X e execute".
