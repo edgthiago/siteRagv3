@@ -10,11 +10,15 @@ e o site só os cita no roadmap como "planejado".
 
 1. Copiar os três arquivos para a pasta de teste (`C:\rathena\npc\custom\ragnaverse-teste`) ou tirar o `#` em
    `ativos.txt` numa branch `vps/AAAA-MM-DD`. Não commitar na `main`.
-2. Conferir **antes** de carregar:
-   - a posição `prontera 150,204` está livre (se não, trocar no `loja_pontos.txt`);
-   - os 12 itens da loja existem no `item_db` da pré-renovação com esses IDs (lista no cabeçalho do script);
-   - o `corrida99.txt` está ligado (o Legado lê a tabela `corrida99`);
-   - o `OnPCStatCalcEvent` está habilitado no rAthena da VPS (procurar por `stat_calc_event_name` em `C:\rathena\src\map\script.cpp` e em `conf\script_athena.conf`).
+2. Conferir **antes** de carregar. **Feito pelo Claude da VPS em 21/12/2026:**
+   - a posição `prontera 150,204` era célula de **parede**: o NPC foi para `149,204` (livre e andável);
+   - os 12 itens da loja existem no `item_db` da pré-renovação com esses IDs;
+   - o `corrida99.txt` está ligado, mas a tabela `corrida99` está **vazia** (ninguém chegou ao 99 desde que foi ligada):
+     para testar o Legado é preciso inserir uma linha de teste (e apagar depois);
+   - o `OnPCStatCalcEvent` **não existe** no rAthena da VPS: o Legado passou a usar `bonus_script`;
+   - os 41 mapas da lista dos Mapas de EXP existem no servidor e têm monstros;
+   - carga no map-server isolado (`C:\rathena-ebg`, `--run-once` e uma execução de 70 s): zero erros; o sorteio
+     funciona e não repete o mapa anterior. O que **não** dá para testar sem jogador é a tabela do passo 4.
 3. `@reloadscript` (avisar quem estiver jogando) e olhar o `map-server.err.log`: não pode haver erro de script. O
    Mapas de EXP escreve no console quais mapas da lista não existem no servidor; anotar para tirar da lista.
 4. Testar com conta **comum** e marcar:

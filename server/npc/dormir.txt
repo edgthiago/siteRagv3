@@ -10,7 +10,8 @@
 //=   (#RV_SONO_FIM) e a EXP fica guardada ate ele entrar com o personagem que dormiu.
 //= - Nao passa do nivel maximo (NextBaseExp/NextJobExp valem 0 no 99/70) e a EXP
 //=   e dada por getexp2: SEM rates, sem bonus de VIP e sem ROTD.
-//= - @afk e @autotrade nao disparam o logout do script: quem fica assim nao dorme.
+//= - @afk e @autotrade DISPARAM o OnPCLogoutEvent na VPS (at_logout_event: yes); por isso o
+//=   script confere checkvending() & 2 (autotrade/afk) e sai: quem fica assim nao dorme.
 //= - Comando @dormir explica as regras e mostra se ha sono guardado.
 //= - Textos com acento em Windows-1252 (como os outros scripts).
 //============================================================
@@ -24,6 +25,9 @@ OnInit:
 	end;
 
 OnPCLogoutEvent:
+	// @afk e @autotrade (o jogador continua no mapa): nao e sono.
+	if (checkvending() & 2)
+		end;
 	// Ja existe sono guardado de outro personagem da conta: nao troca (o do proprio foi zerado no login).
 	if (#RV_SONO_CHAR)
 		end;

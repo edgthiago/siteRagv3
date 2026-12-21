@@ -85,6 +85,11 @@ OnNPCKillEvent:
 	getpartymember .@pid, 1;
 	getpartymember .@pid, 2;
 	.@n = $@partymembercount;
+	// Parte de cada um (getexp2 com 0 e 0 grava erro no log do map-server).
+	.@pb = .@b / .@n;
+	.@pj = .@j / .@n;
+	if (.@pb < 1 && .@pj < 1)
+		end;
 	copyarray .@pa[0], $@partymemberaid[0], .@n;
 	copyarray .@pc[0], $@partymembercid[0], .@n;
 	for (.@i = 0; .@i < .@n; .@i++) {
@@ -93,7 +98,7 @@ OnNPCKillEvent:
 		if (!attachrid(.@pa[.@i]))
 			continue;
 		if (strcharinfo(3) == .@m$ && BaseLevel - .@lv <= .party_level_range && .@lv - BaseLevel <= .party_level_range && Hp >= 1)
-			getexp2 .@b / .@n, .@j / .@n;
+			getexp2 .@pb, .@pj;
 	}
 	attachrid(.@eu);
 	end;
