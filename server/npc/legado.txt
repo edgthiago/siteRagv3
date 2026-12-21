@@ -8,7 +8,9 @@
 //=   Personagem apagado deixa de contar.
 //= - O legado da conta fica em #RV_LEGADO (variavel da conta, um bit por familia de classe),
 //=   atualizado ao entrar no jogo e quando um personagem chega ao 99.
-//= - Os bonus sao aplicados em OnPCStatCalcEvent (evento nativo do rAthena para bonus por script).
+//= - Os bonus sao aplicados com bonus_script (um por familia) ao entrar no jogo, com a flag
+//=   BSF_REM_ON_LOGOUT: nao somem ao morrer nem com Dispell, e sao refeitos a cada login.
+//=   (O evento OnPCStatCalcEvent NAO existe no rAthena da VPS: conferido em 21/12/2026.)
 //= - @legado lista o que a conta ja tem e o que falta.
 //= - Bonus confirmados pelo dono em 21/12/2026 (valem tambem em PvP e WoE, por isso pequenos):
 //=     Cavaleiro/Lorde: HP +2%            Templario/Paladino: DEF +2
@@ -34,6 +36,12 @@ OnInit:
 	// Classe normal e classe transcendida de cada familia (0 = nao tem).
 	setarray .c1[0], 7, 14, 8, 15, 9, 16, 10, 18, 11, 19, 20, 12, 17, 23, 24, 25, 4046, 4049;
 	setarray .c2[0], 4008, 4015, 4009, 4016, 4010, 4017, 4011, 4019, 4012, 4020, 4021, 4013, 4018, 0, 0, 0, 4047, 0;
+	// O bonus de cada familia. Os textos precisam ser DIFERENTES entre si (o rAthena recusa
+	// bonus_script repetido): por isso o da Odalisca tem um espaco a mais no fim.
+	setarray .bs$[0], "bonus bMaxHPrate,2;", "bonus bDef,2;", "bonus bMaxSPrate,2;", "bonus bAspdRate,1;", "bonus bMatkRate,1;", "bonus bMdef,1;", "bonus bBaseAtk,5;", "bonus bHPrecovRate,10;",
+		"bonus bHit,5;", "bonus bSPrecovRate,10;", "bonus bSPrecovRate,10; ", "bonus bCritical,1;", "bonus bFlee,3;", "bonus bAllStats,1;", "bonus bHit,3;", "bonus bFlee2,1;",
+		"bonus bMaxHPrate,1;", "bonus bMaxSPrate,1;";
+	.dur = 2000000;   // segundos (23 dias): na pratica dura ate o logout, e o login refaz
 	.total = getarraysize(.nome$);
 	bindatcmd "legado", strnpcinfo(3) + "::OnCmd", 0, 99;
 	end;
@@ -51,30 +59,6 @@ OnPCBaseLvUpEvent:
 	callsub S_Atualizar;
 	if (#RV_LEGADO != .@antes)
 		dispbottom "[Legado] Sua conta ganhou um novo legado! Veja com @legado.";
-	end;
-
-OnPCStatCalcEvent:
-	.@l = #RV_LEGADO;
-	if (!.@l)
-		end;
-	if (.@l & 1) bonus bMaxHPrate, 2;
-	if (.@l & 2) bonus bDef, 2;
-	if (.@l & 4) bonus bMaxSPrate, 2;
-	if (.@l & 8) bonus bAspdRate, 1;
-	if (.@l & 16) bonus bMatkRate, 1;
-	if (.@l & 32) bonus bMdef, 1;
-	if (.@l & 64) bonus bBaseAtk, 5;
-	if (.@l & 128) bonus bHPrecovRate, 10;
-	if (.@l & 256) bonus bHit, 5;
-	if (.@l & 512) bonus bSPrecovRate, 10;
-	if (.@l & 1024) bonus bSPrecovRate, 10;
-	if (.@l & 2048) bonus bCritical, 1;
-	if (.@l & 4096) bonus bFlee, 3;
-	if (.@l & 8192) bonus bAllStats, 1;
-	if (.@l & 16384) bonus bHit, 3;
-	if (.@l & 32768) bonus bFlee2, 1;
-	if (.@l & 65536) bonus bMaxHPrate, 1;
-	if (.@l & 131072) bonus bMaxSPrate, 1;
 	end;
 
 OnCmd:
@@ -104,9 +88,12 @@ S_Atualizar:
 				.@novo |= 1 << .@k;
 		}
 	}
-	if (.@novo != #RV_LEGADO) {
+	if (.@novo != #RV_LEGADO)
 		#RV_LEGADO = .@novo;
-		recalculatestat;
+	// Aplica os bonus. Chamar de novo nao duplica: bonus_script igual e ja ativo e ignorado.
+	for (.@k = 0; .@k < .total; .@k++) {
+		if (#RV_LEGADO & (1 << .@k))
+			bonus_script .bs$[.@k], .dur, BSF_REM_ON_LOGOUT;
 	}
 	return;
 }

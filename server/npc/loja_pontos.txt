@@ -10,14 +10,14 @@
 //=     Espelho Convexo (12214) 1 | Seguro de Vida (12209) 1 | Simbolo de Siegfried (7621) 2
 //=     Galho Seco (604) 1 | Megafone (12221) 1 | Cartao Kafra (12211) 1 | Asa de Mosca Gigante (12212) 1
 //=     Pergaminho de Bencao Nv10 (12215) 1 | Pergaminho de Aumentar Agilidade Nv10 (12216) 1
-//= - ANTES DE LIGAR: conferir na VPS que a posicao do NPC em Prontera esta livre
-//=   e que o pontos_online.txt esta ligado (esta, em ativos.txt).
+//= - Posicao conferida na VPS em 21/12/2026: 150,204 era celula de parede, o NPC fica em 149,204
+//=   (livre e andavel). O pontos_online.txt esta ligado em ativos.txt.
 //= - Textos com acento em Windows-1252 (como os outros scripts).
 //============================================================
 
 -	pointshop	LojaPontosOnline	-1,#RV_PONTOS,7539:2,12208:3,12210:5,12214:1,12209:1,7621:2,604:1,12221:1,12211:1,12212:1,12215:1,12216:1
 
-prontera,150,204,4	script	Loja de Pontos#prt	4_F_KAFRA1,{
+prontera,149,204,4	script	Loja de Pontos#prt	4_F_KAFRA1,{
 	mes "[Loja de Pontos]";
 	mes "Você ganha ^0000FF1 ponto por hora^000000 jogada.";
 	mes "Seu saldo: ^FF0000" + #RV_PONTOS + "^000000 ponto(s).";

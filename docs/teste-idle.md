@@ -12,10 +12,16 @@ Os três scripts abaixo foram escritos pelo Claude do GitHub **sem acesso ao jog
 
 1. Copiar os três arquivos para a pasta de teste que já existe (`C:\rathena\npc\custom\ragnaverse-teste`, bloco de
    teste do `scripts_custom.conf`), ou tirar o `#` em `ativos.txt` numa branch `vps/AAAA-MM-DD`. Não commitar na `main`.
-2. Conferir **antes** de carregar:
-   - nenhum outro script usa os mapas `guild_vs4` e `guild_vs5` (`findstr /s /m "guild_vs4 guild_vs5" C:\rathena\npc\*.txt C:\ragnaverse\*.txt`);
-   - a posição `prontera 146,204` está livre (se não estiver, trocar no fim do `pracas.txt`);
-   - o centro `50,50` de `guild_vs4`/`guild_vs5` é andável (o NPC de saída fica lá).
+2. Conferir **antes** de carregar. **Feito pelo Claude da VPS em 21/12/2026:**
+   - nenhum outro script usa os mapas `guild_vs4` e `guild_vs5` (só os mapflags oficiais, que o `pracas.txt` ajusta);
+   - a posição `prontera 146,204` está livre e é andável (fica colada no Caçador MVP, em 147,204);
+   - o centro `50,50` de `guild_vs4`/`guild_vs5` é andável;
+   - na VPS `@afk` e `@autotrade` **disparam** o logout do script (`at_logout_event: yes`): o `dormir.txt` foi
+     corrigido para ignorar esses casos (conferir na linha do `@afk` da tabela abaixo);
+   - a caça automática foi corrigida para olhar a vida do alvo (monstro morto que vai renascer continua "existindo");
+   - carga no map-server isolado (`C:\rathena-ebg`, `--run-once` e uma execução de 70 s): zero erros; as praças
+     ficam sem PvP/GvG e o cronômetro de 1 minuto reinicia sozinho. O que **não** dá para testar sem jogador é a
+     tabela do passo 4.
 3. `@reloadscript` (avisar quem estiver jogando) e olhar o `map-server.err.log`: não pode haver erro de script.
 4. Testar com conta **comum** e marcar:
 

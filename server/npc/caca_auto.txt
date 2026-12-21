@@ -74,12 +74,21 @@ OnTick:
 	}
 	.@eu = getcharid(3);
 	// Alvo atual ainda vivo: continua nele, a menos que esteja preso ha muito tempo.
+	// (unitexists continua verdadeiro para monstro morto que vai renascer: por isso a vida e conferida.)
 	if (@rv_caca_alvo && unitexists(@rv_caca_alvo)) {
-		if (.@agora - @rv_caca_desde < .preso) {
-			addtimer .passo, strnpcinfo(3) + "::OnTick";
-			end;
+		getunitdata @rv_caca_alvo, .@a;
+		if (.@a[UMOB_HP] > 0) {
+			// A vida do alvo caiu: a luta esta andando, nao esta preso.
+			if (.@a[UMOB_HP] < @rv_caca_hp) {
+				@rv_caca_hp = .@a[UMOB_HP];
+				@rv_caca_desde = .@agora;
+			}
+			if (.@agora - @rv_caca_desde < .preso) {
+				addtimer .passo, strnpcinfo(3) + "::OnTick";
+				end;
+			}
+			@rv_caca_ign = @rv_caca_alvo;
 		}
-		@rv_caca_ign = @rv_caca_alvo;
 	}
 	@rv_caca_alvo = 0;
 	// Procura o monstro mais proximo que possa ser atacado.
@@ -99,11 +108,12 @@ OnTick:
 		if (getmonsterinfo(.@d[UMOB_CLASS], MOB_MVPEXP) > 0)
 			continue;
 		.@dd = distance(.@x, .@y, .@d[UMOB_X], .@d[UMOB_Y]);
-		if (.@dd < .@dist) { .@dist = .@dd; .@melhor = .@g; }
+		if (.@dd < .@dist) { .@dist = .@dd; .@melhor = .@g; .@hp = .@d[UMOB_HP]; }
 	}
 	if (.@melhor) {
 		@rv_caca_alvo = .@melhor;
 		@rv_caca_desde = .@agora;
+		@rv_caca_hp = .@hp;
 		unitattack .@eu, .@melhor, 1;
 	} else {
 		// Ninguem por perto: anda um pouco para procurar.

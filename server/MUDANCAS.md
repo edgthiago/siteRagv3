@@ -4,9 +4,17 @@ Resumo do que foi mexido no rAthena (NPCs, eventos, sistemas, rates). Uma entrad
 Como registrar: `ragnarok-vps/GUIA-MUDANCAS.md`. Detalhes completos (arquivos antes/depois) ficam na VPS em `C:\backups\mudancas\<data_hora>\`.
 Nunca coloque senhas aqui: o repositório é público.
 
+## 2026-12-21 — Teste isolado dos seis sistemas novos e cinco correções (Claude da VPS)
+- Os seis scripts (sono, praças, caça, loja de pontos, mapas de EXP, legado) continuam **DESLIGADOS**. Foram carregados no map-server de teste isolado (`C:\rathena-ebg`, porta 5199, sem tocar no jogo): zero erros na carga e na execução. Falta só o teste com jogador (roteiros em `docs/teste-idle.md` e `docs/teste-loja-mapas-legado.md`).
+- **Legado** (`legado.txt`): o evento `OnPCStatCalcEvent` não existe no rAthena da VPS, então nenhum bônus seria aplicado. Trocado por `bonus_script` (um por família, refeito a cada login).
+- **Sono** (`dormir.txt`): na VPS `@afk` e `@autotrade` disparam o logout do script (`at_logout_event: yes`); quem ficasse assim numa cidade ganharia EXP de sono. Agora o script ignora esses casos.
+- **Loja de Pontos** (`loja_pontos.txt`): a célula 150,204 de Prontera é parede; o NPC foi para **149,204**.
+- **Caça automática** (`caca_auto.txt`): monstro morto que vai renascer continuava contando como alvo (até 20 s parado depois de cada morte) e monstro com muita vida era abandonado no meio da luta. Agora o script olha a vida do alvo.
+- **Mapas de EXP** (`mapas_exp.txt`): em grupo grande a parte de cada um podia ser 0 e gravar erro no log a cada monstro.
+
 ## 2026-12-21 — Loja dos Pontos, Mapas de EXP e Legado da conta escritos, ainda DESLIGADOS (Claude do GitHub)
 - Os três primeiros da ordem sugerida em `docs/pesquisa-sistemas-2026-12.md`. Nenhum foi testado no jogo: estão comentados em `server/npc/ativos.txt`. Preços e bônus confirmados pelo dono em 21/12/2026. Roteiro de teste: `docs/teste-loja-mapas-legado.md`.
-- **Loja dos Pontos Online** (`server/npc/loja_pontos.txt`): os pontos por hora jogada viram consumíveis (Poring Coin, Manual de Combate, Chiclete, pergaminhos...). NPC em Prontera 150,204 e `@lojapontos`. Preços confirmados pelo dono em 21/12/2026.
+- **Loja dos Pontos Online** (`server/npc/loja_pontos.txt`): os pontos por hora jogada viram consumíveis (Poring Coin, Manual de Combate, Chiclete, pergaminhos...). NPC em Prontera 149,204 (era 150,204, que é parede) e `@lojapontos`. Preços confirmados pelo dono em 21/12/2026.
 - **Mapas de EXP do dia** (`server/npc/mapas_exp.txt`): à meia-noite sorteia 3 mapas (até 45, 45 a 75, 75 a 99) com +25% de EXP. `@mapexp` mostra. Soma com a Raça do Dia.
 - **Legado da conta** (`server/npc/legado.txt`): cada classe que chega ao 99 dá um bônus pequeno (ex.: Cavaleiro, HP +2%) a todos os personagens da conta. `@legado` lista. Usa a tabela da Corrida ao 99.
 - Para ligar (depois do teste): tirar o `#` da linha em `server/npc/ativos.txt`, atalho "2 - Ativar NPCs" e `@reloadscript`.
