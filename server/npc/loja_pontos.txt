@@ -1,0 +1,47 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Loja dos Pontos Online
+//===== Regras ===============================================
+//= - Da um destino aos pontos do pontos_online.txt (#RV_PONTOS, 1 ponto por hora jogada).
+//= - Loja nativa do tipo "pointshop": a janela de compra do cliente desconta direto de #RV_PONTOS.
+//= - So consumiveis, nada de equipamento nem carta (decisao de projeto: sem itens de poder).
+//= - Abre pelo NPC "Loja de Pontos" em Prontera ou pelo comando @lojapontos.
+//= - PRECOS SUGERIDOS (em pontos = horas jogadas): o dono confirma antes de ligar.
+//=     Poring Coin (7539) 2 | Manual de Combate (12208) 3 | Chiclete (12210) 5
+//=     Espelho Convexo (12214) 1 | Seguro de Vida (12209) 1 | Simbolo de Siegfried (7621) 2
+//=     Galho Seco (604) 1 | Megafone (12221) 1 | Cartao Kafra (12211) 1 | Asa de Mosca Gigante (12212) 1
+//=     Pergaminho de Bencao Nv10 (12215) 1 | Pergaminho de Aumentar Agilidade Nv10 (12216) 1
+//= - ANTES DE LIGAR: conferir na VPS que a posicao do NPC em Prontera esta livre
+//=   e que o pontos_online.txt esta ligado (esta, em ativos.txt).
+//= - Textos com acento em Windows-1252 (como os outros scripts).
+//============================================================
+
+-	pointshop	LojaPontosOnline	-1,#RV_PONTOS,7539:2,12208:3,12210:5,12214:1,12209:1,7621:2,604:1,12221:1,12211:1,12212:1,12215:1,12216:1
+
+prontera,150,204,4	script	Loja de Pontos#prt	4_F_KAFRA1,{
+	mes "[Loja de Pontos]";
+	mes "Você ganha ^0000FF1 ponto por hora^000000 jogada.";
+	mes "Seu saldo: ^FF0000" + #RV_PONTOS + "^000000 ponto(s).";
+	mes "Aqui os pontos viram consumíveis.";
+	next;
+	if (select("Abrir a loja:Sair") == 2)
+		close;
+	close2;
+	callshop "LojaPontosOnline", 1;
+	end;
+}
+
+-	script	LojaPontosCmd	-1,{
+OnInit:
+	bindatcmd "lojapontos", strnpcinfo(3) + "::OnCmd", 0, 99;
+	end;
+
+OnCmd:
+	.@m$ = strcharinfo(3);
+	if (getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_BATTLEGROUND)) {
+		message strcharinfo(0), "A Loja de Pontos não abre neste mapa.";
+		end;
+	}
+	dispbottom "[Loja de Pontos] Saldo: " + #RV_PONTOS + " ponto(s).";
+	callshop "LojaPontosOnline", 1;
+	end;
+}

@@ -1,0 +1,112 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Legado da conta
+//===== Regras ===============================================
+//= - Cada classe que chega ao nivel 99 na conta da um bonus PEQUENO e permanente a todos os
+//=   personagens da conta. Vale a classe que o personagem tinha ao chegar ao 99 pela primeira vez.
+//= - Le a tabela `corrida99` (criada pelo corrida99.txt, que precisa estar ligado): so conta quem
+//=   chegou ao 99 depois de a Corrida ao 99 ser ligada, e GM nao conta (regras daquela tabela).
+//=   Personagem apagado deixa de contar.
+//= - O legado da conta fica em #RV_LEGADO (variavel da conta, um bit por familia de classe),
+//=   atualizado ao entrar no jogo e quando um personagem chega ao 99.
+//= - Os bonus sao aplicados em OnPCStatCalcEvent (evento nativo do rAthena para bonus por script).
+//= - @legado lista o que a conta ja tem e o que falta.
+//= - Bonus sugeridos (o dono confirma antes de ligar; valem tambem em PvP e WoE, por isso pequenos):
+//=     Cavaleiro/Lorde: HP +2%            Templario/Paladino: DEF +2
+//=     Sacerdote/Sumo: SP +2%             Monge/Mestre: ASPD +1%
+//=     Bruxo/Arquimago: MATK +1%          Sabio/Professor: MDEF +1
+//=     Ferreiro/Mestre-Ferreiro: ATK +5   Alquimista/Criador: recuperacao de HP +10%
+//=     Cacador/Atirador de Elite: HIT +5  Bardo/Menestrel e Odalisca/Cigana: recuperacao de SP +10% (um bonus cada)
+//=     Mercenario/Algoz: Critico +1       Arruaceiro/Desordeiro: Esquiva +3
+//=     Superaprendiz: todos os atributos +1
+//=     Justiceiro: HIT +3   Ninja: Esquiva perfeita +1   Taekwon/Mestre Taekwon: HP +1%   Espiritualista: SP +1%
+//= - Textos com acento em Windows-1252 (como os outros scripts).
+//============================================================
+
+-	script	LegadoConta	-1,{
+OnInit:
+	// Uma linha por familia: o indice e o bit em #RV_LEGADO.
+	setarray .nome$[0], "Cavaleiro", "Templário", "Sacerdote", "Monge", "Bruxo", "Sábio", "Ferreiro", "Alquimista",
+		"Caçador", "Bardo", "Odalisca", "Mercenário", "Arruaceiro", "Superaprendiz", "Justiceiro", "Ninja",
+		"Taekwon", "Espiritualista";
+	setarray .desc$[0], "HP +2%", "DEF +2", "SP +2%", "ASPD +1%", "MATK +1%", "MDEF +1", "ATK +5", "Recuperação de HP +10%",
+		"HIT +5", "Recuperação de SP +10%", "Recuperação de SP +10%", "Crítico +1", "Esquiva +3", "Todos os atributos +1", "HIT +3", "Esquiva perfeita +1",
+		"HP +1%", "SP +1%";
+	// Classe normal e classe transcendida de cada familia (0 = nao tem).
+	setarray .c1[0], 7, 14, 8, 15, 9, 16, 10, 18, 11, 19, 20, 12, 17, 23, 24, 25, 4046, 4049;
+	setarray .c2[0], 4008, 4015, 4009, 4016, 4010, 4017, 4011, 4019, 4012, 4020, 4021, 4013, 4018, 0, 0, 0, 4047, 0;
+	.total = getarraysize(.nome$);
+	bindatcmd "legado", strnpcinfo(3) + "::OnCmd", 0, 99;
+	end;
+
+OnPCLoginEvent:
+	callsub S_Atualizar;
+	end;
+
+OnPCBaseLvUpEvent:
+	if (BaseLevel < 99)
+		end;
+	// Espera a Corrida ao 99 gravar a linha deste personagem.
+	sleep2 3000;
+	.@antes = #RV_LEGADO;
+	callsub S_Atualizar;
+	if (#RV_LEGADO != .@antes)
+		dispbottom "[Legado] Sua conta ganhou um novo legado! Veja com @legado.";
+	end;
+
+OnPCStatCalcEvent:
+	.@l = #RV_LEGADO;
+	if (!.@l)
+		end;
+	if (.@l & 1) bonus bMaxHPrate, 2;
+	if (.@l & 2) bonus bDef, 2;
+	if (.@l & 4) bonus bMaxSPrate, 2;
+	if (.@l & 8) bonus bAspdRate, 1;
+	if (.@l & 16) bonus bMatkRate, 1;
+	if (.@l & 32) bonus bMdef, 1;
+	if (.@l & 64) bonus bBaseAtk, 5;
+	if (.@l & 128) bonus bHPrecovRate, 10;
+	if (.@l & 256) bonus bHit, 5;
+	if (.@l & 512) bonus bSPrecovRate, 10;
+	if (.@l & 1024) bonus bSPrecovRate, 10;
+	if (.@l & 2048) bonus bCritical, 1;
+	if (.@l & 4096) bonus bFlee, 3;
+	if (.@l & 8192) bonus bAllStats, 1;
+	if (.@l & 16384) bonus bHit, 3;
+	if (.@l & 32768) bonus bFlee2, 1;
+	if (.@l & 65536) bonus bMaxHPrate, 1;
+	if (.@l & 131072) bonus bMaxSPrate, 1;
+	end;
+
+OnCmd:
+	callsub S_Atualizar;
+	dispbottom "[Legado] Cada classe que chega ao nível 99 na conta dá um bônus a todos os seus personagens.";
+	.@tem = 0;
+	for (.@i = 0; .@i < .total; .@i++) {
+		if (#RV_LEGADO & (1 << .@i)) {
+			dispbottom "  [x] " + .nome$[.@i] + ": " + .desc$[.@i];
+			.@tem++;
+		}
+	}
+	for (.@i = 0; .@i < .total; .@i++) {
+		if (!(#RV_LEGADO & (1 << .@i)))
+			dispbottom "  [ ] " + .nome$[.@i] + ": " + .desc$[.@i];
+	}
+	dispbottom "[Legado] Você tem " + .@tem + " de " + .total + ".";
+	end;
+
+// Le no banco as classes que chegaram ao 99 nesta conta e guarda em #RV_LEGADO.
+S_Atualizar:
+	.@n = query_sql("SELECT DISTINCT r.`classe` FROM `corrida99` r JOIN `char` c ON c.`char_id` = r.`char_id` WHERE r.`tipo` = 'base' AND c.`account_id` = " + getcharid(3), .@cl);
+	.@novo = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		for (.@k = 0; .@k < .total; .@k++) {
+			if (.@cl[.@i] == .c1[.@k] || (.c2[.@k] && .@cl[.@i] == .c2[.@k]))
+				.@novo |= 1 << .@k;
+		}
+	}
+	if (.@novo != #RV_LEGADO) {
+		#RV_LEGADO = .@novo;
+		recalculatestat;
+	}
+	return;
+}

@@ -1,0 +1,126 @@
+//===== rAthena Script =======================================
+//= RagnaVerse - Mapas de EXP do dia
+//===== Regras ===============================================
+//= - Todo dia a meia-noite o servidor sorteia 3 mapas, um por faixa de nivel
+//=   (ate 45, 45 a 75, 75 a 99). Matar monstros neles da .bonus % de EXP a mais.
+//= - O bonus e uma porcentagem da EXP que o monstro ja da (o rAthena guarda a EXP do monstro
+//=   ja multiplicada pela rate), entregue por getexp2: nao multiplica de novo e soma com a Raca do Dia.
+//= - Em grupo, o bonus e dividido entre os membros online no mesmo mapa e a ate
+//=   .party_level_range niveis de quem matou (mesma regra do rotd.txt).
+//= - O sorteio fica em $RV_MAPEXP$[] / $RV_MAPEXP_N$[] / $RV_MAPEXP_DIA (variaveis do servidor):
+//=   reiniciar o map-server no mesmo dia nao troca os mapas.
+//= - @mapexp mostra os mapas de hoje; o jogador tambem ve um lembrete ao entrar no jogo.
+//= - GM (nivel 99): @mapexp sortear refaz o sorteio na hora.
+//= - Mapa da lista que nao existir no servidor e ignorado (aviso no console do map-server).
+//= - Valor inicial (sugestao, o dono confirma antes de ligar): 25% de EXP a mais.
+//= - Textos com acento em Windows-1252 (como os outros scripts).
+//============================================================
+
+-	script	MapasEXP	-1,{
+OnInit:
+	.bonus = 25;               // % de EXP a mais nos mapas do dia
+	.party_level_range = 15;   // diferenca maxima de nivel para dividir o bonus no grupo
+	// Formato de cada item: "mapa|Nome que aparece para o jogador"
+	setarray .f1$[0],
+		"pay_dun00|Caverna de Payon 1", "pay_dun01|Caverna de Payon 2", "iz_dun01|Caverna Submarina 2",
+		"iz_dun02|Caverna Submarina 3", "orcsdun01|Calabouço dos Orcs 1", "anthell01|Formigueiro Infernal 1",
+		"anthell02|Formigueiro Infernal 2", "gef_dun00|Torre de Geffen 1", "moc_pryd02|Pirâmide 2",
+		"gef_fild10|Vila dos Orcs";
+	setarray .f2$[0],
+		"pay_dun03|Caverna de Payon 4", "iz_dun03|Caverna Submarina 4", "orcsdun02|Calabouço dos Orcs 2",
+		"gef_dun01|Torre de Geffen 2", "moc_pryd04|Pirâmide 4", "in_sphinx2|Esfinge 2", "in_sphinx3|Esfinge 3",
+		"alde_dun02|Torre do Relógio, subsolo 2", "c_tower2|Torre do Relógio 2", "xmas_dun01|Fábrica de Brinquedos 1",
+		"tur_dun02|Ilha da Tartaruga 2", "mag_dun01|Calabouço de Magma 1", "gl_sew02|Esgoto de Glast Heim 2",
+		"treasure01|Navio Fantasma 1";
+	setarray .f3$[0],
+		"gl_knt01|Cavalaria de Glast Heim 1", "gl_chyard|Cemitério de Glast Heim", "gl_prison|Prisão de Glast Heim 1",
+		"gl_sew04|Esgoto de Glast Heim 4", "ama_dun02|Calabouço de Amatsu 2", "gon_dun02|Calabouço de Kunlun 2",
+		"lou_dun03|Calabouço de Louyang 3", "ayo_dun02|Calabouço de Ayothaya 2", "tur_dun03|Ilha da Tartaruga 3",
+		"ein_dun02|Mina de Einbech 2", "ice_dun02|Caverna de Gelo 2", "juperos_01|Ruínas de Juperos 1",
+		"abyss_01|Lago do Abismo 1", "c_tower4|Torre do Relógio 4", "alde_dun04|Torre do Relógio, subsolo 4",
+		"in_sphinx5|Esfinge 5", "gef_fild14|Vila dos Orcs do Oeste";
+	bindatcmd "mapexp", strnpcinfo(3) + "::OnCmd", 0, 99;
+	if ($RV_MAPEXP_DIA != atoi(gettimestr("%Y%m%d", 9)))
+		callsub S_Sortear;
+	end;
+
+OnClock0000:
+	callsub S_Sortear;
+	announce "[Mapas de EXP] Mapas de hoje (+" + .bonus + "% de EXP): " + $RV_MAPEXP_N$[0] + ", " + $RV_MAPEXP_N$[1] + " e " + $RV_MAPEXP_N$[2] + ". Veja com @mapexp.", bc_all;
+	end;
+
+OnPCLoginEvent:
+	if ($RV_MAPEXP$[0] != "")
+		dispbottom "[Mapas de EXP] Hoje, +" + .bonus + "% de EXP em: " + $RV_MAPEXP_N$[0] + ", " + $RV_MAPEXP_N$[1] + " e " + $RV_MAPEXP_N$[2] + " (@mapexp).";
+	end;
+
+OnCmd:
+	if (getgmlevel() >= 99 && .@atcmd_numparameters > 0 && .@atcmd_parameters$[0] == "sortear") {
+		callsub S_Sortear;
+		announce "[Mapas de EXP] Novo sorteio (+" + .bonus + "% de EXP): " + $RV_MAPEXP_N$[0] + ", " + $RV_MAPEXP_N$[1] + " e " + $RV_MAPEXP_N$[2] + ".", bc_all;
+		end;
+	}
+	dispbottom "[Mapas de EXP] Hoje, matar monstros nestes mapas dá +" + .bonus + "% de EXP:";
+	dispbottom "  Até o nível 45: " + $RV_MAPEXP_N$[0] + " (" + $RV_MAPEXP$[0] + ")";
+	dispbottom "  Nível 45 a 75: " + $RV_MAPEXP_N$[1] + " (" + $RV_MAPEXP$[1] + ")";
+	dispbottom "  Nível 75 a 99: " + $RV_MAPEXP_N$[2] + " (" + $RV_MAPEXP$[2] + ")";
+	dispbottom "  Os mapas mudam todo dia à meia-noite.";
+	end;
+
+OnNPCKillEvent:
+	.@m$ = strcharinfo(3);
+	if (.@m$ != $RV_MAPEXP$[0] && .@m$ != $RV_MAPEXP$[1] && .@m$ != $RV_MAPEXP$[2])
+		end;
+	.@b = getmonsterinfo(killedrid, MOB_BASEEXP) * .bonus / 100;
+	.@j = getmonsterinfo(killedrid, MOB_JOBEXP) * .bonus / 100;
+	if (.@b < 1 && .@j < 1)
+		end;
+	.@pid = getcharid(1);
+	if (!.@pid) {
+		getexp2 .@b, .@j;
+		end;
+	}
+	.@eu = getcharid(3);
+	.@lv = BaseLevel;
+	getpartymember .@pid, 1;
+	getpartymember .@pid, 2;
+	.@n = $@partymembercount;
+	copyarray .@pa[0], $@partymemberaid[0], .@n;
+	copyarray .@pc[0], $@partymembercid[0], .@n;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!isloggedin(.@pa[.@i], .@pc[.@i]))
+			continue;
+		if (!attachrid(.@pa[.@i]))
+			continue;
+		if (strcharinfo(3) == .@m$ && BaseLevel - .@lv <= .party_level_range && .@lv - BaseLevel <= .party_level_range && Hp >= 1)
+			getexp2 .@b / .@n, .@j / .@n;
+	}
+	attachrid(.@eu);
+	end;
+
+// Sorteia um mapa por faixa, diferente do de ontem, pulando mapas que nao existem no servidor.
+S_Sortear:
+	for (.@f = 0; .@f < 3; .@f++) {
+		deletearray .@lista$[0];
+		if (.@f == 0) copyarray .@lista$[0], .f1$[0], getarraysize(.f1$);
+		else if (.@f == 1) copyarray .@lista$[0], .f2$[0], getarraysize(.f2$);
+		else copyarray .@lista$[0], .f3$[0], getarraysize(.f3$);
+		.@t = getarraysize(.@lista$);
+		.@achou = 0;
+		for (.@k = 0; .@k < 30 && !.@achou; .@k++) {
+			deletearray .@p$[0];
+			explode(.@p$, .@lista$[rand(.@t)], "|");
+			if (.@p$[0] == $RV_MAPEXP$[.@f] && .@t > 1)
+				continue;
+			if (getmapusers(.@p$[0]) < 0) {
+				debugmes "MapasEXP: o mapa " + .@p$[0] + " nao existe neste servidor (ignorado).";
+				continue;
+			}
+			$RV_MAPEXP$[.@f] = .@p$[0];
+			$RV_MAPEXP_N$[.@f] = .@p$[1];
+			.@achou = 1;
+		}
+	}
+	$RV_MAPEXP_DIA = atoi(gettimestr("%Y%m%d", 9));
+	return;
+}
