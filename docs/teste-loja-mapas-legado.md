@@ -40,7 +40,7 @@ e o site só os cita no roadmap como "planejado".
      de Bênção e Agilidade; Símbolo de Siegfried 2;
    - bônus dos Mapas de EXP (25%);
    - tabela de bônus do Legado (no cabeçalho do `legado.txt`) que vale também em PvP/WoE.
-6. Depois de ligar: site (`servidor.html`, roadmap, tirar "Ainda não há loja" do item Pontos Online) e comandos novos
+6. Depois de ligar: tirar o aviso "Em breve" de `pontos-mapas-legado.html` (a página já existe); site (`servidor.html`, roadmap, tirar "Ainda não há loja" do item Pontos Online) e comandos novos
    em `wiki-comandos.html` **e** no painel. Isso é com o Claude do GitHub.
 
 ## Os nativos, para o Claude da VPS
